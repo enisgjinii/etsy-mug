@@ -161,29 +161,33 @@ function CameraController({
   const { camera } = useThree()
   const controlsRef = useRef<any>(null)
 
+  // Handle auto-rotation
   useFrame((_, delta) => {
     if (isAnimating) {
       const newAngle = (viewAngle + delta * 30) % 360
       setViewAngle(newAngle)
     }
+  })
 
+  // Update camera position when viewAngle changes (e.g. buttons or animation)
+  // We use useEffect instead of useFrame so that manual orbit controls work when not animating
+  useLayoutEffect(() => {
     const radius = 5
     const rad = (viewAngle * Math.PI) / 180
     camera.position.x = Math.sin(rad) * radius
     camera.position.z = Math.cos(rad) * radius
     camera.position.y = 1
     camera.lookAt(0, 0, 0)
-  })
+    controlsRef.current?.update()
+  }, [viewAngle, camera])
 
   return (
     <OrbitControls
       ref={controlsRef}
-      enablePan={false}
+      enablePan={true}
       enableZoom={true}
-      minDistance={3}
-      maxDistance={8}
-      minPolarAngle={Math.PI / 4}
-      maxPolarAngle={Math.PI / 2}
+      minDistance={2}
+      maxDistance={10}
     />
   )
 }
@@ -200,7 +204,7 @@ function GridFloor() {
 export function MugViewer({ elements, colors, viewAngle, setViewAngle, isAnimating }: MugViewerProps) {
   return (
     <Canvas shadows camera={{ position: [0, 1, 5], fov: 45 }} gl={{ preserveDrawingBuffer: true, antialias: true }}>
-      <color attach="background" args={["#1e1e24"]} />
+      <color attach="background" args={["#f5f5f5"]} />
 
       {/* Lighting */}
       <ambientLight intensity={0.4} />

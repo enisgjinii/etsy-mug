@@ -1,11 +1,12 @@
 "use client"
 
 import type React from "react"
-
 import { useRef, useCallback, forwardRef, useImperativeHandle, useEffect, useState } from "react"
+import { Stage, Layer, Image as KonvaImage, Text as KonvaText, Transformer, Rect, Group } from "react-konva"
+import useImage from "use-image"
 import type { DesignElement } from "@/lib/types"
 import { LAYOUT_WIDTH_MM, LAYOUT_HEIGHT_MM, EXPORT_WIDTH_PX, EXPORT_HEIGHT_PX } from "@/lib/types"
-import { cn } from "@/lib/utils"
+import { useUVMap } from "./use-uv-map"
 
 interface PrintLayoutCanvasProps {
   elements: DesignElement[]
@@ -18,27 +19,25 @@ export interface PrintLayoutCanvasRef {
   exportLayout: () => Promise<string | null>
 }
 
+// Separate component for URL images to handle loading
+const URLImage = ({ src, ...props }: any) => {
+  const [image] = useImage(src, "anonymous")
+  return <KonvaImage image={image} {...props} />
+}
+
 export const PrintLayoutCanvas = forwardRef<PrintLayoutCanvasRef, PrintLayoutCanvasProps>(
   ({ elements, selectedElementId, onSelectElement, onUpdateElement }, ref) => {
     const containerRef = useRef<HTMLDivElement>(null)
-    const canvasRef = useRef<HTMLCanvasElement>(null)
-    const [scale, setScale] = useState(2)
-    const [dragging, setDragging] = useState<{
-      id: string
-      startX: number
-      startY: number
-      elementX: number
-      elementY: number
-    } | null>(null)
-    const [resizing, setResizing] = useState<{
-      id: string
-      corner: string
-      startX: number
-      startY: number
-      startWidth: number
-      startHeight: number
-      aspectRatio: number
-    } | null>(null)
+    const stageRef = useRef<any>(null)
+    const transformerRef = useRef<any>(null)
+    const [scale, setScale] = useState(1)
+
+    // UV Map
+    const uvCanvas = useUVMap(
+      "/Mug 3D Model by Roabon.glb",
+      LAYOUT_WIDTH_MM * 10, // Higher resolution for sharpness (10px per mm)
+      LAYOUT_HEIGHT_MM * 10
+    )
 
     // Calculate scale to fit container
     useEffect(() => {
@@ -54,139 +53,46 @@ export const PrintLayoutCanvas = forwardRef<PrintLayoutCanvasRef, PrintLayoutCan
       return () => window.removeEventListener("resize", updateScale)
     }, [])
 
+    // Update transformer selection
+    useEffect(() => {
+      if (selectedElementId && transformerRef.current) {
+        const node = stageRef.current.findOne('#' + selectedElementId);
+        if (node) {
+          transformerRef.current.nodes([node]);
+          transformerRef.current.getLayer().batchDraw();
+        }
+      } else if (transformerRef.current) {
+        transformerRef.current.nodes([]);
+        transformerRef.current.getLayer().batchDraw();
+      }
+    }, [selectedElementId, elements]);
+
+
     // Export function
     const exportLayout = useCallback(async (): Promise<string | null> => {
-      const canvas = document.createElement("canvas")
-      canvas.width = EXPORT_WIDTH_PX
-      canvas.height = EXPORT_HEIGHT_PX
-      const ctx = canvas.getContext("2d")
-      if (!ctx) return null
+      if (!stageRef.current) return null
 
-      // White background
-      ctx.fillStyle = "#FFFFFF"
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      // Deselect before export to hide handles
+      onSelectElement(null)
 
-      const scaleX = EXPORT_WIDTH_PX / LAYOUT_WIDTH_MM
-      const scaleY = EXPORT_HEIGHT_PX / LAYOUT_HEIGHT_MM
+      // Wait for state update
+      await new Promise(resolve => setTimeout(resolve, 0));
 
-      // Draw elements
-      for (const element of elements) {
-        ctx.save()
+      const dataUrl = stageRef.current.toDataURL({
+        pixelRatio: EXPORT_WIDTH_PX / (LAYOUT_WIDTH_MM * scale), // Adjust pixel ratio to match target export size based on current stage scale
+        mimeType: "image/png",
+      })
 
-        const centerX = (element.x + element.width / 2) * scaleX
-        const centerY = (element.y + element.height / 2) * scaleY
-
-        ctx.translate(centerX, centerY)
-        ctx.rotate((element.rotation * Math.PI) / 180)
-
-        if (element.type === "image" && element.src) {
-          await new Promise<void>((resolve) => {
-            const img = new Image()
-            img.crossOrigin = "anonymous"
-            img.onload = () => {
-              ctx.drawImage(
-                img,
-                (-element.width * scaleX) / 2,
-                (-element.height * scaleY) / 2,
-                element.width * scaleX,
-                element.height * scaleY,
-              )
-              resolve()
-            }
-            img.onerror = () => resolve()
-            img.src = element.src
-          })
-        } else if (element.type === "text" && element.text) {
-          const fontSize = (element.fontSize || 16) * scaleY
-          ctx.font = `${element.fontStyle || "normal"} ${element.fontWeight || "normal"} ${fontSize}px ${element.fontFamily || "Geist, sans-serif"}`
-          ctx.fillStyle = element.color || "#000000"
-          ctx.textAlign = "center"
-          ctx.textBaseline = "middle"
-          ctx.fillText(element.text, 0, 0)
-        }
-
-        ctx.restore()
-      }
-
-      return canvas.toDataURL("image/png", 1.0)
-    }, [elements])
+      return dataUrl
+    }, [scale, onSelectElement])
 
     useImperativeHandle(ref, () => ({ exportLayout }))
 
-    const handleMouseDown = useCallback(
-      (e: React.MouseEvent, elementId: string, action: "drag" | "resize", corner?: string) => {
-        e.stopPropagation()
-        const element = elements.find((el) => el.id === elementId)
-        if (!element) return
-
-        onSelectElement(elementId)
-
-        if (action === "drag") {
-          setDragging({
-            id: elementId,
-            startX: e.clientX,
-            startY: e.clientY,
-            elementX: element.x,
-            elementY: element.y,
-          })
-        } else if (action === "resize" && corner) {
-          setResizing({
-            id: elementId,
-            corner,
-            startX: e.clientX,
-            startY: e.clientY,
-            startWidth: element.width,
-            startHeight: element.height,
-            aspectRatio: element.aspectRatio || element.width / element.height,
-          })
-        }
-      },
-      [elements, onSelectElement],
-    )
-
-    const handleMouseMove = useCallback(
-      (e: React.MouseEvent) => {
-        if (dragging) {
-          const dx = (e.clientX - dragging.startX) / scale
-          const dy = (e.clientY - dragging.startY) / scale
-          onUpdateElement(dragging.id, {
-            x: Math.max(0, Math.min(LAYOUT_WIDTH_MM - 10, dragging.elementX + dx)),
-            y: Math.max(0, Math.min(LAYOUT_HEIGHT_MM - 10, dragging.elementY + dy)),
-          })
-        } else if (resizing) {
-          const element = elements.find((el) => el.id === resizing.id)
-          if (!element) return
-
-          const dx = (e.clientX - resizing.startX) / scale
-          const dy = (e.clientY - resizing.startY) / scale
-
-          let newWidth = resizing.startWidth
-          let newHeight = resizing.startHeight
-
-          if (resizing.corner.includes("e")) newWidth = Math.max(10, resizing.startWidth + dx)
-          if (resizing.corner.includes("w")) newWidth = Math.max(10, resizing.startWidth - dx)
-          if (resizing.corner.includes("s")) newHeight = Math.max(10, resizing.startHeight + dy)
-          if (resizing.corner.includes("n")) newHeight = Math.max(10, resizing.startHeight - dy)
-
-          // Maintain aspect ratio for images
-          if (element.type === "image" && element.aspectRatio) {
-            if (resizing.corner.includes("e") || resizing.corner.includes("w")) {
-              newHeight = newWidth / resizing.aspectRatio
-            } else {
-              newWidth = newHeight * resizing.aspectRatio
-            }
-          }
-
-          onUpdateElement(resizing.id, { width: newWidth, height: newHeight })
-        }
-      },
-      [dragging, resizing, scale, elements, onUpdateElement],
-    )
-
-    const handleMouseUp = useCallback(() => {
-      setDragging(null)
-      setResizing(null)
-    }, [])
+    const handleStageClick = (e: any) => {
+      if (e.target === e.target.getStage()) {
+        onSelectElement(null);
+      }
+    };
 
     return (
       <div className="space-y-3">
@@ -202,106 +108,111 @@ export const PrintLayoutCanvas = forwardRef<PrintLayoutCanvasRef, PrintLayoutCan
         <div
           ref={containerRef}
           className="bg-muted rounded-lg p-6 overflow-auto"
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-          onClick={() => onSelectElement(null)}
         >
-          <div
-            className="relative bg-white border border-border shadow-sm mx-auto"
-            style={{
-              width: LAYOUT_WIDTH_MM * scale,
-              height: LAYOUT_HEIGHT_MM * scale,
-            }}
-          >
-            {/* Grid overlay */}
-            <div
-              className="absolute inset-0 pointer-events-none opacity-20"
-              style={{
-                backgroundImage: `
-                  linear-gradient(to right, #ccc 1px, transparent 1px),
-                  linear-gradient(to bottom, #ccc 1px, transparent 1px)
-                `,
-                backgroundSize: `${10 * scale}px ${10 * scale}px`,
-              }}
-            />
+          <div className="bg-white shadow-sm mx-auto" style={{ width: 'fit-content', height: 'fit-content' }}>
+            <Stage
+              ref={stageRef}
+              width={LAYOUT_WIDTH_MM * scale}
+              height={LAYOUT_HEIGHT_MM * scale}
+              scaleX={scale}
+              scaleY={scale}
+              onMouseDown={handleStageClick}
+              onTouchStart={handleStageClick}
+            >
+              <Layer>
+                {/* Background */}
+                <Rect width={LAYOUT_WIDTH_MM} height={LAYOUT_HEIGHT_MM} fill="white" />
 
-            {/* Safe area guides */}
-            <div
-              className="absolute border border-dashed border-blue-300 pointer-events-none"
-              style={{
-                left: 5 * scale,
-                top: 5 * scale,
-                right: 5 * scale,
-                bottom: 5 * scale,
-              }}
-            />
+                {/* Safe Area Guides */}
+                <Rect
+                  x={5}
+                  y={5}
+                  width={LAYOUT_WIDTH_MM - 10}
+                  height={LAYOUT_HEIGHT_MM - 10}
+                  stroke="#93c5fd"
+                  strokeWidth={1}
+                  dash={[5, 5]}
+                  listening={false}
+                />
 
-            {/* Elements */}
-            {elements.map((element) => (
-              <div
-                key={element.id}
-                className={cn(
-                  "absolute cursor-move select-none",
-                  selectedElementId === element.id && "ring-2 ring-accent",
-                )}
-                style={{
-                  left: element.x * scale,
-                  top: element.y * scale,
-                  width: element.width * scale,
-                  height: element.height * scale,
-                  transform: `rotate(${element.rotation}deg)`,
-                  transformOrigin: "center center",
-                }}
-                onMouseDown={(e) => handleMouseDown(e, element.id, "drag")}
-              >
-                {element.type === "image" && element.src && (
-                  <img
-                    src={element.src || "/placeholder.svg"}
-                    alt=""
-                    className="w-full h-full object-contain pointer-events-none"
-                    draggable={false}
+                {/* UV Map Overlay */}
+                {uvCanvas && (
+                  <KonvaImage
+                    image={uvCanvas}
+                    width={LAYOUT_WIDTH_MM}
+                    height={LAYOUT_HEIGHT_MM}
+                    opacity={0.5}
+                    listening={false}
                   />
                 )}
-                {element.type === "text" && (
-                  <div
-                    className="w-full h-full flex items-center justify-center pointer-events-none"
-                    style={{
-                      fontFamily: element.fontFamily,
-                      fontSize: (element.fontSize || 16) * scale,
-                      fontWeight: element.fontWeight,
-                      fontStyle: element.fontStyle,
-                      color: element.color,
-                      textAlign: element.textAlign,
-                    }}
-                  >
-                    {element.text}
-                  </div>
-                )}
 
-                {/* Resize handles */}
-                {selectedElementId === element.id && (
-                  <>
-                    {["nw", "ne", "sw", "se"].map((corner) => (
-                      <div
-                        key={corner}
-                        className={cn(
-                          "absolute w-3 h-3 bg-accent rounded-full cursor-pointer",
-                          corner === "nw" && "-top-1.5 -left-1.5 cursor-nw-resize",
-                          corner === "ne" && "-top-1.5 -right-1.5 cursor-ne-resize",
-                          corner === "sw" && "-bottom-1.5 -left-1.5 cursor-sw-resize",
-                          corner === "se" && "-bottom-1.5 -right-1.5 cursor-se-resize",
-                        )}
-                        onMouseDown={(e) => handleMouseDown(e, element.id, "resize", corner)}
+                {/* Elements */}
+                {elements.map((el) => {
+                  const commonProps = {
+                    key: el.id,
+                    id: el.id,
+                    x: el.x,
+                    y: el.y,
+                    width: el.width,
+                    height: el.height,
+                    rotation: el.rotation,
+                    draggable: true,
+                    onClick: () => onSelectElement(el.id),
+                    onTap: () => onSelectElement(el.id),
+                    onDragEnd: (e: any) => {
+                      onUpdateElement(el.id, {
+                        x: e.target.x(),
+                        y: e.target.y(),
+                      });
+                    },
+                    onTransformEnd: (e: any) => {
+                      const node = e.target;
+                      const scaleX = node.scaleX();
+                      const scaleY = node.scaleY();
+
+                      // Reset scale and update width/height instead to keep consistent sizing model
+                      node.scaleX(1);
+                      node.scaleY(1);
+
+                      onUpdateElement(el.id, {
+                        x: node.x(),
+                        y: node.y(),
+                        width: Math.max(5, node.width() * scaleX),
+                        height: Math.max(5, node.height() * scaleY),
+                        rotation: node.rotation(),
+                      });
+                    }
+                  };
+
+                  if (el.type === 'text') {
+                    return (
+                      <KonvaText
+                        {...commonProps}
+                        text={el.text}
+                        fontSize={el.fontSize}
+                        fontFamily={el.fontFamily}
+                        fontStyle={el.fontStyle}
+                        fill={el.color}
+                        align={el.textAlign}
+                        verticalAlign="middle"
+                      // For text, width/height might need special handling if we want wrapping
+                      // But typically simple text elements maintain their size or flow
                       />
-                    ))}
-                  </>
-                )}
-              </div>
-            ))}
+                    );
+                  } else if (el.type === 'image') {
+                    return (
+                      <URLImage
+                        {...commonProps}
+                        src={el.src}
+                      />
+                    );
+                  }
+                  return null;
+                })}
 
-            {/* Hidden export canvas */}
-            <canvas ref={canvasRef} className="hidden" />
+                <Transformer ref={transformerRef} />
+              </Layer>
+            </Stage>
           </div>
         </div>
 
