@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { X, Type, ImagePlus, Printer, FileText, Shapes } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -61,6 +62,13 @@ export function DesignDrawer({
   onViewOrderInfo,
 }: DesignDrawerProps) {
   const { t } = useTranslation();
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
 
   return (
     <>
