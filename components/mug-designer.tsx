@@ -377,14 +377,22 @@ export function MugDesigner() {
 
 
         {/* Hint for new users */}
-        {elements.length === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="text-center text-muted-foreground">
-              <p className="text-sm">{t("control.dragRotate")}</p>
-              <p className="text-xs mt-1">{t("control.useToolbar")}</p>
-            </div>
-          </div>
-        )}
+        <AnimatePresence>
+          {elements.length === 0 && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.3 }}
+              className="absolute inset-0 flex items-center justify-center pointer-events-none"
+            >
+              <div className="text-center text-muted-foreground">
+                <p className="text-sm">{t("control.dragRotate")}</p>
+                <p className="text-xs mt-1">{t("control.useToolbar")}</p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Bottom Toolbar - Static Row */}
