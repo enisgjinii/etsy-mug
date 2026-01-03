@@ -1,80 +1,92 @@
-"use client"
+"use client";
 
-import { useState, useCallback, useRef } from "react"
-import { MugViewer } from "./mug-viewer"
-import { DesignEditor } from "./design-editor"
-import { PrintLayoutCanvas } from "./print-layout-canvas"
-import { OrderForm } from "./order-form"
-import { ExportModal } from "./export-modal"
-import { ToolPanel } from "./tool-panel"
-import type { DesignElement, MugColors, OrderInfo } from "@/lib/types"
-import { Layers, Eye, Download, RotateCcw } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useState, useCallback, useRef } from "react";
+import { MugViewer } from "./mug-viewer";
+import { DesignEditor } from "./design-editor";
+import { PrintLayoutCanvas } from "./print-layout-canvas";
+import { OrderForm } from "./order-form";
+import { ExportModal } from "./export-modal";
+import { ToolPanel } from "./tool-panel";
+import type { DesignElement, MugColors, OrderInfo } from "@/lib/types";
+import { Layers, Eye, Download, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const DEFAULT_MUG_COLORS: MugColors = {
   body: "#FFFFFF",
   rim: "#FFFFFF",
   inner: "#FFFFFF",
   handle: "#FFFFFF",
-}
+};
 
 export function MugDesigner() {
-  const [elements, setElements] = useState<DesignElement[]>([])
-  const [selectedElementId, setSelectedElementId] = useState<string | null>(null)
-  const [mugColors, setMugColors] = useState<MugColors>(DEFAULT_MUG_COLORS)
-  const [viewAngle, setViewAngle] = useState(0)
-  const [isAnimating, setIsAnimating] = useState(false)
-  const [showExportModal, setShowExportModal] = useState(false)
-  const [orderInfo, setOrderInfo] = useState<OrderInfo>({ customerName: "", etsyOrderNumber: "" })
-  const [activeTab, setActiveTab] = useState("design")
-  const layoutCanvasRef = useRef<{ exportLayout: () => Promise<string | null> }>(null)
+  const [elements, setElements] = useState<DesignElement[]>([]);
+  const [selectedElementId, setSelectedElementId] = useState<string | null>(
+    null,
+  );
+  const [mugColors, setMugColors] = useState<MugColors>(DEFAULT_MUG_COLORS);
+  const [viewAngle, setViewAngle] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [orderInfo, setOrderInfo] = useState<OrderInfo>({
+    customerName: "",
+    etsyOrderNumber: "",
+  });
+  const [activeTab, setActiveTab] = useState("design");
+  const layoutCanvasRef = useRef<{
+    exportLayout: () => Promise<string | null>;
+  }>(null);
 
   const addElement = useCallback((element: DesignElement) => {
-    setElements((prev) => [...prev, element])
-    setSelectedElementId(element.id)
-  }, [])
+    setElements((prev) => [...prev, element]);
+    setSelectedElementId(element.id);
+  }, []);
 
-  const updateElement = useCallback((id: string, updates: Partial<DesignElement>) => {
-    setElements((prev) => prev.map((el) => (el.id === id ? { ...el, ...updates } : el)))
-  }, [])
+  const updateElement = useCallback(
+    (id: string, updates: Partial<DesignElement>) => {
+      setElements((prev) =>
+        prev.map((el) => (el.id === id ? { ...el, ...updates } : el)),
+      );
+    },
+    [],
+  );
 
   const deleteElement = useCallback((id: string) => {
-    setElements((prev) => prev.filter((el) => el.id !== id))
-    setSelectedElementId(null)
-  }, [])
+    setElements((prev) => prev.filter((el) => el.id !== id));
+    setSelectedElementId(null);
+  }, []);
 
   const duplicateElement = useCallback(
     (id: string) => {
-      const element = elements.find((el) => el.id === id)
+      const element = elements.find((el) => el.id === id);
       if (element) {
         const newElement: DesignElement = {
           ...element,
           id: crypto.randomUUID(),
           x: element.x + 20,
           y: element.y + 20,
-        }
-        addElement(newElement)
+        };
+        addElement(newElement);
       }
     },
     [elements, addElement],
-  )
+  );
 
   const resetDesign = useCallback(() => {
-    setElements([])
-    setSelectedElementId(null)
-    setMugColors(DEFAULT_MUG_COLORS)
-  }, [])
+    setElements([]);
+    setSelectedElementId(null);
+    setMugColors(DEFAULT_MUG_COLORS);
+  }, []);
 
   const handleExport = useCallback(async () => {
     if (!orderInfo.customerName || !orderInfo.etsyOrderNumber) {
-      setActiveTab("order")
-      return
+      setActiveTab("order");
+      return;
     }
-    setShowExportModal(true)
-  }, [orderInfo])
+    setShowExportModal(true);
+  }, [orderInfo]);
 
-  const selectedElement = elements.find((el) => el.id === selectedElementId)
+  const selectedElement = elements.find((el) => el.id === selectedElementId);
 
   return (
     <div className="h-screen w-screen flex flex-col bg-background">
@@ -85,16 +97,27 @@ export function MugDesigner() {
             <span className="text-primary-foreground font-bold text-sm">M</span>
           </div>
           <div>
-            <h1 className="text-sm font-semibold text-foreground">Mug Designer Pro</h1>
+            <h1 className="text-sm font-semibold text-foreground">
+              Mug Designer Pro
+            </h1>
             <p className="text-xs text-muted-foreground">Print Layout Tool</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={resetDesign} className="text-muted-foreground">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={resetDesign}
+            className="text-muted-foreground"
+          >
             <RotateCcw className="w-4 h-4 mr-1" />
             Reset
           </Button>
-          <Button size="sm" onClick={handleExport} className="bg-accent hover:bg-accent/90 text-accent-foreground">
+          <Button
+            size="sm"
+            onClick={handleExport}
+            className="bg-accent hover:bg-accent/90 text-accent-foreground"
+          >
             <Download className="w-4 h-4 mr-1" />
             Export Layout
           </Button>
@@ -136,8 +159,8 @@ export function MugDesigner() {
                 <button
                   key={angle}
                   onClick={() => {
-                    setViewAngle(angle)
-                    setIsAnimating(false)
+                    setViewAngle(angle);
+                    setIsAnimating(false);
                   }}
                   className={`px-2 py-1 text-xs rounded transition-colors ${
                     Math.abs(viewAngle - angle) < 10 && !isAnimating
@@ -154,7 +177,11 @@ export function MugDesigner() {
 
         {/* Right Panel - Editor */}
         <div className="w-1/2 flex flex-col">
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="flex-1 flex flex-col"
+          >
             <div className="p-3 border-b border-border bg-card">
               <TabsList className="w-full">
                 <TabsTrigger value="design" className="flex-1">
@@ -170,7 +197,10 @@ export function MugDesigner() {
               </TabsList>
             </div>
 
-            <TabsContent value="design" className="flex-1 flex flex-col m-0 overflow-hidden">
+            <TabsContent
+              value="design"
+              className="flex-1 flex flex-col m-0 overflow-hidden"
+            >
               <div className="flex-1 flex overflow-hidden">
                 <DesignEditor
                   elements={elements}
@@ -186,7 +216,9 @@ export function MugDesigner() {
                 {selectedElement && (
                   <ToolPanel
                     element={selectedElement}
-                    onUpdate={(updates) => updateElement(selectedElement.id, updates)}
+                    onUpdate={(updates) =>
+                      updateElement(selectedElement.id, updates)
+                    }
                     onDelete={() => deleteElement(selectedElement.id)}
                     onDuplicate={() => duplicateElement(selectedElement.id)}
                   />
@@ -194,7 +226,10 @@ export function MugDesigner() {
               </div>
             </TabsContent>
 
-            <TabsContent value="layout" className="flex-1 m-0 overflow-auto p-4">
+            <TabsContent
+              value="layout"
+              className="flex-1 m-0 overflow-auto p-4"
+            >
               <PrintLayoutCanvas
                 ref={layoutCanvasRef}
                 elements={elements}
@@ -220,5 +255,5 @@ export function MugDesigner() {
         />
       )}
     </div>
-  )
+  );
 }

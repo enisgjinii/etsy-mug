@@ -1,19 +1,26 @@
-"use client"
+"use client";
 
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { User, Package, FileText, AlertCircle } from "lucide-react"
-import type { OrderInfo } from "@/lib/types"
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { User, Package, FileText, AlertCircle } from "lucide-react";
+import type { OrderInfo } from "@/lib/types";
 
 interface OrderFormProps {
-  orderInfo: OrderInfo
-  onUpdate: (info: OrderInfo) => void
+  orderInfo: OrderInfo;
+  onUpdate: (info: OrderInfo) => void;
 }
 
 export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
-  const isComplete = orderInfo.customerName.trim() && orderInfo.etsyOrderNumber.trim()
+  const isComplete =
+    orderInfo.customerName.trim() && orderInfo.etsyOrderNumber.trim();
 
   return (
     <div className="space-y-4">
@@ -23,7 +30,10 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
             <Package className="w-4 h-4" />
             Order Information
           </CardTitle>
-          <CardDescription>Required fields for export. This data will be included in the filename.</CardDescription>
+          <CardDescription>
+            Required fields for export. This data will be included in the
+            filename.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
@@ -35,14 +45,21 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
             <Input
               id="customerName"
               value={orderInfo.customerName}
-              onChange={(e) => onUpdate({ ...orderInfo, customerName: e.target.value })}
+              onChange={(e) =>
+                onUpdate({ ...orderInfo, customerName: e.target.value })
+              }
               placeholder="Enter customer name"
-              className={!orderInfo.customerName.trim() ? "border-destructive/50" : ""}
+              className={
+                !orderInfo.customerName.trim() ? "border-destructive/50" : ""
+              }
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="etsyOrderNumber" className="flex items-center gap-2">
+            <Label
+              htmlFor="etsyOrderNumber"
+              className="flex items-center gap-2"
+            >
               <Package className="w-3.5 h-3.5 text-muted-foreground" />
               Etsy Order Number
               <span className="text-destructive">*</span>
@@ -50,9 +67,13 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
             <Input
               id="etsyOrderNumber"
               value={orderInfo.etsyOrderNumber}
-              onChange={(e) => onUpdate({ ...orderInfo, etsyOrderNumber: e.target.value })}
+              onChange={(e) =>
+                onUpdate({ ...orderInfo, etsyOrderNumber: e.target.value })
+              }
               placeholder="e.g., 1234567890"
-              className={!orderInfo.etsyOrderNumber.trim() ? "border-destructive/50" : ""}
+              className={
+                !orderInfo.etsyOrderNumber.trim() ? "border-destructive/50" : ""
+              }
             />
           </div>
 
@@ -64,7 +85,9 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
             <Textarea
               id="notes"
               value={orderInfo.notes || ""}
-              onChange={(e) => onUpdate({ ...orderInfo, notes: e.target.value })}
+              onChange={(e) =>
+                onUpdate({ ...orderInfo, notes: e.target.value })
+              }
               placeholder="Any additional notes for this order..."
               rows={3}
             />
@@ -78,7 +101,8 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
           <div className="text-sm">
             <p className="font-medium">Required fields missing</p>
             <p className="text-xs opacity-80">
-              Please fill in the customer name and Etsy order number before exporting.
+              Please fill in the customer name and Etsy order number before
+              exporting.
             </p>
           </div>
         </div>
@@ -90,11 +114,12 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
           <p className="text-xs opacity-80 mt-1">
             File will be named:{" "}
             <span className="font-mono">
-              {orderInfo.etsyOrderNumber}_{orderInfo.customerName.replace(/\s+/g, "_")}_240x100mm.png
+              {orderInfo.etsyOrderNumber}_
+              {orderInfo.customerName.replace(/\s+/g, "_")}_240x100mm.png
             </span>
           </p>
         </div>
       )}
     </div>
-  )
+  );
 }

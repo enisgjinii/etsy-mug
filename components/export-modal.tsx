@@ -1,52 +1,74 @@
-"use client"
+"use client";
 
-import { useState, useCallback, type RefObject } from "react"
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Download, Check, Loader2, X } from "lucide-react"
-import type { OrderInfo } from "@/lib/types"
-import { LAYOUT_WIDTH_MM, LAYOUT_HEIGHT_MM, EXPORT_WIDTH_PX, EXPORT_HEIGHT_PX } from "@/lib/types"
+import { useState, useCallback, type RefObject } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Download, Check, Loader2, X } from "lucide-react";
+import type { OrderInfo } from "@/lib/types";
+import {
+  LAYOUT_WIDTH_MM,
+  LAYOUT_HEIGHT_MM,
+  EXPORT_WIDTH_PX,
+  EXPORT_HEIGHT_PX,
+} from "@/lib/types";
 
 interface ExportModalProps {
-  layoutCanvasRef: RefObject<{ exportLayout: () => Promise<string | null> } | null>
-  orderInfo: OrderInfo
-  onClose: () => void
+  layoutCanvasRef: RefObject<{
+    exportLayout: () => Promise<string | null>;
+  } | null>;
+  orderInfo: OrderInfo;
+  onClose: () => void;
 }
 
-export function ExportModal({ layoutCanvasRef, orderInfo, onClose }: ExportModalProps) {
-  const [status, setStatus] = useState<"idle" | "exporting" | "success" | "error">("idle")
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+export function ExportModal({
+  layoutCanvasRef,
+  orderInfo,
+  onClose,
+}: ExportModalProps) {
+  const [status, setStatus] = useState<
+    "idle" | "exporting" | "success" | "error"
+  >("idle");
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const handleExport = useCallback(async () => {
-    setStatus("exporting")
+    setStatus("exporting");
 
     try {
-      const dataUrl = await layoutCanvasRef.current?.exportLayout()
+      const dataUrl = await layoutCanvasRef.current?.exportLayout();
       if (!dataUrl) {
-        setStatus("error")
-        return
+        setStatus("error");
+        return;
       }
 
-      setPreviewUrl(dataUrl)
+      setPreviewUrl(dataUrl);
 
       // Generate filename
-      const sanitizedName = orderInfo.customerName.replace(/[^a-zA-Z0-9]/g, "_")
-      const filename = `${orderInfo.etsyOrderNumber}_${sanitizedName}_${LAYOUT_WIDTH_MM}x${LAYOUT_HEIGHT_MM}mm.png`
+      const sanitizedName = orderInfo.customerName.replace(
+        /[^a-zA-Z0-9]/g,
+        "_",
+      );
+      const filename = `${orderInfo.etsyOrderNumber}_${sanitizedName}_${LAYOUT_WIDTH_MM}x${LAYOUT_HEIGHT_MM}mm.png`;
 
       // Download
-      const link = document.createElement("a")
-      link.href = dataUrl
-      link.download = filename
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
 
-      setStatus("success")
+      setStatus("success");
     } catch (error) {
-      console.error("Export failed:", error)
-      setStatus("error")
+      console.error("Export failed:", error);
+      setStatus("error");
     }
-  }, [layoutCanvasRef, orderInfo])
+  }, [layoutCanvasRef, orderInfo]);
 
   return (
     <Dialog open onOpenChange={onClose}>
@@ -54,7 +76,8 @@ export function ExportModal({ layoutCanvasRef, orderInfo, onClose }: ExportModal
         <DialogHeader>
           <DialogTitle>Export Print Layout</DialogTitle>
           <DialogDescription>
-            Generate a high-resolution PNG ({EXPORT_WIDTH_PX} × {EXPORT_HEIGHT_PX} px @ 300 DPI)
+            Generate a high-resolution PNG ({EXPORT_WIDTH_PX} ×{" "}
+            {EXPORT_HEIGHT_PX} px @ 300 DPI)
           </DialogDescription>
         </DialogHeader>
 
@@ -80,13 +103,21 @@ export function ExportModal({ layoutCanvasRef, orderInfo, onClose }: ExportModal
           {/* Preview */}
           {previewUrl && (
             <div className="border border-border rounded-lg overflow-hidden">
-              <img src={previewUrl || "/placeholder.svg"} alt="Export preview" className="w-full h-auto" />
+              <img
+                src={previewUrl || "/placeholder.svg"}
+                alt="Export preview"
+                className="w-full h-auto"
+              />
             </div>
           )}
 
           {/* Actions */}
           <div className="flex gap-2">
-            <Button variant="outline" className="flex-1 bg-transparent" onClick={onClose}>
+            <Button
+              variant="outline"
+              className="flex-1 bg-transparent"
+              onClick={onClose}
+            >
               <X className="w-4 h-4 mr-1" />
               Close
             </Button>
@@ -119,5 +150,5 @@ export function ExportModal({ layoutCanvasRef, orderInfo, onClose }: ExportModal
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

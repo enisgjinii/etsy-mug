@@ -1,47 +1,79 @@
-"use client"
+"use client";
 
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Slider } from "@/components/ui/slider"
-import { Separator } from "@/components/ui/separator"
-import { Trash2, Copy, Bold, Italic, AlignLeft, AlignCenter, AlignRight, RotateCw } from "lucide-react"
-import type { DesignElement } from "@/lib/types"
-import { FONT_OPTIONS, PRESET_COLORS } from "@/lib/types"
-import { cn } from "@/lib/utils"
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { Separator } from "@/components/ui/separator";
+import {
+  Trash2,
+  Copy,
+  Bold,
+  Italic,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  RotateCw,
+} from "lucide-react";
+import type { DesignElement } from "@/lib/types";
+import { FONT_OPTIONS, PRESET_COLORS } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 interface ToolPanelProps {
-  element: DesignElement
-  onUpdate: (updates: Partial<DesignElement>) => void
-  onDelete: () => void
-  onDuplicate: () => void
+  element: DesignElement;
+  onUpdate: (updates: Partial<DesignElement>) => void;
+  onDelete: () => void;
+  onDuplicate: () => void;
 }
 
-export function ToolPanel({ element, onUpdate, onDelete, onDuplicate }: ToolPanelProps) {
+export function ToolPanel({
+  element,
+  onUpdate,
+  onDelete,
+  onDuplicate,
+}: ToolPanelProps) {
   const handleDimensionChange = (key: "width" | "height", value: number) => {
     if (element.type === "image" && element.aspectRatio) {
       // Maintain aspect ratio for images
       if (key === "width") {
-        onUpdate({ width: value, height: value / element.aspectRatio })
+        onUpdate({ width: value, height: value / element.aspectRatio });
       } else {
-        onUpdate({ height: value, width: value * element.aspectRatio })
+        onUpdate({ height: value, width: value * element.aspectRatio });
       }
     } else {
-      onUpdate({ [key]: value })
+      onUpdate({ [key]: value });
     }
-  }
+  };
 
   return (
     <div className="w-64 border-l border-border bg-card flex flex-col">
       <div className="p-3 border-b border-border flex items-center justify-between">
-        <span className="text-sm font-medium">{element.type === "image" ? "Image Settings" : "Text Settings"}</span>
+        <span className="text-sm font-medium">
+          {element.type === "image" ? "Image Settings" : "Text Settings"}
+        </span>
         <div className="flex gap-1">
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onDuplicate}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            onClick={onDuplicate}
+          >
             <Copy className="w-3.5 h-3.5" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={onDelete}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 text-destructive"
+            onClick={onDelete}
+          >
             <Trash2 className="w-3.5 h-3.5" />
           </Button>
         </div>
@@ -51,14 +83,18 @@ export function ToolPanel({ element, onUpdate, onDelete, onDuplicate }: ToolPane
         <div className="p-3 space-y-4">
           {/* Position */}
           <div>
-            <Label className="text-xs text-muted-foreground mb-2 block">Position (mm)</Label>
+            <Label className="text-xs text-muted-foreground mb-2 block">
+              Position (mm)
+            </Label>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <Label className="text-xs">X</Label>
                 <Input
                   type="number"
                   value={Math.round(element.x)}
-                  onChange={(e) => onUpdate({ x: Number.parseFloat(e.target.value) || 0 })}
+                  onChange={(e) =>
+                    onUpdate({ x: Number.parseFloat(e.target.value) || 0 })
+                  }
                   className="h-8 text-xs"
                 />
               </div>
@@ -67,7 +103,9 @@ export function ToolPanel({ element, onUpdate, onDelete, onDuplicate }: ToolPane
                 <Input
                   type="number"
                   value={Math.round(element.y)}
-                  onChange={(e) => onUpdate({ y: Number.parseFloat(e.target.value) || 0 })}
+                  onChange={(e) =>
+                    onUpdate({ y: Number.parseFloat(e.target.value) || 0 })
+                  }
                   className="h-8 text-xs"
                 />
               </div>
@@ -76,14 +114,21 @@ export function ToolPanel({ element, onUpdate, onDelete, onDuplicate }: ToolPane
 
           {/* Size */}
           <div>
-            <Label className="text-xs text-muted-foreground mb-2 block">Size (mm)</Label>
+            <Label className="text-xs text-muted-foreground mb-2 block">
+              Size (mm)
+            </Label>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <Label className="text-xs">Width</Label>
                 <Input
                   type="number"
                   value={Math.round(element.width)}
-                  onChange={(e) => handleDimensionChange("width", Number.parseFloat(e.target.value) || 1)}
+                  onChange={(e) =>
+                    handleDimensionChange(
+                      "width",
+                      Number.parseFloat(e.target.value) || 1,
+                    )
+                  }
                   className="h-8 text-xs"
                 />
               </div>
@@ -92,7 +137,12 @@ export function ToolPanel({ element, onUpdate, onDelete, onDuplicate }: ToolPane
                 <Input
                   type="number"
                   value={Math.round(element.height)}
-                  onChange={(e) => handleDimensionChange("height", Number.parseFloat(e.target.value) || 1)}
+                  onChange={(e) =>
+                    handleDimensionChange(
+                      "height",
+                      Number.parseFloat(e.target.value) || 1,
+                    )
+                  }
                   className="h-8 text-xs"
                 />
               </div>
@@ -103,7 +153,9 @@ export function ToolPanel({ element, onUpdate, onDelete, onDuplicate }: ToolPane
           <div>
             <div className="flex items-center justify-between mb-2">
               <Label className="text-xs text-muted-foreground">Rotation</Label>
-              <span className="text-xs text-muted-foreground">{element.rotation}°</span>
+              <span className="text-xs text-muted-foreground">
+                {element.rotation}°
+              </span>
             </div>
             <div className="flex gap-2">
               <Slider
@@ -131,7 +183,9 @@ export function ToolPanel({ element, onUpdate, onDelete, onDuplicate }: ToolPane
 
               {/* Text Content */}
               <div>
-                <Label className="text-xs text-muted-foreground mb-2 block">Text Content</Label>
+                <Label className="text-xs text-muted-foreground mb-2 block">
+                  Text Content
+                </Label>
                 <Input
                   value={element.text || ""}
                   onChange={(e) => onUpdate({ text: e.target.value })}
@@ -142,15 +196,26 @@ export function ToolPanel({ element, onUpdate, onDelete, onDuplicate }: ToolPane
 
               {/* Font Family */}
               <div>
-                <Label className="text-xs text-muted-foreground mb-2 block">Font</Label>
-                <Select value={element.fontFamily} onValueChange={(value) => onUpdate({ fontFamily: value })}>
+                <Label className="text-xs text-muted-foreground mb-2 block">
+                  Font
+                </Label>
+                <Select
+                  value={element.fontFamily}
+                  onValueChange={(value) => onUpdate({ fontFamily: value })}
+                >
                   <SelectTrigger className="h-8 text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {FONT_OPTIONS.map((font) => (
-                      <SelectItem key={font.value} value={font.value} className="text-xs">
-                        <span style={{ fontFamily: font.value }}>{font.name}</span>
+                      <SelectItem
+                        key={font.value}
+                        value={font.value}
+                        className="text-xs"
+                      >
+                        <span style={{ fontFamily: font.value }}>
+                          {font.name}
+                        </span>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -160,8 +225,12 @@ export function ToolPanel({ element, onUpdate, onDelete, onDuplicate }: ToolPane
               {/* Font Size */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <Label className="text-xs text-muted-foreground">Font Size</Label>
-                  <span className="text-xs text-muted-foreground">{element.fontSize}px</span>
+                  <Label className="text-xs text-muted-foreground">
+                    Font Size
+                  </Label>
+                  <span className="text-xs text-muted-foreground">
+                    {element.fontSize}px
+                  </span>
                 </div>
                 <Slider
                   value={[element.fontSize || 16]}
@@ -174,27 +243,45 @@ export function ToolPanel({ element, onUpdate, onDelete, onDuplicate }: ToolPane
 
               {/* Font Style */}
               <div>
-                <Label className="text-xs text-muted-foreground mb-2 block">Style</Label>
+                <Label className="text-xs text-muted-foreground mb-2 block">
+                  Style
+                </Label>
                 <div className="flex gap-1">
                   <Button
-                    variant={element.fontWeight === "bold" ? "secondary" : "ghost"}
+                    variant={
+                      element.fontWeight === "bold" ? "secondary" : "ghost"
+                    }
                     size="icon"
                     className="h-8 w-8"
-                    onClick={() => onUpdate({ fontWeight: element.fontWeight === "bold" ? "normal" : "bold" })}
+                    onClick={() =>
+                      onUpdate({
+                        fontWeight:
+                          element.fontWeight === "bold" ? "normal" : "bold",
+                      })
+                    }
                   >
                     <Bold className="w-3.5 h-3.5" />
                   </Button>
                   <Button
-                    variant={element.fontStyle === "italic" ? "secondary" : "ghost"}
+                    variant={
+                      element.fontStyle === "italic" ? "secondary" : "ghost"
+                    }
                     size="icon"
                     className="h-8 w-8"
-                    onClick={() => onUpdate({ fontStyle: element.fontStyle === "italic" ? "normal" : "italic" })}
+                    onClick={() =>
+                      onUpdate({
+                        fontStyle:
+                          element.fontStyle === "italic" ? "normal" : "italic",
+                      })
+                    }
                   >
                     <Italic className="w-3.5 h-3.5" />
                   </Button>
                   <Separator orientation="vertical" className="h-8" />
                   <Button
-                    variant={element.textAlign === "left" ? "secondary" : "ghost"}
+                    variant={
+                      element.textAlign === "left" ? "secondary" : "ghost"
+                    }
                     size="icon"
                     className="h-8 w-8"
                     onClick={() => onUpdate({ textAlign: "left" })}
@@ -202,7 +289,9 @@ export function ToolPanel({ element, onUpdate, onDelete, onDuplicate }: ToolPane
                     <AlignLeft className="w-3.5 h-3.5" />
                   </Button>
                   <Button
-                    variant={element.textAlign === "center" ? "secondary" : "ghost"}
+                    variant={
+                      element.textAlign === "center" ? "secondary" : "ghost"
+                    }
                     size="icon"
                     className="h-8 w-8"
                     onClick={() => onUpdate({ textAlign: "center" })}
@@ -210,7 +299,9 @@ export function ToolPanel({ element, onUpdate, onDelete, onDuplicate }: ToolPane
                     <AlignCenter className="w-3.5 h-3.5" />
                   </Button>
                   <Button
-                    variant={element.textAlign === "right" ? "secondary" : "ghost"}
+                    variant={
+                      element.textAlign === "right" ? "secondary" : "ghost"
+                    }
                     size="icon"
                     className="h-8 w-8"
                     onClick={() => onUpdate({ textAlign: "right" })}
@@ -222,7 +313,9 @@ export function ToolPanel({ element, onUpdate, onDelete, onDuplicate }: ToolPane
 
               {/* Text Color */}
               <div>
-                <Label className="text-xs text-muted-foreground mb-2 block">Color</Label>
+                <Label className="text-xs text-muted-foreground mb-2 block">
+                  Color
+                </Label>
                 <div className="flex gap-1 flex-wrap">
                   {PRESET_COLORS.slice(0, 6).map((color) => (
                     <button
@@ -250,5 +343,5 @@ export function ToolPanel({ element, onUpdate, onDelete, onDuplicate }: ToolPane
         </div>
       </ScrollArea>
     </div>
-  )
+  );
 }

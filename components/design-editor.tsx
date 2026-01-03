@@ -1,28 +1,28 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { useCallback, useRef, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Separator } from "@/components/ui/separator"
-import { ImagePlus, Type, Palette, Trash2, Copy, Layers } from "lucide-react"
-import type { DesignElement, MugColors } from "@/lib/types"
-import { PRESET_COLORS } from "@/lib/types"
-import { cn } from "@/lib/utils"
+import { useCallback, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import { ImagePlus, Type, Palette, Trash2, Copy, Layers } from "lucide-react";
+import type { DesignElement, MugColors } from "@/lib/types";
+import { PRESET_COLORS } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 interface DesignEditorProps {
-  elements: DesignElement[]
-  selectedElementId: string | null
-  onSelectElement: (id: string | null) => void
-  onAddElement: (element: DesignElement) => void
-  onUpdateElement: (id: string, updates: Partial<DesignElement>) => void
-  onDeleteElement: (id: string) => void
-  onDuplicateElement: (id: string) => void
-  mugColors: MugColors
-  onUpdateMugColors: (colors: MugColors) => void
+  elements: DesignElement[];
+  selectedElementId: string | null;
+  onSelectElement: (id: string | null) => void;
+  onAddElement: (element: DesignElement) => void;
+  onUpdateElement: (id: string, updates: Partial<DesignElement>) => void;
+  onDeleteElement: (id: string) => void;
+  onDuplicateElement: (id: string) => void;
+  mugColors: MugColors;
+  onUpdateMugColors: (colors: MugColors) => void;
 }
 
 export function DesignEditor({
@@ -36,22 +36,24 @@ export function DesignEditor({
   mugColors,
   onUpdateMugColors,
 }: DesignEditorProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const [showColorPicker, setShowColorPicker] = useState<keyof MugColors | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [showColorPicker, setShowColorPicker] = useState<
+    keyof MugColors | null
+  >(null);
 
   const handleImageUpload = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0]
-      if (!file) return
+      const file = e.target.files?.[0];
+      if (!file) return;
 
-      const reader = new FileReader()
+      const reader = new FileReader();
       reader.onload = (event) => {
-        const src = event.target?.result as string
-        const img = new Image()
+        const src = event.target?.result as string;
+        const img = new Image();
         img.onload = () => {
-          const aspectRatio = img.width / img.height
-          const width = 60
-          const height = width / aspectRatio
+          const aspectRatio = img.width / img.height;
+          const width = 60;
+          const height = width / aspectRatio;
 
           const element: DesignElement = {
             id: crypto.randomUUID(),
@@ -63,16 +65,16 @@ export function DesignEditor({
             rotation: 0,
             src,
             aspectRatio,
-          }
-          onAddElement(element)
-        }
-        img.src = src
-      }
-      reader.readAsDataURL(file)
-      e.target.value = ""
+          };
+          onAddElement(element);
+        };
+        img.src = src;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
     },
     [onAddElement],
-  )
+  );
 
   const handleAddText = useCallback(() => {
     const element: DesignElement = {
@@ -92,27 +94,43 @@ export function DesignEditor({
       color: "#000000",
       lineHeight: 1.2,
       letterSpacing: 0,
-    }
-    onAddElement(element)
-  }, [onAddElement])
+    };
+    onAddElement(element);
+  }, [onAddElement]);
 
   const colorParts: { key: keyof MugColors; label: string }[] = [
     { key: "body", label: "Body" },
     { key: "rim", label: "Rim" },
     { key: "inner", label: "Inner" },
     { key: "handle", label: "Handle" },
-  ]
+  ];
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* Tool buttons */}
       <div className="p-3 border-b border-border bg-card flex gap-2">
-        <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
-        <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} className="flex-1">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={handleImageUpload}
+        />
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => fileInputRef.current?.click()}
+          className="flex-1"
+        >
           <ImagePlus className="w-4 h-4 mr-1" />
           Add Image
         </Button>
-        <Button variant="outline" size="sm" onClick={handleAddText} className="flex-1 bg-transparent">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleAddText}
+          className="flex-1 bg-transparent"
+        >
           <Type className="w-4 h-4 mr-1" />
           Add Text
         </Button>
@@ -129,9 +147,13 @@ export function DesignEditor({
             <div className="grid grid-cols-4 gap-2">
               {colorParts.map(({ key, label }) => (
                 <div key={key} className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">{label}</Label>
+                  <Label className="text-xs text-muted-foreground">
+                    {label}
+                  </Label>
                   <button
-                    onClick={() => setShowColorPicker(showColorPicker === key ? null : key)}
+                    onClick={() =>
+                      setShowColorPicker(showColorPicker === key ? null : key)
+                    }
                     className="w-full h-8 rounded border border-border relative overflow-hidden"
                     style={{ backgroundColor: mugColors[key] }}
                   >
@@ -150,8 +172,11 @@ export function DesignEditor({
                     <button
                       key={color.value}
                       onClick={() => {
-                        onUpdateMugColors({ ...mugColors, [showColorPicker]: color.value })
-                        setShowColorPicker(null)
+                        onUpdateMugColors({
+                          ...mugColors,
+                          [showColorPicker]: color.value,
+                        });
+                        setShowColorPicker(null);
                       }}
                       className={cn(
                         "w-8 h-8 rounded border-2 transition-all",
@@ -168,13 +193,23 @@ export function DesignEditor({
                   <Input
                     type="color"
                     value={mugColors[showColorPicker]}
-                    onChange={(e) => onUpdateMugColors({ ...mugColors, [showColorPicker]: e.target.value })}
+                    onChange={(e) =>
+                      onUpdateMugColors({
+                        ...mugColors,
+                        [showColorPicker]: e.target.value,
+                      })
+                    }
                     className="w-10 h-8 p-0 border-0"
                   />
                   <Input
                     type="text"
                     value={mugColors[showColorPicker]}
-                    onChange={(e) => onUpdateMugColors({ ...mugColors, [showColorPicker]: e.target.value })}
+                    onChange={(e) =>
+                      onUpdateMugColors({
+                        ...mugColors,
+                        [showColorPicker]: e.target.value,
+                      })
+                    }
                     className="flex-1 h-8 text-xs font-mono"
                   />
                 </div>
@@ -189,13 +224,17 @@ export function DesignEditor({
             <div className="flex items-center gap-2 mb-3">
               <Layers className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm font-medium">Design Elements</span>
-              <span className="text-xs text-muted-foreground ml-auto">{elements.length} items</span>
+              <span className="text-xs text-muted-foreground ml-auto">
+                {elements.length} items
+              </span>
             </div>
 
             {elements.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 <p className="text-sm">No elements yet</p>
-                <p className="text-xs mt-1">Add images or text to start designing</p>
+                <p className="text-xs mt-1">
+                  Add images or text to start designing
+                </p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -229,10 +268,13 @@ export function DesignEditor({
                         )}
                         <div>
                           <p className="text-xs font-medium">
-                            {element.type === "image" ? `Image ${index + 1}` : element.text || "Text"}
+                            {element.type === "image"
+                              ? `Image ${index + 1}`
+                              : element.text || "Text"}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            {Math.round(element.width)} × {Math.round(element.height)} mm
+                            {Math.round(element.width)} ×{" "}
+                            {Math.round(element.height)} mm
                           </p>
                         </div>
                       </div>
@@ -242,8 +284,8 @@ export function DesignEditor({
                           size="icon"
                           className="h-6 w-6"
                           onClick={(e) => {
-                            e.stopPropagation()
-                            onDuplicateElement(element.id)
+                            e.stopPropagation();
+                            onDuplicateElement(element.id);
                           }}
                         >
                           <Copy className="w-3 h-3" />
@@ -253,8 +295,8 @@ export function DesignEditor({
                           size="icon"
                           className="h-6 w-6 text-destructive"
                           onClick={(e) => {
-                            e.stopPropagation()
-                            onDeleteElement(element.id)
+                            e.stopPropagation();
+                            onDeleteElement(element.id);
                           }}
                         >
                           <Trash2 className="w-3 h-3" />
@@ -269,5 +311,5 @@ export function DesignEditor({
         </div>
       </ScrollArea>
     </div>
-  )
+  );
 }
