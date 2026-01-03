@@ -78,7 +78,7 @@ export function MugDesigner() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showPrintLayout, setShowPrintLayout] = useState(false);
   const [showOrderInfo, setShowOrderInfo] = useState(false);
-  const [gridMode, setGridMode] = useState<"none" | "texture" | "canvas">("none");
+  const [gridMode, setGridMode] = useState<"none" | "texture" | "3d">("none");
   const [viewAngle, setViewAngle] = useState(45);
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -176,13 +176,13 @@ export function MugDesigner() {
   }, []);
 
   const cycleGridMode = useCallback(() => {
-    const modes: ("none" | "texture" | "canvas")[] = ["none", "texture", "canvas"];
+    const modes: ("none" | "texture" | "3d")[] = ["none", "texture", "3d"];
     const nextIndex = (modes.indexOf(gridMode) + 1) % modes.length;
     const newMode = modes[nextIndex];
     setGridMode(newMode);
 
     if (newMode === "texture") toast.info(t("layout.gridTexture"));
-    else if (newMode === "canvas") toast.info(t("layout.gridCanvas"));
+    else if (newMode === "3d") toast.info(t("layout.grid3D"));
     else toast.info(t("layout.gridOff"));
   }, [gridMode, t]);
 
@@ -297,21 +297,7 @@ export function MugDesigner() {
 
       {/* Main Content - 3D Viewer */}
       <div className="flex-1 relative bg-muted">
-        {gridMode === 'canvas' && (
-          <div className="absolute inset-0 z-10 pointer-events-none"
-            style={{
-              backgroundImage: `
-                  linear-gradient(to right, rgba(0,0,0,0.05) 1px, transparent 1px),
-                  linear-gradient(to bottom, rgba(0,0,0,0.05) 1px, transparent 1px)
-                `,
-              backgroundSize: '40px 40px',
-              backgroundPosition: 'center'
-            }}
-          >
-            <div className="absolute left-1/2 top-0 bottom-0 w-px bg-primary/20" />
-            <div className="absolute top-1/2 left-0 right-0 h-px bg-primary/20" />
-          </div>
-        )}
+
         <MugViewer
           elements={elements}
           colors={FIXED_MUG_COLORS}
@@ -323,6 +309,7 @@ export function MugDesigner() {
           selectedElementId={selectedElementId}
           onSelectElement={setSelectedElementId}
           showGrid={gridMode === 'texture'}
+          showSceneGrid={gridMode === '3d'}
         />
 
         {/* Global Controls - Top Right */}
@@ -367,7 +354,7 @@ export function MugDesigner() {
               "h-8 w-8 rounded-full transition-all active:scale-95",
               gridMode !== "none" ? "bg-accent text-accent-foreground" : "text-muted-foreground"
             )}
-            title={t(gridMode === 'none' ? "layout.grid" : gridMode === 'texture' ? "layout.gridTexture" : "layout.gridCanvas")}
+            title={t(gridMode === 'none' ? "layout.grid" : gridMode === 'texture' ? "layout.gridTexture" : "layout.grid3D")}
           >
             <Grid3X3 className="w-4 h-4 md:w-5 md:h-5" />
           </Button>

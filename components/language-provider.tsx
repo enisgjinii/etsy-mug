@@ -106,7 +106,7 @@ const translations: Translations = {
     "layout.preview": "Print Layout Preview",
     "layout.grid": "Show Grid",
     "layout.gridTexture": "Show Grid on Mug",
-    "layout.gridCanvas": "Show Grid on Canvas",
+    "layout.grid3D": "Show 3D Floor Grid",
     "layout.gridOff": "Grid Off",
     "layout.defaultText": "Your Text",
     "layout.graphics": "Graphics",
@@ -215,7 +215,7 @@ const translations: Translations = {
     "layout.preview": "Drucklayout-Vorschau",
     "layout.grid": "Raster anzeigen",
     "layout.gridTexture": "Raster auf Tasse",
-    "layout.gridCanvas": "Raster auf Leinwand",
+    "layout.grid3D": "3D-Bodenraster anzeigen",
     "layout.gridOff": "Raster aus",
     "layout.defaultText": "Dein Text",
     "layout.controls":

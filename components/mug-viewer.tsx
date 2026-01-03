@@ -25,6 +25,7 @@ interface MugViewerProps {
   isDraggingExternal?: boolean;
   setIsDraggingExternal?: (isDragging: boolean) => void;
   showGrid?: boolean;
+  showSceneGrid?: boolean;
 }
 
 function CeramicMug({
@@ -440,6 +441,7 @@ export function MugViewer({
   selectedElementId,
   onSelectElement,
   showGrid,
+  showSceneGrid,
 }: MugViewerProps) {
   const { resolvedTheme } = useTheme();
   const bgColor = resolvedTheme === "dark" ? "#09090b" : "#fafafa";
@@ -487,6 +489,9 @@ export function MugViewer({
         blur={2}
         far={4}
       />
+
+      {/* 3D Floor Grid */}
+      {showSceneGrid && <GridFloor />}
 
       {/* Camera Controls - Free Rotation */}
       <CameraController enabled={!isDragging} viewAngle={viewAngle} />
