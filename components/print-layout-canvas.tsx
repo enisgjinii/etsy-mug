@@ -35,6 +35,7 @@ interface PrintLayoutCanvasProps {
   onSelectElement: (id: string | null) => void;
   onUpdateElement: (id: string, updates: Partial<DesignElement>) => void;
   fixedScale?: number;
+  onDragChange?: (isDragging: boolean) => void;
 }
 
 export interface PrintLayoutCanvasRef {
@@ -50,7 +51,7 @@ const URLImage = ({ src, ...props }: any) => {
 export const PrintLayoutCanvas = forwardRef<
   PrintLayoutCanvasRef,
   PrintLayoutCanvasProps
->(({ elements, selectedElementId, onSelectElement, onUpdateElement, fixedScale }, ref) => {
+>(({ elements, selectedElementId, onSelectElement, onUpdateElement, fixedScale, onDragChange }, ref) => {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<any>(null);
@@ -235,13 +236,17 @@ export const PrintLayoutCanvas = forwardRef<
                   draggable: true,
                   onClick: () => onSelectElement(el.id),
                   onTap: () => onSelectElement(el.id),
+                  onDragStart: () => onDragChange?.(true),
                   onDragEnd: (e: any) => {
+                    onDragChange?.(false);
                     onUpdateElement(el.id, {
                       x: e.target.x(),
                       y: e.target.y(),
                     });
                   },
+                  onTransformStart: () => onDragChange?.(true),
                   onTransformEnd: (e: any) => {
+                    onDragChange?.(false);
                     const node = e.target;
                     const scaleX = node.scaleX();
                     const scaleY = node.scaleY();

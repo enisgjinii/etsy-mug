@@ -82,6 +82,7 @@ export function MugDesigner() {
   const [gridMode, setGridMode] = useState<"none" | "texture" | "3d">("none");
   const [viewAngle, setViewAngle] = useState(45);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [isElementDragging, setIsElementDragging] = useState(false);
 
   const layoutCanvasRef = useRef<{
     exportLayout: () => Promise<string | null>;
@@ -274,14 +275,20 @@ export function MugDesigner() {
         const input = document.createElement("input");
         input.type = "file";
         input.accept = "image/png,image/jpeg";
+        input.style.display = "none";
+        document.body.appendChild(input);
+
         input.onchange = (e) => {
           const file = (e.target as HTMLInputElement).files?.[0];
           if (file) {
             const reader = new FileReader();
             reader.onload = (event) => {
               handleImageLoad(event.target?.result as string);
+              document.body.removeChild(input);
             };
             reader.readAsDataURL(file);
+          } else {
+            document.body.removeChild(input);
           }
         };
         input.click();
@@ -312,6 +319,7 @@ export function MugDesigner() {
           showGrid={gridMode === 'texture'}
           showSceneGrid={gridMode === '3d'}
           isShifted={!!selectedElementId}
+          isElementDragging={isElementDragging}
         />
 
         {/* Brand Logo - Top Left */}
@@ -410,13 +418,13 @@ export function MugDesigner() {
         initial={{ y: 50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: "spring", damping: 20, stiffness: 200, delay: 0.1 }}
-        className="w-full flex items-center justify-center gap-1 md:gap-2 p-3 pb-6 md:pb-4 md:p-4 bg-background border-t border-border shadow-[0_-4px_20px_rgb(0,0,0,0.05)] z-40"
+        className="w-full flex items-center justify-center gap-0.5 md:gap-2 p-2 pb-6 md:pb-4 md:p-4 bg-background border-t border-border shadow-[0_-4px_20px_rgb(0,0,0,0.05)] z-40"
       >
         {/* Core Tools */}
         <Button
           variant="ghost"
           onClick={handleAddText}
-          className="flex-col h-14 w-14 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
+          className="flex-col h-14 w-15 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground px-1"
         >
           <Type className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" />
           <span className="text-[10px] md:text-xs font-medium">
@@ -426,7 +434,7 @@ export function MugDesigner() {
         <Button
           variant="ghost"
           onClick={() => addGraphic()}
-          className="flex-col h-14 w-14 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
+          className="flex-col h-14 w-15 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground px-1"
         >
           <ImagePlus className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" />
           <span className="text-[10px] md:text-xs font-medium">
@@ -739,6 +747,7 @@ export function MugDesigner() {
             selectedElementId={selectedElementId}
             onSelectElement={setSelectedElementId}
             onUpdateElement={updateElement}
+            onDragChange={setIsElementDragging}
           />
         </DialogContent>
       </Dialog>
@@ -763,7 +772,7 @@ export function MugDesigner() {
       </Dialog>
 
       {/* Hidden Export Canvas - Always rendered for export availability */}
-      <div className="fixed -left-[9999px] -top-[9999px] invisible">
+      <div className="fixed -left-[9999px] -top-[9999px] opacity-0 pointer-events-none">
         <PrintLayoutCanvas
           ref={exportCanvasRef}
           elements={elements}

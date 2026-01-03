@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useMemo, useLayoutEffect, useState } from "react";
+import { useRef, useMemo, useLayoutEffect, useState, useEffect } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   OrbitControls,
@@ -18,38 +18,39 @@ interface MugViewerProps {
   viewAngle: number;
   setViewAngle: (angle: number) => void;
   isAnimating: boolean;
-  modelUrl: string;
+  modelUrl?: string;
   onUpdateElement?: (id: string, updates: Partial<DesignElement>) => void;
   selectedElementId?: string | null;
   onSelectElement?: (id: string | null) => void;
-  isDraggingExternal?: boolean;
-  setIsDraggingExternal?: (isDragging: boolean) => void;
   showGrid?: boolean;
   showSceneGrid?: boolean;
   isShifted?: boolean;
+  isElementDragging?: boolean;
 }
 
-function CeramicMug({
-  colors,
-  elements,
-  modelUrl,
-  onUpdateElement,
-  selectedElementId,
-  onSelectElement,
-  setIsDraggingExternal,
-  showGrid,
-  isShifted,
-}: {
+interface CeramicMugProps {
   colors: MugColors;
   elements: DesignElement[];
-  modelUrl: string;
+  modelUrl?: string;
   onUpdateElement?: (id: string, updates: Partial<DesignElement>) => void;
   selectedElementId?: string | null;
   onSelectElement?: (id: string | null) => void;
-  setIsDraggingExternal?: (isDragging: boolean) => void;
   showGrid?: boolean;
   isShifted?: boolean;
-}) {
+  isElementDragging?: boolean;
+}
+
+function CeramicMug({
+  elements,
+  colors,
+  modelUrl = "/Cup (1).glb",
+  onUpdateElement,
+  selectedElementId,
+  onSelectElement,
+  showGrid,
+  isShifted,
+  isElementDragging,
+}: CeramicMugProps) {
   const { scene: originalScene } = useGLTF(modelUrl);
   const { size } = useThree();
   const groupRef = useRef<THREE.Group>(null);
@@ -320,7 +321,6 @@ function CeramicMug({
     if (hitElement) {
       if (onSelectElement) onSelectElement(hitElement.id);
       isDragging.current = true;
-      if (setIsDraggingExternal) setIsDraggingExternal(true);
       dragStartPos.current = {
         x: designX,
         y: designY,
@@ -360,7 +360,6 @@ function CeramicMug({
 
   const handlePointerUp = () => {
     isDragging.current = false;
-    if (setIsDraggingExternal) setIsDraggingExternal(false);
     dragStartPos.current = null;
   };
 
@@ -385,14 +384,16 @@ function CameraController({
   enabled = true,
   viewAngle,
   isShifted,
+  isDragging,
 }: {
   enabled?: boolean;
   viewAngle: number;
   isShifted?: boolean;
+  isDragging?: boolean;
 }) {
   const controlsRef = useRef<any>(null);
   const lastAngleRef = useRef(viewAngle);
-  const { viewport } = useThree();
+  const { viewport, camera, gl } = useThree();
   const isPortrait = viewport.aspect < 1.0;
 
   useLayoutEffect(() => {
@@ -403,23 +404,24 @@ function CameraController({
     }
   }, [isShifted, isPortrait]);
 
-  // Simple reactive update when viewAngle changes from parent
-  useLayoutEffect(() => {
-    if (controlsRef.current && viewAngle !== lastAngleRef.current) {
-      // Only rotate if manually triggered (not during user dragging)
-      if (enabled) {
-        controlsRef.current.setAzimuthalAngle((viewAngle * Math.PI) / 180);
-        controlsRef.current.update();
-      }
-      lastAngleRef.current = viewAngle;
-    }
-  }, [viewAngle, enabled]);
+  useEffect(() => {
+    const angleRad = (viewAngle * Math.PI) / 180;
+    const distance = 6;
+    const x = Math.sin(angleRad) * distance;
+    const z = Math.cos(angleRad) * distance;
+    const y = 2.2;
+
+    camera.position.set(x, y, z);
+    camera.lookAt(0, 0.4, 0);
+  }, [viewAngle, camera]);
 
   return (
     <OrbitControls
       ref={controlsRef}
-      enabled={enabled}
-      enableRotate={true}
+      enabled={!isDragging}
+      makeDefault
+      minPolarAngle={Math.PI / 4}
+      maxPolarAngle={Math.PI / 1.8}
       enablePan={false}
       enableZoom={true}
       minDistance={3}
@@ -427,7 +429,6 @@ function CameraController({
       enableDamping={true}
       dampingFactor={0.05}
       target={[0, 0.4, 0]}
-      maxPolarAngle={Math.PI / 1.8}
     />
   );
 }
@@ -467,10 +468,10 @@ export function MugViewer({
   showGrid,
   showSceneGrid,
   isShifted,
+  isElementDragging,
 }: MugViewerProps) {
   const { resolvedTheme } = useTheme();
   const bgColor = resolvedTheme === "dark" ? "#09090b" : "#fafafa";
-  const [isDragging, setIsDragging] = useState(false);
 
   return (
     <Canvas
@@ -502,9 +503,9 @@ export function MugViewer({
         onUpdateElement={onUpdateElement}
         selectedElementId={selectedElementId}
         onSelectElement={onSelectElement}
-        setIsDraggingExternal={setIsDragging}
         showGrid={showGrid}
         isShifted={isShifted}
+        isElementDragging={isElementDragging}
       />
 
       {/* Shadow */}
@@ -521,8 +522,8 @@ export function MugViewer({
 
       {/* Camera Controls - Free Rotation */}
       <CameraController
-        enabled={!isDragging}
         viewAngle={viewAngle}
+        isDragging={isElementDragging}
         isShifted={isShifted}
       />
     </Canvas>
