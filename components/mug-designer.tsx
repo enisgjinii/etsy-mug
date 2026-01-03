@@ -178,14 +178,28 @@ export function MugDesigner() {
           const img = new Image();
           img.onload = () => {
             const aspectRatio = img.width / img.height;
-            const width = 60;
+            const canvasWidth = 240;
+            const canvasHeight = 100;
+
+            // "Fill" logic: make it large enough to cover the height or width
+            let width, height;
+            if (aspectRatio > canvasWidth / canvasHeight) {
+              // Wider than canvas: set width to canvas width
+              width = canvasWidth;
+              height = canvasWidth / aspectRatio;
+            } else {
+              // Taller than canvas Ratio: set height to canvas height
+              height = canvasHeight;
+              width = canvasHeight * aspectRatio;
+            }
+
             const newElement: DesignElement = {
               id: crypto.randomUUID(),
               type: "image",
-              x: 90,
-              y: 20,
+              x: (canvasWidth - width) / 2,
+              y: (canvasHeight - height) / 2,
               width: width,
-              height: width / aspectRatio,
+              height: height,
               rotation: 0,
               src: event.target?.result as string,
               aspectRatio,
