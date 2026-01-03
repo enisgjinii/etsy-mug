@@ -29,6 +29,7 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import { ModeToggle } from "./mode-toggle";
+import { LanguageToggle } from "./language-toggle";
 
 // Fixed white mug - no color variants
 const FIXED_MUG_COLORS: MugColors = {
@@ -38,7 +39,12 @@ const FIXED_MUG_COLORS: MugColors = {
   handle: "#FFFFFF",
 };
 
+import { useTranslation } from "@/components/language-provider";
+
+// ...
+
 export function MugDesigner() {
+  const { t } = useTranslation();
   const [elements, setElements] = useState<DesignElement[]>([]);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(
     null,
@@ -257,7 +263,7 @@ export function MugDesigner() {
                 variant="ghost"
                 size="icon"
                 onClick={() => centerElement(selectedElement.id, "h")}
-                title="Center Horizontally"
+                title={t("control.center")}
               >
                 <AlignCenter className="w-4 h-4" />
               </Button>
@@ -265,7 +271,7 @@ export function MugDesigner() {
                 variant="ghost"
                 size="icon"
                 onClick={() => moveLayer(selectedElement.id, "up")}
-                title="Bring Forward"
+                title={t("control.bringForward")}
               >
                 <ArrowUp className="w-4 h-4" />
               </Button>
@@ -273,7 +279,7 @@ export function MugDesigner() {
                 variant="ghost"
                 size="icon"
                 onClick={() => moveLayer(selectedElement.id, "down")}
-                title="Send Backward"
+                title={t("control.sendBackward")}
               >
                 <ArrowDown className="w-4 h-4" />
               </Button>
@@ -281,7 +287,7 @@ export function MugDesigner() {
                 variant="ghost"
                 size="icon"
                 onClick={() => duplicateElement(selectedElement.id)}
-                title="Duplicate"
+                title={t("control.duplicate")}
               >
                 <Copy className="w-4 h-4" />
               </Button>
@@ -290,7 +296,7 @@ export function MugDesigner() {
                 size="icon"
                 onClick={() => deleteElement(selectedElement.id)}
                 className="text-destructive hover:text-destructive"
-                title="Delete"
+                title={t("control.delete")}
               >
                 <Trash2 className="w-4 h-4" />
               </Button>
@@ -302,26 +308,27 @@ export function MugDesigner() {
         {elements.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="text-center text-muted-foreground">
-              <p className="text-sm">Drag to rotate the mug</p>
+              <p className="text-sm">{t("control.dragRotate")}</p>
               <p className="text-xs mt-1">
-                Use the toolbar below to add your design
+                {t("control.useToolbar")}
               </p>
             </div>
           </div>
         )}
       </div>
 
-      {/* Bottom Toolbar - Consolidated Dock */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center justify-center gap-1 md:gap-2 p-2 px-3 md:px-4 bg-background/80 backdrop-blur-xl border border-border/50 shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-3xl z-10 transition-all duration-300 w-[95%] md:w-auto max-w-full">
+      {/* Bottom Toolbar - Sticky Dock */}
+      <div className="fixed bottom-0 left-0 right-0 w-full flex items-center justify-center gap-1 md:gap-2 p-3 pb-6 md:pb-4 md:p-4 bg-background/90 backdrop-blur-xl border-t border-border shadow-[0_-4px_20px_rgb(0,0,0,0.05)] rounded-t-3xl z-40 transition-all duration-300">
         {/* Helper Actions */}
         <div className="flex items-center gap-1">
+          <LanguageToggle />
           <ModeToggle />
           <Button
             variant="ghost"
             size="icon"
             onClick={resetDesign}
             className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-full"
-            title="Reset Design"
+            title={t("nav.reset")}
           >
             <RotateCcw className="w-4 h-4 md:w-5 md:h-5" />
           </Button>
@@ -336,7 +343,7 @@ export function MugDesigner() {
           className="flex-col h-14 w-14 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
           <Type className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" />
-          <span className="text-[10px] md:text-xs font-medium">Text</span>
+          <span className="text-[10px] md:text-xs font-medium">{t("nav.text")}</span>
         </Button>
         <Button
           variant="ghost"
@@ -344,7 +351,7 @@ export function MugDesigner() {
           className="flex-col h-14 w-14 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
           <ImagePlus className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" />
-          <span className="text-[10px] md:text-xs font-medium">Image</span>
+          <span className="text-[10px] md:text-xs font-medium">{t("nav.image")}</span>
         </Button>
         <Button
           variant="ghost"
@@ -352,7 +359,7 @@ export function MugDesigner() {
           className="flex-col h-14 w-14 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
           <Menu className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" />
-          <span className="text-[10px] md:text-xs font-medium">More</span>
+          <span className="text-[10px] md:text-xs font-medium">{t("nav.more")}</span>
         </Button>
 
         <div className="w-px h-8 md:h-10 bg-border/50 mx-1 md:mx-2" />

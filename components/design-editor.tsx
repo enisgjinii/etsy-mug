@@ -12,6 +12,7 @@ import { ImagePlus, Type, Palette, Trash2, Copy, Layers } from "lucide-react";
 import type { DesignElement, MugColors } from "@/lib/types";
 import { PRESET_COLORS } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/components/language-provider";
 
 interface DesignEditorProps {
   elements: DesignElement[];
@@ -36,6 +37,8 @@ export function DesignEditor({
   mugColors,
   onUpdateMugColors,
 }: DesignEditorProps) {
+  const { t } = useTranslation();
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showColorPicker, setShowColorPicker] = useState<
     keyof MugColors | null
@@ -99,10 +102,10 @@ export function DesignEditor({
   }, [onAddElement]);
 
   const colorParts: { key: keyof MugColors; label: string }[] = [
-    { key: "body", label: "Body" },
-    { key: "rim", label: "Rim" },
-    { key: "inner", label: "Inner" },
-    { key: "handle", label: "Handle" },
+    { key: "body", label: t("color.body") },
+    { key: "rim", label: t("color.rim") },
+    { key: "inner", label: t("color.inner") },
+    { key: "handle", label: t("color.handle") },
   ];
 
   return (
@@ -123,7 +126,7 @@ export function DesignEditor({
           className="flex-1"
         >
           <ImagePlus className="w-4 h-4 mr-1" />
-          Add Image
+          {t("tool.addImage")}
         </Button>
         <Button
           variant="outline"
@@ -132,7 +135,7 @@ export function DesignEditor({
           className="flex-1 bg-transparent"
         >
           <Type className="w-4 h-4 mr-1" />
-          Add Text
+          {t("tool.addText")}
         </Button>
       </div>
 
@@ -142,7 +145,7 @@ export function DesignEditor({
           <div>
             <div className="flex items-center gap-2 mb-3">
               <Palette className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-medium">Mug Colors</span>
+              <span className="text-sm font-medium">{t("control.layerColors")}</span>
             </div>
             <div className="grid grid-cols-4 gap-2">
               {colorParts.map(({ key, label }) => (
@@ -223,17 +226,17 @@ export function DesignEditor({
           <div>
             <div className="flex items-center gap-2 mb-3">
               <Layers className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-medium">Design Elements</span>
+              <span className="text-sm font-medium">{t("control.designElements")}</span>
               <span className="text-xs text-muted-foreground ml-auto">
                 {elements.length} items
               </span>
             </div>
 
             {elements.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
-                <p className="text-sm">No elements yet</p>
+              <div className="text-center py-8 text-muted-foreground text-sm border border-dashed rounded-lg bg-muted/30">
+                <p>{t("control.noElements")}</p>
                 <p className="text-xs mt-1">
-                  Add images or text to start designing
+                  {t("control.addStart")}
                 </p>
               </div>
             ) : (
@@ -246,7 +249,7 @@ export function DesignEditor({
                       "p-2 rounded-lg border transition-all cursor-pointer",
                       selectedElementId === element.id
                         ? "border-accent bg-accent/10"
-                        : "border-border hover:border-muted-foreground/30 bg-card",
+                        : "border-border hover:border-muted-foreground/30 bg-card"
                     )}
                   >
                     <div className="flex items-center justify-between">

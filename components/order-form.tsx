@@ -18,7 +18,10 @@ interface OrderFormProps {
   onUpdate: (info: OrderInfo) => void;
 }
 
+import { useTranslation } from "@/components/language-provider";
+
 export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
+  const { t } = useTranslation();
   const isComplete =
     orderInfo.customerName.trim() && orderInfo.etsyOrderNumber.trim();
 
@@ -28,18 +31,17 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Package className="w-4 h-4" />
-            Order Information
+            {t("order.title")}
           </CardTitle>
           <CardDescription>
-            Required fields for export. This data will be included in the
-            filename.
+            {t("order.desc")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="customerName" className="flex items-center gap-2">
               <User className="w-3.5 h-3.5 text-muted-foreground" />
-              Customer Name
+              {t("order.customerName")}
               <span className="text-destructive">*</span>
             </Label>
             <Input
@@ -48,7 +50,7 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
               onChange={(e) =>
                 onUpdate({ ...orderInfo, customerName: e.target.value })
               }
-              placeholder="Enter customer name"
+              placeholder={t("order.customerPlaceholder")}
               className={
                 !orderInfo.customerName.trim() ? "border-destructive/50" : ""
               }
@@ -61,7 +63,7 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
               className="flex items-center gap-2"
             >
               <Package className="w-3.5 h-3.5 text-muted-foreground" />
-              Etsy Order Number
+              {t("order.etsyOrder")}
               <span className="text-destructive">*</span>
             </Label>
             <Input
@@ -70,7 +72,7 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
               onChange={(e) =>
                 onUpdate({ ...orderInfo, etsyOrderNumber: e.target.value })
               }
-              placeholder="e.g., 1234567890"
+              placeholder={t("order.etsyPlaceholder")}
               className={
                 !orderInfo.etsyOrderNumber.trim() ? "border-destructive/50" : ""
               }
@@ -80,7 +82,7 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
           <div className="space-y-2">
             <Label htmlFor="notes" className="flex items-center gap-2">
               <FileText className="w-3.5 h-3.5 text-muted-foreground" />
-              Notes (Optional)
+              {t("order.notes")}
             </Label>
             <Textarea
               id="notes"
@@ -88,7 +90,7 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
               onChange={(e) =>
                 onUpdate({ ...orderInfo, notes: e.target.value })
               }
-              placeholder="Any additional notes for this order..."
+              placeholder={t("order.notesPlaceholder")}
               rows={3}
             />
           </div>
@@ -99,10 +101,9 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
         <div className="flex items-start gap-2 p-3 bg-destructive/10 text-destructive rounded-lg">
           <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
           <div className="text-sm">
-            <p className="font-medium">Required fields missing</p>
+            <p className="font-medium">{t("order.missing")}</p>
             <p className="text-xs opacity-80">
-              Please fill in the customer name and Etsy order number before
-              exporting.
+              {t("order.missingDesc")}
             </p>
           </div>
         </div>
@@ -110,9 +111,9 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
 
       {isComplete && (
         <div className="p-3 bg-accent/10 text-accent-foreground rounded-lg">
-          <p className="text-sm font-medium">Ready to export</p>
+          <p className="text-sm font-medium">{t("order.ready")}</p>
           <p className="text-xs opacity-80 mt-1">
-            File will be named:{" "}
+            {t("order.fileNamed")}{" "}
             <span className="font-mono">
               {orderInfo.etsyOrderNumber}_
               {orderInfo.customerName.replace(/\s+/g, "_")}_240x100mm.png

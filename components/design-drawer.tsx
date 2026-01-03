@@ -13,6 +13,8 @@ interface DesignDrawerProps {
   onViewOrderInfo: () => void;
 }
 
+import { useTranslation } from "@/components/language-provider";
+
 export function DesignDrawer({
   isOpen,
   onClose,
@@ -21,6 +23,8 @@ export function DesignDrawer({
   onViewPrintLayout,
   onViewOrderInfo,
 }: DesignDrawerProps) {
+  const { t } = useTranslation();
+
   return (
     <>
       {/* Backdrop */}
@@ -41,7 +45,7 @@ export function DesignDrawer({
         <div className="flex flex-col h-full">
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-border">
-            <h2 className="text-lg font-semibold">Design Tools</h2>
+            <h2 className="text-lg font-semibold">{t("drawer.title")}</h2>
             <button
               onClick={onClose}
               className="p-2 hover:bg-muted rounded-full transition-colors"
@@ -62,9 +66,9 @@ export function DesignDrawer({
             >
               <Type className="w-5 h-5" />
               <div>
-                <div className="font-medium">Add Text</div>
+                <div className="font-medium">{t("tool.addText")}</div>
                 <div className="text-xs text-muted-foreground">
-                  Add custom text to your design
+                  {t("desc.addText")}
                 </div>
               </div>
             </Button>
@@ -79,9 +83,9 @@ export function DesignDrawer({
             >
               <ImagePlus className="w-5 h-5" />
               <div>
-                <div className="font-medium">Add Image</div>
+                <div className="font-medium">{t("tool.addImage")}</div>
                 <div className="text-xs text-muted-foreground">
-                  Upload or select an image
+                  {t("desc.addImage")}
                 </div>
               </div>
             </Button>
@@ -98,9 +102,9 @@ export function DesignDrawer({
             >
               <Printer className="w-5 h-5" />
               <div>
-                <div className="font-medium">Print Layout</div>
+                <div className="font-medium">{t("tool.printLayout")}</div>
                 <div className="text-xs text-muted-foreground">
-                  View and export print layout
+                  {t("desc.printLayout")}
                 </div>
               </div>
             </Button>
@@ -115,9 +119,9 @@ export function DesignDrawer({
             >
               <FileText className="w-5 h-5" />
               <div>
-                <div className="font-medium">Order Info</div>
+                <div className="font-medium">{t("tool.orderInfo")}</div>
                 <div className="text-xs text-muted-foreground">
-                  Enter customer and order details
+                  {t("desc.orderInfo")}
                 </div>
               </div>
             </Button>

@@ -26,11 +26,15 @@ interface ExportModalProps {
   onClose: () => void;
 }
 
+import { useTranslation } from "@/components/language-provider";
+
 export function ExportModal({
   layoutCanvasRef,
   orderInfo,
   onClose,
 }: ExportModalProps) {
+  const { t } = useTranslation();
+
   const [status, setStatus] = useState<
     "idle" | "exporting" | "success" | "error"
   >("idle");
@@ -74,9 +78,9 @@ export function ExportModal({
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Export Print Layout</DialogTitle>
+          <DialogTitle>{t("export.title")}</DialogTitle>
           <DialogDescription>
-            Generate a high-resolution PNG ({EXPORT_WIDTH_PX} ×{" "}
+            {t("export.desc")} ({EXPORT_WIDTH_PX} ×{" "}
             {EXPORT_HEIGHT_PX} px @ 300 DPI)
           </DialogDescription>
         </DialogHeader>
@@ -85,15 +89,15 @@ export function ExportModal({
           {/* Order summary */}
           <div className="p-3 bg-muted rounded-lg text-sm space-y-1">
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Customer:</span>
+              <span className="text-muted-foreground">{t("export.customer")}</span>
               <span className="font-medium">{orderInfo.customerName}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Order #:</span>
+              <span className="text-muted-foreground">{t("export.orderNumber")}</span>
               <span className="font-mono">{orderInfo.etsyOrderNumber}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Size:</span>
+              <span className="text-muted-foreground">{t("export.size")}</span>
               <span>
                 {LAYOUT_WIDTH_MM} × {LAYOUT_HEIGHT_MM} mm
               </span>
@@ -120,7 +124,7 @@ export function ExportModal({
               onClick={onClose}
             >
               <X className="w-4 h-4 mr-1" />
-              Close
+              {t("export.close")}
             </Button>
             <Button
               className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground"
@@ -130,22 +134,22 @@ export function ExportModal({
               {status === "idle" && (
                 <>
                   <Download className="w-4 h-4 mr-1" />
-                  Export PNG
+                  {t("export.download")}
                 </>
               )}
               {status === "exporting" && (
                 <>
                   <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-                  Exporting...
+                  {t("export.exporting")}
                 </>
               )}
               {status === "success" && (
                 <>
                   <Check className="w-4 h-4 mr-1" />
-                  Downloaded!
+                  {t("export.downloaded")}
                 </>
               )}
-              {status === "error" && "Export Failed"}
+              {status === "error" && t("export.failed")}
             </Button>
           </div>
         </div>

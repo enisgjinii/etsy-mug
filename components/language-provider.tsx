@@ -1,0 +1,188 @@
+"use client";
+
+import React, { createContext, useContext, useState, useEffect } from "react";
+
+type Language = "en" | "de";
+
+type Translations = {
+    [key in Language]: {
+        [key: string]: string;
+    };
+};
+
+const translations: Translations = {
+    en: {
+        // Bottom Dock
+        "nav.text": "Text",
+        "nav.image": "Image",
+        "nav.more": "More",
+        "nav.reset": "Reset Design",
+        "nav.resetConfirm": "Reset Design?",
+
+        // Tools
+        "tool.addText": "Add Text",
+        "tool.addImage": "Add Image",
+        "tool.printLayout": "Print Layout",
+        "tool.orderInfo": "Order Info",
+
+        // Descriptions
+        "desc.addText": "Add custom text to your design",
+        "desc.addImage": "Upload or select an image",
+        "desc.printLayout": "View and export print layout",
+        "desc.orderInfo": "Enter customer and order details",
+
+        // Controls
+        "control.center": "Center Horizontally",
+        "control.bringForward": "Bring Forward",
+        "control.sendBackward": "Send Backward",
+        "control.duplicate": "Duplicate",
+        "control.delete": "Delete",
+        "control.layerColors": "Mug Colors",
+        "control.designElements": "Design Elements",
+        "control.noElements": "No elements yet",
+        "control.addStart": "Add images or text to start designing",
+        "control.dragRotate": "Drag to rotate the mug",
+        "control.useToolbar": "Use the toolbar below to add your design",
+
+        // Export Modal
+        "export.title": "Export Print Layout",
+        "export.desc": "Generate a high-resolution PNG",
+        "export.customer": "Customer:",
+        "export.orderNumber": "Order #:",
+        "export.size": "Size:",
+        "export.close": "Close",
+        "export.download": "Export PNG",
+        "export.exporting": "Exporting...",
+        "export.downloaded": "Downloaded!",
+        "export.failed": "Export Failed",
+
+        // Drawer Title
+        "drawer.title": "Design Tools",
+
+        // Color Parts
+        "color.body": "Body",
+        "color.rim": "Rim",
+        "color.inner": "Inner",
+        "color.handle": "Handle",
+
+        // Order Form
+        "order.title": "Order Information",
+        "order.desc": "Required fields for export. This data will be included in the filename.",
+        "order.customerName": "Customer Name",
+        "order.customerPlaceholder": "Enter customer name",
+        "order.etsyOrder": "Etsy Order Number",
+        "order.etsyPlaceholder": "e.g., 1234567890",
+        "order.notes": "Notes (Optional)",
+        "order.notesPlaceholder": "Any additional notes for this order...",
+        "order.missing": "Required fields missing",
+        "order.missingDesc": "Please fill in the customer name and Etsy order number before exporting.",
+        "order.ready": "Ready to export",
+        "order.fileNamed": "File will be named:",
+    },
+    de: {
+        // Bottom Dock
+        "nav.text": "Text",
+        "nav.image": "Bild",
+        "nav.more": "Mehr",
+        "nav.reset": "Zurücksetzen",
+        "nav.resetConfirm": "Design zurücksetzen?",
+
+        // Tools
+        "tool.addText": "Text hinzufügen",
+        "tool.addImage": "Bild hinzufügen",
+        "tool.printLayout": "Drucklayout",
+        "tool.orderInfo": "Bestellinfo",
+
+        // Descriptions
+        "desc.addText": "Füge eigenen Text hinzu",
+        "desc.addImage": "Bild hochladen oder auswählen",
+        "desc.printLayout": "Drucklayout ansehen und exportieren",
+        "desc.orderInfo": "Kunden- und Bestelldetails eingeben",
+
+        // Controls
+        "control.center": "Horizontal zentrieren",
+        "control.bringForward": "Nach vorne",
+        "control.sendBackward": "Nach hinten",
+        "control.duplicate": "Duplizieren",
+        "control.delete": "Löschen",
+        "control.layerColors": "Tassenfarben",
+        "control.designElements": "Designelemente",
+        "control.noElements": "Noch keine Elemente",
+        "control.addStart": "Füge Bilder oder Text hinzu",
+        "control.dragRotate": "Ziehen zum Drehen",
+        "control.useToolbar": "Nutze die Leiste unten zum Gestalten",
+
+        // Export Modal
+        "export.title": "Drucklayout exportieren",
+        "export.desc": "Hochauflösendes PNG erstellen",
+        "export.customer": "Kunde:",
+        "export.orderNumber": "Bestell-Nr:",
+        "export.size": "Größe:",
+        "export.close": "Schließen",
+        "export.download": "PNG Exportieren",
+        "export.exporting": "Exportiert...",
+        "export.downloaded": "Heruntergeladen!",
+        "export.failed": "Fehlgeschlagen",
+
+        // Drawer Title
+        "drawer.title": "Design-Tools",
+
+        // Color Parts
+        "color.body": "Körper",
+        "color.rim": "Rand",
+        "color.inner": "Innen",
+        "color.handle": "Griff",
+
+        // Order Form
+        "order.title": "Bestellinformationen",
+        "order.desc": "Pflichtfelder für Export. Diese Daten werden im Dateinamen enthalten sein.",
+        "order.customerName": "Kundenname",
+        "order.customerPlaceholder": "Kundenname eingeben",
+        "order.etsyOrder": "Etsy Bestellnummer",
+        "order.etsyPlaceholder": "z.B. 1234567890",
+        "order.notes": "Notizen (Optional)",
+        "order.notesPlaceholder": "Zusätzliche Notizen für diese Bestellung...",
+        "order.missing": "Pflichtfelder fehlen",
+        "order.missingDesc": "Bitte füllen Sie Kundenname und Etsy-Bestellnummer vor dem Export aus.",
+        "order.ready": "Bereit zum Export",
+        "order.fileNamed": "Datei wird benannt:",
+    },
+};
+
+interface LanguageContextType {
+    language: Language;
+    setLanguage: (lang: Language) => void;
+    t: (key: string) => string;
+}
+
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+    const [language, setLanguage] = useState<Language>("en");
+
+    // Auto-detect browser language on mount
+    useEffect(() => {
+        const browserLang = navigator.language.toLowerCase();
+        if (browserLang.startsWith("de")) {
+            setLanguage("de");
+        }
+    }, []);
+
+    const t = (key: string) => {
+        return translations[language][key] || key;
+    };
+
+    return (
+        <LanguageContext.Provider value={{ language, setLanguage, t }}>
+            {children}
+        </LanguageContext.Provider>
+    );
+}
+
+export function useTranslation() {
+    const context = useContext(LanguageContext);
+    if (context === undefined) {
+        throw new Error("useTranslation must be used within a LanguageProvider");
+    }
+    return context;
+}
