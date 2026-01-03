@@ -432,15 +432,23 @@ function CameraController({
   );
 }
 
-function GridFloor() {
+function TexturedFloor() {
+  const texture = useMemo(() => {
+    const tex = new THREE.TextureLoader().load('/wood-texture.png');
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.repeat.set(1, 1);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, []);
+
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.2, 0]} receiveShadow>
-      <planeGeometry args={[20, 20, 40, 40]} />
+      <planeGeometry args={[12, 12]} />
       <meshStandardMaterial
-        color="#2a2a35"
-        wireframe
-        transparent
-        opacity={0.3}
+        map={texture}
+        roughness={0.8}
+        metalness={0.1}
       />
     </mesh>
   );
@@ -509,7 +517,7 @@ export function MugViewer({
       />
 
       {/* 3D Floor Grid */}
-      {showSceneGrid && <GridFloor />}
+      {showSceneGrid && <TexturedFloor />}
 
       {/* Camera Controls - Free Rotation */}
       <CameraController
