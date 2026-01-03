@@ -1,8 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Globe } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -10,7 +8,6 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
 import { useTranslation } from "@/components/language-provider";
 
 export function LanguageToggle() {
@@ -24,29 +21,33 @@ export function LanguageToggle() {
     if (!mounted) {
         return (
             <Button variant="ghost" size="icon" className="relative">
-                <Globe className="h-[1.2rem] w-[1.2rem]" />
+                <span className="text-xl">🇺🇸</span>
                 <span className="sr-only">{t("nav.toggleLanguage")}</span>
             </Button>
         );
     }
 
+    const flags = {
+        en: "🇺🇸",
+        de: "🇩🇪",
+    };
+
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="relative">
-                    <Globe className="h-[1.2rem] w-[1.2rem]" />
-                    <span className="absolute -bottom-1 -right-1 text-[8px] font-bold bg-background border rounded px-0.5">
-                        {language.toUpperCase()}
-                    </span>
+                <Button variant="ghost" size="icon" className="relative hover:bg-accent/50 rounded-full transition-colors">
+                    <span className="text-xl">{flags[language as keyof typeof flags]}</span>
                     <span className="sr-only">{t("nav.toggleLanguage")}</span>
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setLanguage("en")}>
-                    English (EN)
+            <DropdownMenuContent align="end" className="min-w-[140px]">
+                <DropdownMenuItem onClick={() => setLanguage("en")} className="gap-2 cursor-pointer">
+                    <span className="text-lg">🇺🇸</span>
+                    <span className="font-medium">English (EN)</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setLanguage("de")}>
-                    Deutsch (DE)
+                <DropdownMenuItem onClick={() => setLanguage("de")} className="gap-2 cursor-pointer">
+                    <span className="text-lg">🇩🇪</span>
+                    <span className="font-medium">Deutsch (DE)</span>
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>

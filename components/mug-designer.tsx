@@ -243,6 +243,23 @@ export function MugDesigner() {
           onSelectElement={setSelectedElementId}
         />
 
+        {/* Global Controls - Top Right */}
+        <div className="absolute top-4 right-4 z-50 flex items-center gap-2 p-1 bg-background/80 backdrop-blur-md border border-border rounded-full shadow-lg">
+          <LanguageToggle />
+          <div className="w-px h-6 bg-border/50 mx-0.5" />
+          <ModeToggle />
+          <div className="w-px h-6 bg-border/50 mx-0.5" />
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={resetDesign}
+            className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-full transition-all active:scale-90"
+            title={t("nav.reset")}
+          >
+            <RotateCcw className="w-4 h-4 md:w-5 md:h-5" />
+          </Button>
+        </div>
+
         {/* Element Controls - Floating Panel */}
         {selectedElement && (
           <div className="absolute bottom-28 left-4 right-4 md:bottom-auto md:left-auto md:top-4 md:right-4 md:w-64 bg-background border border-border rounded-lg shadow-lg p-3 space-y-3">
@@ -359,23 +376,6 @@ export function MugDesigner() {
 
       {/* Bottom Toolbar - Static Row */}
       <div className="w-full flex items-center justify-center gap-1 md:gap-2 p-3 pb-6 md:pb-4 md:p-4 bg-background border-t border-border shadow-[0_-4px_20px_rgb(0,0,0,0.05)] z-40">
-        {/* Helper Actions */}
-        <div className="flex items-center gap-1">
-          <LanguageToggle />
-          <ModeToggle />
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={resetDesign}
-            className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-full"
-            title={t("nav.reset")}
-          >
-            <RotateCcw className="w-4 h-4 md:w-5 md:h-5" />
-          </Button>
-        </div>
-
-        <div className="w-px h-8 md:h-10 bg-border/50 mx-1 md:mx-2" />
-
         {/* Core Tools */}
         <Button
           variant="ghost"
