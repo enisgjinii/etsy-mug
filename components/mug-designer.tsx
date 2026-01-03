@@ -292,7 +292,7 @@ export function MugDesigner() {
   const selectedElement = elements.find((el) => el.id === selectedElementId);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-background">
+    <div className="h-[100dvh] w-screen flex flex-col bg-background overflow-hidden">
       {/* Header Removed - UI consolidated to bottom */}
 
       {/* Main Content - 3D Viewer */}
