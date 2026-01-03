@@ -321,7 +321,7 @@ export function MugDesigner() {
         <Button
           variant="ghost"
           onClick={handleAddText}
-          className="flex-col h-16 w-24 rounded-2xl active:scale-95 transition-transform hover:bg-transparent"
+          className="flex-col h-16 w-24 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
           <Type className="w-6 h-6 mb-1.5" />
           <span className="text-xs font-medium">Text</span>
@@ -329,7 +329,7 @@ export function MugDesigner() {
         <Button
           variant="ghost"
           onClick={handleAddImage}
-          className="flex-col h-16 w-24 rounded-2xl active:scale-95 transition-transform hover:bg-transparent"
+          className="flex-col h-16 w-24 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
           <ImagePlus className="w-6 h-6 mb-1.5" />
           <span className="text-xs font-medium">Image</span>
@@ -338,7 +338,7 @@ export function MugDesigner() {
         <Button
           variant="ghost"
           onClick={() => setIsDrawerOpen(true)}
-          className="flex-col h-16 w-24 rounded-2xl active:scale-95 transition-transform hover:bg-transparent"
+          className="flex-col h-16 w-24 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
           <Menu className="w-6 h-6 mb-1.5" />
           <span className="text-xs font-medium">More</span>
