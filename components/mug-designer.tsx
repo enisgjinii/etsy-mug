@@ -247,6 +247,36 @@ export function MugDesigner() {
         <div className="absolute top-4 right-4 z-50 flex items-center gap-2 p-1 bg-background/80 backdrop-blur-md border border-border rounded-full shadow-lg">
           <LanguageToggle />
           <div className="w-px h-6 bg-border/50 mx-0.5" />
+
+          {/* View Toggles */}
+          <div className="flex items-center">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setViewAngle(225)}
+              className={cn(
+                "h-8 w-8 rounded-full transition-all active:scale-95",
+                viewAngle === 225 ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+              )}
+              title={t("nav.viewLeft")}
+            >
+              <span className="text-xs font-bold font-mono">L</span>
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setViewAngle(45)}
+              className={cn(
+                "h-8 w-8 rounded-full transition-all active:scale-95",
+                viewAngle === 45 ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+              )}
+              title={t("nav.viewRight")}
+            >
+              <span className="text-xs font-bold font-mono">R</span>
+            </Button>
+          </div>
+
+          <div className="w-px h-6 bg-border/50 mx-0.5" />
           <ModeToggle />
           <div className="w-px h-6 bg-border/50 mx-0.5" />
           <Button

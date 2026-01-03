@@ -19,6 +19,8 @@ const translations: Translations = {
     "nav.reset": "Reset Design",
     "nav.resetConfirm": "Reset Design?",
     "nav.export": "Export Design",
+    "nav.viewLeft": "View Left",
+    "nav.viewRight": "View Right",
     "nav.toggleLanguage": "Toggle language",
     "nav.toggleTheme": "Toggle theme",
 
@@ -107,6 +109,8 @@ const translations: Translations = {
     "nav.reset": "Design zurücksetzen",
     "nav.resetConfirm": "Design zurücksetzen?",
     "nav.export": "Design exportieren",
+    "nav.viewLeft": "Handle Links",
+    "nav.viewRight": "Handle Rechts",
     "nav.toggleLanguage": "Sprache ändern",
     "nav.toggleTheme": "Farbschema ändern",
 

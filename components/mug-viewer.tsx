@@ -136,8 +136,10 @@ function CeramicMug({
         scaleFactor: 1,
       };
 
-    // Use a fixed target height based on viewport
-    const targetHeight = viewport.height * 0.6;
+    // Responsive target height based on viewport aspect ratio
+    // If aspect < 1 (portrait/mobile), use a smaller multiplier
+    const isPortrait = viewport.aspect < 1.0;
+    const targetHeight = viewport.height * (isPortrait ? 0.45 : 0.6);
     const s = targetHeight / boxSize.y;
 
     // Anchor strictly to the floor plane at y = -1.19
@@ -147,7 +149,7 @@ function CeramicMug({
       scaleFactor: s,
       position: [-center.x * s, yPos, -center.z * s] as [number, number, number],
     };
-  }, [box, boxSize.y, center, viewport.height]);
+  }, [box, boxSize.y, center, viewport.height, viewport.aspect]);
 
   // Apply texture to the model
   useLayoutEffect(() => {
@@ -257,15 +259,34 @@ function CeramicMug({
 
 // useGLTF.preload("/Mug%203D%20Model%20by%20Roabon.glb");
 
-function CameraController({ enabled = true }: { enabled?: boolean }) {
+function CameraController({
+  enabled = true,
+  viewAngle,
+}: {
+  enabled?: boolean;
+  viewAngle: number;
+}) {
   const controlsRef = useRef<any>(null);
+  const lastAngleRef = useRef(viewAngle);
 
   useLayoutEffect(() => {
     if (controlsRef.current) {
-      controlsRef.current.target.set(0, 0, 0);
+      controlsRef.current.target.set(0, 0.4, 0);
       controlsRef.current.update();
     }
   }, []);
+
+  // Simple reactive update when viewAngle changes from parent
+  useLayoutEffect(() => {
+    if (controlsRef.current && viewAngle !== lastAngleRef.current) {
+      // Only rotate if manually triggered (not during user dragging)
+      if (enabled) {
+        controlsRef.current.setAzimuthalAngle((viewAngle * Math.PI) / 180);
+        controlsRef.current.update();
+      }
+      lastAngleRef.current = viewAngle;
+    }
+  }, [viewAngle, enabled]);
 
   return (
     <OrbitControls
@@ -301,6 +322,9 @@ function GridFloor() {
 export function MugViewer({
   elements,
   colors,
+  viewAngle,
+  setViewAngle,
+  isAnimating,
   modelUrl,
   onUpdateElement,
   selectedElementId,
@@ -353,7 +377,7 @@ export function MugViewer({
       />
 
       {/* Camera Controls - Free Rotation */}
-      <CameraController enabled={!isDragging} />
+      <CameraController enabled={!isDragging} viewAngle={viewAngle} />
     </Canvas>
   );
 }
