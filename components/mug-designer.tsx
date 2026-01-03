@@ -173,37 +173,7 @@ export function MugDesigner() {
 
   return (
     <div className="h-screen w-screen flex flex-col bg-background">
-      {/* Header - Minimal */}
-      <header className="h-14 flex items-center justify-between px-4 md:px-6 bg-background border-b border-border shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-foreground rounded-full flex items-center justify-center">
-            <span className="text-background font-bold text-xs">M</span>
-          </div>
-          <div>
-            <h1 className="text-sm font-semibold">Mug Designer</h1>
-            <p className="text-xs text-muted-foreground hidden sm:block">Custom Print Layout</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <ModeToggle />
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={resetDesign}
-            className="text-muted-foreground"
-            title="Reset Design"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </Button>
-          <Button
-            onClick={handleExport}
-            className="bg-foreground text-background hover:bg-foreground/90 rounded-full px-4 md:px-6"
-          >
-            <span className="hidden sm:inline mr-2">Done</span>
-            <Check className="w-4 h-4" />
-          </Button>
-        </div>
-      </header >
+      {/* Header Removed - UI consolidated to bottom */}
 
       {/* Main Content - 3D Viewer */}
       < div className="flex-1 relative bg-muted" >
@@ -322,12 +292,29 @@ export function MugDesigner() {
         }
       </div >
 
-      {/* Bottom Toolbar - Floating Design Tools */}
-      < div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center justify-center gap-4 p-3 bg-background/80 backdrop-blur-xl border border-border/50 shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-3xl z-10 transition-all duration-300" >
+      {/* Bottom Toolbar - Consolidated Dock */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center justify-center gap-2 p-2 px-4 bg-background/80 backdrop-blur-xl border border-border/50 shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-3xl z-10 transition-all duration-300">
+        {/* Helper Actions */}
+        <div className="flex items-center gap-1">
+          <ModeToggle />
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={resetDesign}
+            className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-full"
+            title="Reset Design"
+          >
+            <RotateCcw className="w-5 h-5" />
+          </Button>
+        </div>
+
+        <div className="w-px h-10 bg-border/50 mx-2" />
+
+        {/* Core Tools */}
         <Button
           variant="ghost"
           onClick={handleAddText}
-          className="flex-col h-16 w-24 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
+          className="flex-col h-16 w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
           <Type className="w-6 h-6 mb-1.5" />
           <span className="text-xs font-medium">Text</span>
@@ -335,21 +322,32 @@ export function MugDesigner() {
         <Button
           variant="ghost"
           onClick={handleAddImage}
-          className="flex-col h-16 w-24 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
+          className="flex-col h-16 w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
           <ImagePlus className="w-6 h-6 mb-1.5" />
           <span className="text-xs font-medium">Image</span>
         </Button>
-        <div className="w-px h-10 bg-border/50 mx-2" />
         <Button
           variant="ghost"
           onClick={() => setIsDrawerOpen(true)}
-          className="flex-col h-16 w-24 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
+          className="flex-col h-16 w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
           <Menu className="w-6 h-6 mb-1.5" />
           <span className="text-xs font-medium">More</span>
         </Button>
-      </div >
+
+        <div className="w-px h-10 bg-border/50 mx-2" />
+
+        {/* Primary Action */}
+        <Button
+          onClick={handleExport}
+          size="icon"
+          className="h-14 w-14 rounded-full bg-foreground text-background hover:bg-foreground/90 shadow-lg"
+          title="Export Design"
+        >
+          <Check className="w-6 h-6" />
+        </Button>
+      </div>
 
 
       {/* Design Drawer */}
