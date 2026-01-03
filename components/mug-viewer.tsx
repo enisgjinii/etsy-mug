@@ -31,7 +31,6 @@ function CeramicMug({
   modelUrl: string;
 }) {
   const { scene: originalScene } = useGLTF(modelUrl);
-  const scene = useMemo(() => originalScene.clone(), [originalScene]);
   const { size } = useThree();
   const groupRef = useRef<THREE.Group>(null);
 
@@ -102,75 +101,41 @@ function CeramicMug({
     });
 
     const texture = new THREE.CanvasTexture(canvas);
-    texture.flipY = false;
+    texture.flipY = true; // Required for correct vertical orientation
     texture.needsUpdate = true;
     return texture;
   }, [colors.body, elements]);
 
-  const [modelProps, setModelProps] = useState<{
-    position: [number, number, number];
-    scale: [number, number, number];
-  }>({
-    position: [0, -1.2, 0],
-    scale: [1, 1, 1],
-  });
+  // 1. Scene and Box are stable
+  const scene = useMemo(() => originalScene.clone(), [originalScene]);
+  const box = useMemo(() => new THREE.Box3().setFromObject(scene), [scene]);
+  const boxSize = useMemo(() => box.getSize(new THREE.Vector3()), [box]);
+  const center = useMemo(() => box.getCenter(new THREE.Vector3()), [box]);
 
-  // Get viewport info for dynamic scaling
+  // 2. Get viewport info
   const { viewport } = useThree();
 
-  useLayoutEffect(() => {
-    if (!scene) return;
+  // 3. Calculate model properties stably
+  const { position, scaleFactor } = useMemo(() => {
+    if (!boxSize.y) return { position: [0, -1.2, 0] as [number, number, number], scaleFactor: 1 };
 
-    // Compute the bounding box of the model
-    const box = new THREE.Box3().setFromObject(scene);
-    const center = box.getCenter(new THREE.Vector3());
-    const boxSize = box.getSize(new THREE.Vector3());
+    // Use a fixed target height based on viewport
+    const targetHeight = viewport.height * 0.6;
+    const s = targetHeight / boxSize.y;
 
-    // Basic safety check
-    if (boxSize.y === 0 || boxSize.x === 0) return;
-
-    // Get current viewport at the model's distance (z=0)
-    // We use the Hook's viewport which updates on resize, but NOT on camera zoom
-    const visibleHeight = viewport.height;
-    const visibleWidth = viewport.width;
-
-    // "Contain" scaling strategy:
-    // Calculate scale required to fit height (60% fill)
-    const targetHeight = visibleHeight * 0.6;
-    const scaleByHeight = targetHeight / boxSize.y;
-
-    // Calculate scale required to fit width (60% fill)
-    const scaleByWidth = (visibleWidth * 0.6) / boxSize.x;
-
-    // Use the smaller of the two scales
-    const scaleFactor = Math.min(scaleByHeight, scaleByWidth);
-
-    // Anchor strictly to the floor plane at y = -1.2 (matching the grid/shadow)
-    // We want the visible BOTTOM of the mesh to be at -1.19
-    // The mesh center is at `center.y`. The mesh extends from center.y - halfHeight to center.y + halfHeight (roughly)
-
-    // Exact bottom of the box in local space scaled:
-    // box.min.y is the world position bottom in the original unscaled model? 
-    // Yes, setFromObject uses world coordinates of the object (if in scene). 
-    // Since scene is isolated, it's local to the scene root.
-
-    // We want: (box.min.y * scaleFactor) + position.y = -1.19
-    // So: position.y = -1.19 - (box.min.y * scaleFactor)
-
+    // Anchor strictly to the floor plane at y = -1.19
     const floorY = -1.19;
-    const yPos = floorY - (box.min.y * scaleFactor);
+    const yPos = floorY - (box.min.y * s);
 
-    const position: [number, number, number] = [
-      -center.x * scaleFactor, // Center X
-      yPos,                    // Anchor Bottom Y
-      -center.z * scaleFactor, // Center Z
-    ];
-
-    // Uniform scale array
-    const scale: [number, number, number] = [scaleFactor, scaleFactor, scaleFactor];
-
-    setModelProps({ position, scale });
-  }, [scene, viewport.height, viewport.width]); // Only re-run when scene changes or window resizes - NOT when elements change
+    return {
+      scaleFactor: s,
+      position: [
+        -center.x * s,
+        yPos,
+        -center.z * s
+      ] as [number, number, number]
+    };
+  }, [scene, box, boxSize.y, center, viewport.height]);
 
   // Apply texture to the model
   useLayoutEffect(() => {
@@ -189,10 +154,10 @@ function CeramicMug({
   }, [scene, designTexture]);
 
   return (
-    <group ref={groupRef} position={modelProps.position} dispose={null}>
+    <group ref={groupRef} position={position} dispose={null}>
       <primitive
         object={scene}
-        scale={modelProps.scale}
+        scale={scaleFactor}
       />
     </group>
   );
