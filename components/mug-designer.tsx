@@ -623,7 +623,7 @@ export function MugDesigner() {
                       : selectedElement.width,
                   ]}
                   min={selectedElement.type === "text" ? 10 : 10}
-                  max={selectedElement.type === "text" ? 100 : 200}
+                  max={selectedElement.type === "text" ? 100 : 240}
                   step={1}
                   onValueChange={(vals) => {
                     const val = vals[0];
