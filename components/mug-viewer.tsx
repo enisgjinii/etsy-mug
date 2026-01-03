@@ -127,7 +127,8 @@ function CeramicMug({
       await Promise.all(imagePromises);
 
       // 2. Clear and fill background
-      offCtx.fillStyle = colors.body;
+      // Use a fixed white background as specified in designer
+      offCtx.fillStyle = "#FFFFFF";
       offCtx.fillRect(0, 0, offscreenCanvas.width, offscreenCanvas.height);
 
       // Draw Grid if enabled
@@ -273,7 +274,14 @@ function CeramicMug({
         const mesh = child as THREE.Mesh;
         if (mesh.material) {
           const m = mesh.material as THREE.MeshStandardMaterial;
-          // Only assign if different to avoid re-compilation
+
+          // Ensure base color is white so it doesn't tint the texture
+          if (!m.color.equals(new THREE.Color(0xffffff))) {
+            m.color.set(0xffffff);
+            m.needsUpdate = true;
+          }
+
+          // Only assign texture if different to avoid re-compilation
           if (m.map !== textureRef.current) {
             m.map = textureRef.current!;
             m.needsUpdate = true;
