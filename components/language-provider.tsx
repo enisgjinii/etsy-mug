@@ -160,12 +160,26 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
     const [language, setLanguage] = useState<Language>("en");
 
-    // Auto-detect browser language on mount
+    // Auto-detect location on mount
     useEffect(() => {
-        const browserLang = navigator.language.toLowerCase();
-        if (browserLang.startsWith("de")) {
-            setLanguage("de");
-        }
+        fetch("https://ipapi.co/json/")
+            .then((res) => res.json())
+            .then((data) => {
+                const country = data.country_code; // e.g., "DE", "AT", "CH", "US"
+                console.log("🌍 IP Location Detected:", data);
+                console.log("🏳️ Country Code:", country);
+
+                if (["DE", "AT", "CH"].includes(country)) {
+                    console.log("🇩🇪 Switching language to German (DE)");
+                    setLanguage("de");
+                } else {
+                    console.log("🇬🇧 Keeping default language (EN)");
+                }
+            })
+            .catch((err) => {
+                console.error("Failed to detect location:", err);
+                // Fallback is already "en"
+            });
     }, []);
 
     const t = (key: string) => {
