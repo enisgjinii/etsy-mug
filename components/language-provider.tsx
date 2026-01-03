@@ -93,6 +93,9 @@ const translations: Translations = {
     // Layout
     "layout.preview": "Print Layout Preview",
     "layout.defaultText": "Your Text",
+    "layout.graphics": "Graphics",
+    "layout.shapes": "Shapes",
+    "layout.upload": "Upload Image",
     "layout.controls":
       "Drag elements to reposition • Use corner handles to resize • Blue dashed line shows safe area (5mm margin)",
     "layout.dimensions":
@@ -128,6 +131,7 @@ const translations: Translations = {
 
     // Controls
     "control.center": "Horizontal zentrieren",
+    "control.centerV": "Vertikal zentrieren",
     "control.bringForward": "Nach vorne",
     "control.sendBackward": "Nach hinten",
     "control.duplicate": "Duplizieren",

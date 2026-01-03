@@ -18,6 +18,7 @@ import {
   ArrowDown,
   AlignCenter,
   RotateCcw,
+  AlignCenterVertical,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -292,7 +293,7 @@ export function MugDesigner() {
 
         {/* Element Controls - Floating Panel */}
         {selectedElement && (
-          <div className="absolute bottom-28 left-4 right-4 md:bottom-auto md:left-auto md:top-4 md:right-4 md:w-64 bg-background border border-border rounded-lg shadow-lg p-3 space-y-3">
+          <div className="absolute bottom-28 left-4 right-4 md:bottom-auto md:left-auto md:top-20 md:right-4 md:w-64 bg-background border border-border rounded-lg shadow-lg p-3 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium capitalize">
                 {selectedElement.type === "text"
@@ -355,6 +356,14 @@ export function MugDesigner() {
                 title={t("control.center")}
               >
                 <AlignCenter className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => centerElement(selectedElement.id, "v")}
+                title={t("control.centerV")}
+              >
+                <AlignCenterVertical className="w-4 h-4" />
               </Button>
               <Button
                 variant="ghost"

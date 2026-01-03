@@ -143,7 +143,7 @@ function CeramicMug({
     const s = targetHeight / boxSize.y;
 
     // Anchor strictly to the floor plane at y = -1.19
-    const floorY = -1.19;
+    const floorY = -1.0;
     const yPos = floorY - box.min.y * s;
     return {
       scaleFactor: s,
