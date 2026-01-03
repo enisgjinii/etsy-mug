@@ -293,7 +293,7 @@ export function MugDesigner() {
       </div >
 
       {/* Bottom Toolbar - Consolidated Dock */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center justify-center gap-2 p-2 px-4 bg-background/80 backdrop-blur-xl border border-border/50 shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-3xl z-10 transition-all duration-300">
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center justify-center gap-1 md:gap-2 p-2 px-3 md:px-4 bg-background/80 backdrop-blur-xl border border-border/50 shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-3xl z-10 transition-all duration-300 w-[95%] md:w-auto max-w-full">
         {/* Helper Actions */}
         <div className="flex items-center gap-1">
           <ModeToggle />
@@ -304,48 +304,48 @@ export function MugDesigner() {
             className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-full"
             title="Reset Design"
           >
-            <RotateCcw className="w-5 h-5" />
+            <RotateCcw className="w-4 h-4 md:w-5 md:h-5" />
           </Button>
         </div>
 
-        <div className="w-px h-10 bg-border/50 mx-2" />
+        <div className="w-px h-8 md:h-10 bg-border/50 mx-1 md:mx-2" />
 
         {/* Core Tools */}
         <Button
           variant="ghost"
           onClick={handleAddText}
-          className="flex-col h-16 w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
+          className="flex-col h-14 w-14 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
-          <Type className="w-6 h-6 mb-1.5" />
-          <span className="text-xs font-medium">Text</span>
+          <Type className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" />
+          <span className="text-[10px] md:text-xs font-medium">Text</span>
         </Button>
         <Button
           variant="ghost"
           onClick={handleAddImage}
-          className="flex-col h-16 w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
+          className="flex-col h-14 w-14 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
-          <ImagePlus className="w-6 h-6 mb-1.5" />
-          <span className="text-xs font-medium">Image</span>
+          <ImagePlus className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" />
+          <span className="text-[10px] md:text-xs font-medium">Image</span>
         </Button>
         <Button
           variant="ghost"
           onClick={() => setIsDrawerOpen(true)}
-          className="flex-col h-16 w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
+          className="flex-col h-14 w-14 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
-          <Menu className="w-6 h-6 mb-1.5" />
-          <span className="text-xs font-medium">More</span>
+          <Menu className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" />
+          <span className="text-[10px] md:text-xs font-medium">More</span>
         </Button>
 
-        <div className="w-px h-10 bg-border/50 mx-2" />
+        <div className="w-px h-8 md:h-10 bg-border/50 mx-1 md:mx-2" />
 
         {/* Primary Action */}
         <Button
           onClick={handleExport}
           size="icon"
-          className="h-14 w-14 rounded-full bg-foreground text-background hover:bg-foreground/90 shadow-lg"
+          className="h-12 w-12 md:h-14 md:w-14 rounded-full bg-foreground text-background hover:bg-foreground/90 shadow-lg"
           title="Export Design"
         >
-          <Check className="w-6 h-6" />
+          <Check className="w-5 h-5 md:w-6 md:h-6" />
         </Button>
       </div>
 
