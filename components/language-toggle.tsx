@@ -15,6 +15,20 @@ import { useTranslation } from "@/components/language-provider";
 
 export function LanguageToggle() {
     const { language, setLanguage } = useTranslation();
+    const [mounted, setMounted] = React.useState(false);
+
+    React.useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    if (!mounted) {
+        return (
+            <Button variant="ghost" size="icon" className="relative">
+                <Globe className="h-[1.2rem] w-[1.2rem]" />
+                <span className="sr-only">Toggle language</span>
+            </Button>
+        );
+    }
 
     return (
         <DropdownMenu>

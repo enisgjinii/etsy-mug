@@ -101,7 +101,7 @@ function CeramicMug({
     });
 
     const texture = new THREE.CanvasTexture(canvas);
-    texture.flipY = true; // Required for correct vertical orientation
+    texture.flipY = false; // Set to false to correct upside-down orientation for this model
     texture.needsUpdate = true;
     return texture;
   }, [colors.body, elements]);
@@ -144,6 +144,8 @@ function CeramicMug({
     scene.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
+        console.log("🔍 Mesh found:", mesh.name); // Helps identify the correct part
+
         if (mesh.material) {
           const m = mesh.material as THREE.MeshStandardMaterial;
           m.map = designTexture;
