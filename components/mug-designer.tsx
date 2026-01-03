@@ -333,7 +333,7 @@ export function MugDesigner() {
 
         {/* Element Controls - Floating Panel */}
         {selectedElement && (
-          <div className="absolute bottom-28 left-4 right-4 md:bottom-auto md:left-auto md:top-20 md:right-4 md:w-64 bg-background border border-border rounded-lg shadow-lg p-3 space-y-3">
+          <div className="absolute bottom-28 left-4 right-4 md:bottom-auto md:left-auto md:top-20 md:right-4 md:w-72 bg-background border border-border rounded-lg shadow-lg p-3 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium capitalize">
                 {selectedElement.type === "text"
@@ -410,7 +410,7 @@ export function MugDesigner() {
                     <label className="text-xs text-muted-foreground">
                       {t("control.align")}
                     </label>
-                    <div className="flex bg-muted rounded-md p-0.5">
+                    <div className="flex bg-muted rounded-md p-0.5 gap-0.5">
                       <Button
                         variant={
                           selectedElement.textAlign === "left"
@@ -418,7 +418,7 @@ export function MugDesigner() {
                             : "ghost"
                         }
                         size="icon"
-                        className="h-7 w-full rounded-sm"
+                        className="h-7 flex-1 rounded-sm"
                         onClick={() =>
                           updateElement(selectedElement.id, {
                             textAlign: "left",
@@ -435,7 +435,7 @@ export function MugDesigner() {
                             : "ghost"
                         }
                         size="icon"
-                        className="h-7 w-full rounded-sm"
+                        className="h-7 flex-1 rounded-sm"
                         onClick={() =>
                           updateElement(selectedElement.id, {
                             textAlign: "center",
@@ -452,7 +452,7 @@ export function MugDesigner() {
                             : "ghost"
                         }
                         size="icon"
-                        className="h-7 w-full rounded-sm"
+                        className="h-7 flex-1 rounded-sm"
                         onClick={() =>
                           updateElement(selectedElement.id, {
                             textAlign: "right",
@@ -469,7 +469,7 @@ export function MugDesigner() {
                     <label className="text-xs text-muted-foreground">
                       {t("control.style")}
                     </label>
-                    <div className="flex bg-muted rounded-md p-0.5">
+                    <div className="flex bg-muted rounded-md p-0.5 gap-0.5">
                       <Button
                         variant={
                           selectedElement.fontWeight === "bold"
@@ -477,7 +477,7 @@ export function MugDesigner() {
                             : "ghost"
                         }
                         size="icon"
-                        className="h-7 w-full rounded-sm"
+                        className="h-7 flex-1 rounded-sm"
                         onClick={() =>
                           updateElement(selectedElement.id, {
                             fontWeight:
@@ -497,7 +497,7 @@ export function MugDesigner() {
                             : "ghost"
                         }
                         size="icon"
-                        className="h-7 w-full rounded-sm"
+                        className="h-7 flex-1 rounded-sm"
                         onClick={() =>
                           updateElement(selectedElement.id, {
                             fontStyle:
