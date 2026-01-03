@@ -115,7 +115,7 @@ function CeramicMug({
     const size = box.getSize(new THREE.Vector3());
 
     const maxDim = Math.max(size.x, size.y, size.z);
-    const targetSize = 2.5; // Desired size in world units - slightly smaller for better fit
+    const targetSize = 2.2; // Desired size in world units - slightly smaller for better fit
     const scale = targetSize / maxDim;
 
     // Calculate centered position
@@ -167,7 +167,7 @@ function CameraController() {
   useLayoutEffect(() => {
     if (controlsRef.current) {
       // Set target to center of mug (slightly above ground)
-      controlsRef.current.target.set(0, 1, 0);
+      controlsRef.current.target.set(0, 0.8, 0);
       controlsRef.current.update();
     }
   }, []);
@@ -181,7 +181,7 @@ function CameraController() {
       maxDistance={8}
       enableDamping={true}
       dampingFactor={0.05}
-      target={[0, 1, 0]}
+      target={[0, 0.8, 0]}
     />
   );
 }
