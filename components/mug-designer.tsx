@@ -314,6 +314,16 @@ export function MugDesigner() {
           isShifted={!!selectedElementId}
         />
 
+        {/* Brand Logo - Top Left */}
+        <div className="absolute top-4 left-4 z-50 pointer-events-none select-none drop-shadow-sm">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/JTL Logo.png"
+            alt="JTL Logo"
+            className="h-10 md:h-12 w-auto object-contain opacity-90 dark:brightness-0 dark:invert"
+          />
+        </div>
+
         {/* Global Controls - Top Right */}
         <div className="absolute top-4 right-4 z-50 flex items-center gap-2 p-1 bg-background/80 backdrop-blur-md border border-border rounded-full shadow-lg">
           <LanguageToggle />
