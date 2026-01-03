@@ -199,6 +199,8 @@ function CeramicMug({
         elementX: hitElement.x,
         elementY: hitElement.y
       };
+      // Disable orbit controls immediately for this pointer interaction
+      if (e.buttons === 1) e.target.releasePointerCapture(e.pointerId);
     } else {
       if (onSelectElement) onSelectElement(null);
     }
@@ -262,6 +264,7 @@ function CameraController({ enabled = true }: { enabled?: boolean }) {
     <OrbitControls
       ref={controlsRef}
       enabled={enabled}
+      enableRotate={true}
       enablePan={false}
       enableZoom={true}
       minDistance={3}
