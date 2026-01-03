@@ -2,15 +2,21 @@
 
 import { useState, useCallback, useRef } from "react";
 import { MugViewer } from "./mug-viewer";
-import { DesignEditor } from "./design-editor";
 import { PrintLayoutCanvas } from "./print-layout-canvas";
 import { OrderForm } from "./order-form";
 import { ExportModal } from "./export-modal";
-import { ToolPanel } from "./tool-panel";
+import { ColorPickerBar } from "./color-picker-bar";
+import { StepNavigation } from "./step-navigation";
+import { DesignDrawer } from "./design-drawer";
 import type { DesignElement, MugColors, OrderInfo } from "@/lib/types";
-import { Layers, Eye, Download, RotateCcw } from "lucide-react";
+import { Share2, Check, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const DEFAULT_MUG_COLORS: MugColors = {
   body: "#FFFFFF",
@@ -19,10 +25,32 @@ const DEFAULT_MUG_COLORS: MugColors = {
   handle: "#FFFFFF",
 };
 
+const MUG_PARTS = [
+  { id: "body", name: "Body" },
+  { id: "handle", name: "Handle" },
+  { id: "rim", name: "Rim" },
+  { id: "inner", name: "Inner" },
+];
+
+const COLOR_PALETTE = [
+  "#111111",
+  "#FFFFFF",
+  "#C0C0C0",
+  "#FFF8DC",
+  "#FF4444",
+  "#9B59B6",
+  "#3498DB",
+  "#1A237E",
+  "#FF9800",
+  "#F48FB1",
+  "#26A69A",
+  "#CDDC39",
+];
+
 export function MugDesigner() {
   const [elements, setElements] = useState<DesignElement[]>([]);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(
-    null,
+    null
   );
   const [mugColors, setMugColors] = useState<MugColors>(DEFAULT_MUG_COLORS);
   const [viewAngle, setViewAngle] = useState(0);
@@ -32,7 +60,11 @@ export function MugDesigner() {
     customerName: "",
     etsyOrderNumber: "",
   });
-  const [activeTab, setActiveTab] = useState("design");
+  const [currentPartId, setCurrentPartId] = useState("body");
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [showPrintLayout, setShowPrintLayout] = useState(false);
+  const [showOrderInfo, setShowOrderInfo] = useState(false);
+
   const layoutCanvasRef = useRef<{
     exportLayout: () => Promise<string | null>;
   }>(null);
@@ -45,31 +77,10 @@ export function MugDesigner() {
   const updateElement = useCallback(
     (id: string, updates: Partial<DesignElement>) => {
       setElements((prev) =>
-        prev.map((el) => (el.id === id ? { ...el, ...updates } : el)),
+        prev.map((el) => (el.id === id ? { ...el, ...updates } : el))
       );
     },
-    [],
-  );
-
-  const deleteElement = useCallback((id: string) => {
-    setElements((prev) => prev.filter((el) => el.id !== id));
-    setSelectedElementId(null);
-  }, []);
-
-  const duplicateElement = useCallback(
-    (id: string) => {
-      const element = elements.find((el) => el.id === id);
-      if (element) {
-        const newElement: DesignElement = {
-          ...element,
-          id: crypto.randomUUID(),
-          x: element.x + 20,
-          y: element.y + 20,
-        };
-        addElement(newElement);
-      }
-    },
-    [elements, addElement],
+    []
   );
 
   const resetDesign = useCallback(() => {
@@ -80,27 +91,89 @@ export function MugDesigner() {
 
   const handleExport = useCallback(async () => {
     if (!orderInfo.customerName || !orderInfo.etsyOrderNumber) {
-      setActiveTab("order");
+      setShowOrderInfo(true);
       return;
     }
     setShowExportModal(true);
   }, [orderInfo]);
 
-  const selectedElement = elements.find((el) => el.id === selectedElementId);
+  const handleColorSelect = useCallback(
+    (color: string) => {
+      setMugColors((prev) => ({
+        ...prev,
+        [currentPartId]: color,
+      }));
+    },
+    [currentPartId]
+  );
+
+  const handleAddText = useCallback(() => {
+    const newElement: DesignElement = {
+      id: crypto.randomUUID(),
+      type: "text",
+      x: 60,
+      y: 30,
+      width: 100,
+      height: 30,
+      rotation: 0,
+      text: "Your Text",
+      fontFamily: "Geist, sans-serif",
+      fontSize: 24,
+      fontWeight: "normal",
+      fontStyle: "normal",
+      color: "#000000",
+      textAlign: "center",
+    };
+    addElement(newElement);
+  }, [addElement]);
+
+  const handleAddImage = useCallback(() => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const aspectRatio = img.width / img.height;
+            const newElement: DesignElement = {
+              id: crypto.randomUUID(),
+              type: "image",
+              x: 50,
+              y: 20,
+              width: 80,
+              height: 80 / aspectRatio,
+              rotation: 0,
+              src: event.target?.result as string,
+              aspectRatio,
+            };
+            addElement(newElement);
+          };
+          img.src = event.target?.result as string;
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+    input.click();
+  }, [addElement]);
+
+  const currentColor =
+    mugColors[currentPartId as keyof MugColors] || "#FFFFFF";
 
   return (
     <div className="h-screen w-screen flex flex-col bg-background">
-      {/* Header */}
-      <header className="h-14 border-b border-border flex items-center justify-between px-4 bg-card shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-            <span className="text-primary-foreground font-bold text-sm">M</span>
+      {/* Header - Nike Style */}
+      <header className="h-16 flex items-center justify-between px-6 bg-background border-b border-border shrink-0">
+        <div className="flex items-center gap-4">
+          <div className="w-8 h-8 bg-foreground rounded-full flex items-center justify-center">
+            <span className="text-background font-bold text-xs">M</span>
           </div>
           <div>
-            <h1 className="text-sm font-semibold text-foreground">
-              Mug Designer Pro
-            </h1>
-            <p className="text-xs text-muted-foreground">Print Layout Tool</p>
+            <h1 className="text-sm font-semibold">Custom Mug Design</h1>
+            <p className="text-xs text-muted-foreground">By You</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -110,140 +183,102 @@ export function MugDesigner() {
             onClick={resetDesign}
             className="text-muted-foreground"
           >
-            <RotateCcw className="w-4 h-4 mr-1" />
-            Reset
+            <RotateCcw className="w-4 h-4" />
+          </Button>
+          <Button variant="ghost" size="icon">
+            <Share2 className="w-5 h-5" />
           </Button>
           <Button
-            size="sm"
             onClick={handleExport}
-            className="bg-accent hover:bg-accent/90 text-accent-foreground"
+            className="bg-foreground text-background hover:bg-foreground/90 rounded-full px-6"
           >
-            <Download className="w-4 h-4 mr-1" />
-            Export Layout
+            Done
+            <Check className="w-4 h-4 ml-2" />
           </Button>
         </div>
       </header>
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-        {/* Left Panel - 3D Viewer */}
-        <div className="w-full h-[40vh] md:w-1/2 md:h-auto flex flex-col border-b md:border-b-0 md:border-r border-border shrink-0">
-          <div className="p-3 border-b border-border bg-card flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Eye className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-medium">3D Preview</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant={isAnimating ? "secondary" : "ghost"}
-                size="sm"
-                onClick={() => setIsAnimating(!isAnimating)}
-                className="text-xs"
-              >
-                {isAnimating ? "Stop" : "Rotate"}
-              </Button>
-            </div>
-          </div>
-          <div className="flex-1 bg-canvas-bg min-h-0 relative">
-            <MugViewer
-              elements={elements}
-              colors={mugColors}
-              viewAngle={viewAngle}
-              setViewAngle={setViewAngle}
-              isAnimating={isAnimating}
-            />
-          </div>
-          <div className="p-3 border-t border-border bg-card overflow-x-auto">
-            <div className="flex gap-1 justify-center min-w-max">
-              {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
-                <button
-                  key={angle}
-                  onClick={() => {
-                    setViewAngle(angle);
-                    setIsAnimating(false);
-                  }}
-                  className={`px-2 py-1 text-xs rounded transition-colors ${Math.abs(viewAngle - angle) < 10 && !isAnimating
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-secondary text-secondary-foreground hover:bg-muted"
-                    }`}
-                >
-                  {angle}°
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+      {/* Main Content - Full Screen 3D Viewer */}
+      <div className="flex-1 relative bg-canvas-bg">
+        <MugViewer
+          elements={elements}
+          colors={mugColors}
+          viewAngle={viewAngle}
+          setViewAngle={setViewAngle}
+          isAnimating={isAnimating}
+        />
 
-        {/* Right Panel - Editor */}
-        <div className="w-full md:w-1/2 flex flex-col h-[60vh] md:h-auto">
-          <Tabs
-            value={activeTab}
-            onValueChange={setActiveTab}
-            className="flex-1 flex flex-col h-full"
+        {/* Rotation toggle - floating */}
+        <div className="absolute bottom-4 left-4">
+          <Button
+            variant={isAnimating ? "default" : "secondary"}
+            size="sm"
+            onClick={() => setIsAnimating(!isAnimating)}
+            className="rounded-full shadow-lg"
           >
-            <div className="p-3 border-b border-border bg-card">
-              <TabsList className="w-full">
-                <TabsTrigger value="design" className="flex-1">
-                  <Layers className="w-4 h-4 mr-1" />
-                  Design
-                </TabsTrigger>
-                <TabsTrigger value="layout" className="flex-1">
-                  Print Layout
-                </TabsTrigger>
-                <TabsTrigger value="order" className="flex-1">
-                  Order Info
-                </TabsTrigger>
-              </TabsList>
-            </div>
-
-            <TabsContent
-              value="design"
-              className="flex-1 flex flex-col m-0 overflow-hidden"
-            >
-              <div className="flex-1 flex overflow-hidden">
-                <DesignEditor
-                  elements={elements}
-                  selectedElementId={selectedElementId}
-                  onSelectElement={setSelectedElementId}
-                  onAddElement={addElement}
-                  onUpdateElement={updateElement}
-                  onDeleteElement={deleteElement}
-                  onDuplicateElement={duplicateElement}
-                  mugColors={mugColors}
-                  onUpdateMugColors={setMugColors}
-                />
-                {selectedElement && (
-                  <ToolPanel
-                    element={selectedElement}
-                    onUpdate={(updates) =>
-                      updateElement(selectedElement.id, updates)
-                    }
-                    onDelete={() => deleteElement(selectedElement.id)}
-                    onDuplicate={() => duplicateElement(selectedElement.id)}
-                  />
-                )}
-              </div>
-            </TabsContent>
-
-            <TabsContent
-              value="layout"
-              className="flex-1 m-0 overflow-auto p-4"
-            >
-              <PrintLayoutCanvas
-                ref={layoutCanvasRef}
-                elements={elements}
-                selectedElementId={selectedElementId}
-                onSelectElement={setSelectedElementId}
-                onUpdateElement={updateElement}
-              />
-            </TabsContent>
-
-            <TabsContent value="order" className="flex-1 m-0 overflow-auto p-4">
-              <OrderForm orderInfo={orderInfo} onUpdate={setOrderInfo} />
-            </TabsContent>
-          </Tabs>
+            {isAnimating ? "Stop" : "Rotate"}
+          </Button>
         </div>
       </div>
+
+      {/* Bottom Toolbar - Nike Style */}
+      <StepNavigation
+        parts={MUG_PARTS}
+        currentPartId={currentPartId}
+        onSelectPart={setCurrentPartId}
+        onMenuClick={() => setIsDrawerOpen(true)}
+      />
+
+      {/* Color Picker */}
+      <div className="border-t border-border bg-background">
+        <ColorPickerBar
+          colors={COLOR_PALETTE}
+          selectedColor={currentColor}
+          onSelectColor={handleColorSelect}
+        />
+      </div>
+
+      {/* Design Drawer */}
+      <DesignDrawer
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        onAddText={handleAddText}
+        onAddImage={handleAddImage}
+        onViewPrintLayout={() => setShowPrintLayout(true)}
+        onViewOrderInfo={() => setShowOrderInfo(true)}
+      />
+
+      {/* Print Layout Modal */}
+      <Dialog open={showPrintLayout} onOpenChange={setShowPrintLayout}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto">
+          <DialogHeader>
+            <DialogTitle>Print Layout</DialogTitle>
+          </DialogHeader>
+          <PrintLayoutCanvas
+            ref={layoutCanvasRef}
+            elements={elements}
+            selectedElementId={selectedElementId}
+            onSelectElement={setSelectedElementId}
+            onUpdateElement={updateElement}
+          />
+        </DialogContent>
+      </Dialog>
+
+      {/* Order Info Modal */}
+      <Dialog open={showOrderInfo} onOpenChange={setShowOrderInfo}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Order Information</DialogTitle>
+          </DialogHeader>
+          <OrderForm orderInfo={orderInfo} onUpdate={setOrderInfo} />
+          <Button
+            onClick={() => setShowOrderInfo(false)}
+            className="w-full mt-4"
+          >
+            Save
+          </Button>
+        </DialogContent>
+      </Dialog>
 
       {/* Export Modal */}
       {showExportModal && (
