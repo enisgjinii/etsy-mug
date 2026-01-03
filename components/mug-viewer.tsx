@@ -9,6 +9,7 @@ import {
   useGLTF,
 } from "@react-three/drei";
 import * as THREE from "three";
+import { useTheme } from "next-themes";
 import type { DesignElement, MugColors } from "@/lib/types";
 
 interface MugViewerProps {
@@ -206,6 +207,9 @@ export function MugViewer({
   elements: DesignElement[];
   colors: MugColors;
 }) {
+  const { resolvedTheme } = useTheme();
+  const bgColor = resolvedTheme === "dark" ? "#09090b" : "#fafafa";
+
   return (
     <Canvas
       shadows
@@ -213,7 +217,7 @@ export function MugViewer({
       gl={{ preserveDrawingBuffer: true, antialias: true }}
       className="touch-none"
     >
-      <color attach="background" args={["#fafafa"]} />
+      <color attach="background" args={[bgColor]} />
 
       {/* Lighting */}
       <ambientLight intensity={0.6} />
