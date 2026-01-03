@@ -145,7 +145,9 @@ export function DesignEditor({
           <div>
             <div className="flex items-center gap-2 mb-3">
               <Palette className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-medium">{t("control.layerColors")}</span>
+              <span className="text-sm font-medium">
+                {t("control.layerColors")}
+              </span>
             </div>
             <div className="grid grid-cols-4 gap-2">
               {colorParts.map(({ key, label }) => (
@@ -226,7 +228,9 @@ export function DesignEditor({
           <div>
             <div className="flex items-center gap-2 mb-3">
               <Layers className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-medium">{t("control.designElements")}</span>
+              <span className="text-sm font-medium">
+                {t("control.designElements")}
+              </span>
               <span className="text-xs text-muted-foreground ml-auto">
                 {elements.length} items
               </span>
@@ -235,9 +239,7 @@ export function DesignEditor({
             {elements.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground text-sm border border-dashed rounded-lg bg-muted/30">
                 <p>{t("control.noElements")}</p>
-                <p className="text-xs mt-1">
-                  {t("control.addStart")}
-                </p>
+                <p className="text-xs mt-1">{t("control.addStart")}</p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -249,7 +251,7 @@ export function DesignEditor({
                       "p-2 rounded-lg border transition-all cursor-pointer",
                       selectedElementId === element.id
                         ? "border-accent bg-accent/10"
-                        : "border-border hover:border-muted-foreground/30 bg-card"
+                        : "border-border hover:border-muted-foreground/30 bg-card",
                     )}
                   >
                     <div className="flex items-center justify-between">

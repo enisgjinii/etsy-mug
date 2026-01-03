@@ -155,7 +155,7 @@ export function MugDesigner() {
       width: 100,
       height: 20,
       rotation: 0,
-      text: "Your Text",
+      text: t("layout.defaultText"),
       fontFamily: "Geist, sans-serif",
       fontSize: 24,
       fontWeight: "normal",
@@ -164,7 +164,7 @@ export function MugDesigner() {
       textAlign: "center",
     };
     addElement(newElement);
-  }, [addElement]);
+  }, [addElement, t]);
 
   const handleAddImage = useCallback(() => {
     const input = document.createElement("input");
@@ -239,7 +239,9 @@ export function MugDesigner() {
           <div className="absolute bottom-28 left-4 right-4 md:bottom-auto md:left-auto md:top-4 md:right-4 md:w-64 bg-background border border-border rounded-lg shadow-lg p-3 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium capitalize">
-                {selectedElement.type}
+                {selectedElement.type === "text"
+                  ? t("control.type.text")
+                  : t("control.type.image")}
               </span>
               <button
                 onClick={() => setSelectedElementId(null)}
@@ -251,7 +253,9 @@ export function MugDesigner() {
 
             {/* Scale */}
             <div className="space-y-1">
-              <label className="text-xs text-muted-foreground">Scale</label>
+              <label className="text-xs text-muted-foreground">
+                {t("control.scale")}
+              </label>
               <Slider
                 value={[selectedElement.width]}
                 min={10}
@@ -272,7 +276,9 @@ export function MugDesigner() {
 
             {/* Rotation */}
             <div className="space-y-1">
-              <label className="text-xs text-muted-foreground">Rotation</label>
+              <label className="text-xs text-muted-foreground">
+                {t("control.rotation")}
+              </label>
               <Slider
                 value={[selectedElement.rotation]}
                 min={-180}
@@ -336,9 +342,7 @@ export function MugDesigner() {
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="text-center text-muted-foreground">
               <p className="text-sm">{t("control.dragRotate")}</p>
-              <p className="text-xs mt-1">
-                {t("control.useToolbar")}
-              </p>
+              <p className="text-xs mt-1">{t("control.useToolbar")}</p>
             </div>
           </div>
         )}
@@ -370,7 +374,9 @@ export function MugDesigner() {
           className="flex-col h-14 w-14 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
           <Type className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" />
-          <span className="text-[10px] md:text-xs font-medium">{t("nav.text")}</span>
+          <span className="text-[10px] md:text-xs font-medium">
+            {t("nav.text")}
+          </span>
         </Button>
         <Button
           variant="ghost"
@@ -378,7 +384,9 @@ export function MugDesigner() {
           className="flex-col h-14 w-14 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
           <ImagePlus className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" />
-          <span className="text-[10px] md:text-xs font-medium">{t("nav.image")}</span>
+          <span className="text-[10px] md:text-xs font-medium">
+            {t("nav.image")}
+          </span>
         </Button>
         <Button
           variant="ghost"
@@ -386,7 +394,9 @@ export function MugDesigner() {
           className="flex-col h-14 w-14 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
           <Menu className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" />
-          <span className="text-[10px] md:text-xs font-medium">{t("nav.more")}</span>
+          <span className="text-[10px] md:text-xs font-medium">
+            {t("nav.more")}
+          </span>
         </Button>
 
         <div className="w-px h-8 md:h-10 bg-border/50 mx-1 md:mx-2" />
@@ -396,7 +406,7 @@ export function MugDesigner() {
           onClick={handleExport}
           size="icon"
           className="h-12 w-12 md:h-14 md:w-14 rounded-full bg-foreground text-background hover:bg-foreground/90 shadow-lg"
-          title="Export Design"
+          title={t("nav.export")}
         >
           <Check className="w-5 h-5 md:w-6 md:h-6" />
         </Button>
@@ -416,7 +426,7 @@ export function MugDesigner() {
       <Dialog open={showPrintLayout} onOpenChange={setShowPrintLayout}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto">
           <DialogHeader>
-            <DialogTitle>Print Layout Preview</DialogTitle>
+            <DialogTitle>{t("layout.preview")}</DialogTitle>
           </DialogHeader>
           <PrintLayoutCanvas
             ref={layoutCanvasRef}
@@ -432,10 +442,10 @@ export function MugDesigner() {
       <Dialog open={showOrderInfo} onOpenChange={setShowOrderInfo}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Order Information</DialogTitle>
+            <DialogTitle>{t("order.title")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground mb-4">
-            Required before downloading your design
+            {t("order.required")}
           </p>
           <OrderForm orderInfo={orderInfo} onUpdate={setOrderInfo} />
           <Button
@@ -443,7 +453,7 @@ export function MugDesigner() {
             className="w-full mt-4"
             disabled={!orderInfo.customerName || !orderInfo.etsyOrderNumber}
           >
-            Save
+            {t("order.save")}
           </Button>
         </DialogContent>
       </Dialog>

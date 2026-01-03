@@ -130,7 +130,11 @@ function CeramicMug({
 
   // 3. Calculate model properties stably
   const { position, scaleFactor } = useMemo(() => {
-    if (!boxSize.y) return { position: [0, -1.2, 0] as [number, number, number], scaleFactor: 1 };
+    if (!boxSize.y)
+      return {
+        position: [0, -1.2, 0] as [number, number, number],
+        scaleFactor: 1,
+      };
 
     // Use a fixed target height based on viewport
     const targetHeight = viewport.height * 0.6;
@@ -138,23 +142,18 @@ function CeramicMug({
 
     // Anchor strictly to the floor plane at y = -1.19
     const floorY = -1.19;
-    const yPos = floorY - (box.min.y * s);
-
+    const yPos = floorY - box.min.y * s;
     return {
       scaleFactor: s,
-      position: [
-        -center.x * s,
-        yPos,
-        -center.z * s
-      ] as [number, number, number]
+      position: [-center.x * s, yPos, -center.z * s] as [number, number, number],
     };
-  }, [scene, box, boxSize.y, center, viewport.height]);
+  }, [box, boxSize.y, center, viewport.height]);
 
   // Apply texture to the model
   useLayoutEffect(() => {
     if (!designTexture || !scene) return;
 
-    scene.traverse((child) => {
+    scene.traverse((child: THREE.Object3D) => {
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
         console.log("🔍 Mesh found:", mesh.name); // Helps identify the correct part
@@ -169,7 +168,12 @@ function CeramicMug({
   }, [scene, designTexture]);
 
   const isDragging = useRef(false);
-  const dragStartPos = useRef<{ x: number; y: number; elementX: number; elementY: number } | null>(null);
+  const dragStartPos = useRef<{
+    x: number;
+    y: number;
+    elementX: number;
+    elementY: number;
+  } | null>(null);
 
   const handlePointerDown = (e: any) => {
     if (!e.uv) return;
@@ -180,7 +184,7 @@ function CeramicMug({
     const designY = e.uv.y * 100;
 
     // Find element under cursor (check in reverse order for z-index)
-    const hitElement = [...elements].reverse().find(el => {
+    const hitElement = [...elements].reverse().find((el) => {
       return (
         designX >= el.x &&
         designX <= el.x + el.width &&
@@ -197,7 +201,7 @@ function CeramicMug({
         x: designX,
         y: designY,
         elementX: hitElement.x,
-        elementY: hitElement.y
+        elementY: hitElement.y,
       };
       // Disable orbit controls immediately for this pointer interaction
       if (e.buttons === 1) e.target.releasePointerCapture(e.pointerId);
@@ -207,7 +211,13 @@ function CeramicMug({
   };
 
   const handlePointerMove = (e: any) => {
-    if (!isDragging.current || !dragStartPos.current || !selectedElementId || !e.uv) return;
+    if (
+      !isDragging.current ||
+      !dragStartPos.current ||
+      !selectedElementId ||
+      !e.uv
+    )
+      return;
     e.stopPropagation();
 
     const designX = e.uv.x * 240;
@@ -219,7 +229,7 @@ function CeramicMug({
     if (onUpdateElement) {
       onUpdateElement(selectedElementId, {
         x: dragStartPos.current.elementX + deltaX,
-        y: dragStartPos.current.elementY + deltaY
+        y: dragStartPos.current.elementY + deltaY,
       });
     }
   };
@@ -240,10 +250,7 @@ function CeramicMug({
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
     >
-      <primitive
-        object={scene}
-        scale={scaleFactor}
-      />
+      <primitive object={scene} scale={scaleFactor} />
     </group>
   );
 }

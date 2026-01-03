@@ -33,9 +33,7 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
             <Package className="w-4 h-4" />
             {t("order.title")}
           </CardTitle>
-          <CardDescription>
-            {t("order.desc")}
-          </CardDescription>
+          <CardDescription>{t("order.desc")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
@@ -102,9 +100,7 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
           <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
           <div className="text-sm">
             <p className="font-medium">{t("order.missing")}</p>
-            <p className="text-xs opacity-80">
-              {t("order.missingDesc")}
-            </p>
+            <p className="text-xs opacity-80">{t("order.missingDesc")}</p>
           </div>
         </div>
       )}

@@ -27,6 +27,7 @@ import {
   EXPORT_HEIGHT_PX,
 } from "@/lib/types";
 import { useUVMap } from "./use-uv-map";
+import { useTranslation } from "@/components/language-provider";
 
 interface PrintLayoutCanvasProps {
   elements: DesignElement[];
@@ -49,6 +50,7 @@ export const PrintLayoutCanvas = forwardRef<
   PrintLayoutCanvasRef,
   PrintLayoutCanvasProps
 >(({ elements, selectedElementId, onSelectElement, onUpdateElement }, ref) => {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
@@ -119,10 +121,13 @@ export const PrintLayoutCanvas = forwardRef<
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-medium">Print Layout Preview</h3>
+          <h3 className="text-sm font-medium">{t("layout.preview")}</h3>
           <p className="text-xs text-muted-foreground">
-            {LAYOUT_WIDTH_MM} × {LAYOUT_HEIGHT_MM} mm • {EXPORT_WIDTH_PX} ×{" "}
-            {EXPORT_HEIGHT_PX} px @ 300 DPI
+            {t("layout.dimensions")
+              .replace("{width}", LAYOUT_WIDTH_MM.toString())
+              .replace("{height}", LAYOUT_HEIGHT_MM.toString())
+              .replace("{pxWidth}", EXPORT_WIDTH_PX.toString())
+              .replace("{pxHeight}", EXPORT_HEIGHT_PX.toString())}
           </p>
         </div>
       </div>
@@ -238,8 +243,7 @@ export const PrintLayoutCanvas = forwardRef<
       </div>
 
       <p className="text-xs text-muted-foreground text-center">
-        Drag elements to reposition • Use corner handles to resize • Blue dashed
-        line shows safe area (5mm margin)
+        {t("layout.controls")}
       </p>
     </div>
   );

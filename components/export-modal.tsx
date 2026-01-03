@@ -80,8 +80,8 @@ export function ExportModal({
         <DialogHeader>
           <DialogTitle>{t("export.title")}</DialogTitle>
           <DialogDescription>
-            {t("export.desc")} ({EXPORT_WIDTH_PX} ×{" "}
-            {EXPORT_HEIGHT_PX} px @ 300 DPI)
+            {t("export.desc")} ({EXPORT_WIDTH_PX} × {EXPORT_HEIGHT_PX} px @ 300
+            DPI)
           </DialogDescription>
         </DialogHeader>
 
@@ -89,11 +89,15 @@ export function ExportModal({
           {/* Order summary */}
           <div className="p-3 bg-muted rounded-lg text-sm space-y-1">
             <div className="flex justify-between">
-              <span className="text-muted-foreground">{t("export.customer")}</span>
+              <span className="text-muted-foreground">
+                {t("export.customer")}
+              </span>
               <span className="font-medium">{orderInfo.customerName}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">{t("export.orderNumber")}</span>
+              <span className="text-muted-foreground">
+                {t("export.orderNumber")}
+              </span>
               <span className="font-mono">{orderInfo.etsyOrderNumber}</span>
             </div>
             <div className="flex justify-between">

@@ -14,7 +14,7 @@ import {
 import { useTranslation } from "@/components/language-provider";
 
 export function LanguageToggle() {
-    const { language, setLanguage } = useTranslation();
+    const { language, setLanguage, t } = useTranslation();
     const [mounted, setMounted] = React.useState(false);
 
     React.useEffect(() => {
@@ -25,7 +25,7 @@ export function LanguageToggle() {
         return (
             <Button variant="ghost" size="icon" className="relative">
                 <Globe className="h-[1.2rem] w-[1.2rem]" />
-                <span className="sr-only">Toggle language</span>
+                <span className="sr-only">{t("nav.toggleLanguage")}</span>
             </Button>
         );
     }
@@ -38,7 +38,7 @@ export function LanguageToggle() {
                     <span className="absolute -bottom-1 -right-1 text-[8px] font-bold bg-background border rounded px-0.5">
                         {language.toUpperCase()}
                     </span>
-                    <span className="sr-only">Toggle language</span>
+                    <span className="sr-only">{t("nav.toggleLanguage")}</span>
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
