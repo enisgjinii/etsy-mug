@@ -18,16 +18,19 @@ interface MugViewerProps {
   viewAngle: number;
   setViewAngle: (angle: number) => void;
   isAnimating: boolean;
+  modelUrl: string;
 }
 
 function CeramicMug({
   colors,
   elements,
+  modelUrl,
 }: {
   colors: MugColors;
   elements: DesignElement[];
+  modelUrl: string;
 }) {
-  const { scene } = useGLTF("/Mug%203D%20Model%20by%20Roabon.glb");
+  const { scene } = useGLTF(modelUrl);
   const { size } = useThree();
   const groupRef = useRef<THREE.Group>(null);
 
@@ -113,9 +116,9 @@ function CeramicMug({
 
     const box = new THREE.Box3().setFromObject(scene);
     const center = box.getCenter(new THREE.Vector3());
-    const size = box.getSize(new THREE.Vector3());
+    const boxSize = box.getSize(new THREE.Vector3());
 
-    const maxDim = Math.max(size.x, size.y, size.z);
+    const maxDim = Math.max(boxSize.x, boxSize.y, boxSize.z);
 
     // Responsive scaling: Smaller on mobile, standard on desktop
     const isMobile = size.width < 768; // Standard md breakpoint
@@ -164,7 +167,7 @@ function CeramicMug({
   );
 }
 
-useGLTF.preload("/Mug%203D%20Model%20by%20Roabon.glb");
+// useGLTF.preload("/Mug%203D%20Model%20by%20Roabon.glb");
 
 function CameraController() {
   const controlsRef = useRef<any>(null);
@@ -208,10 +211,8 @@ function GridFloor() {
 export function MugViewer({
   elements,
   colors,
-}: {
-  elements: DesignElement[];
-  colors: MugColors;
-}) {
+  modelUrl,
+}: MugViewerProps) {
   const { resolvedTheme } = useTheme();
   const bgColor = resolvedTheme === "dark" ? "#09090b" : "#fafafa";
 
@@ -238,7 +239,11 @@ export function MugViewer({
       <Environment preset="studio" />
 
       {/* Mug */}
-      <CeramicMug colors={colors} elements={elements} />
+      <CeramicMug
+        colors={colors}
+        elements={elements}
+        modelUrl={modelUrl}
+      />
 
       {/* Shadow */}
       <ContactShadows

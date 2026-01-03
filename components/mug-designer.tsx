@@ -30,6 +30,7 @@ import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import { ModeToggle } from "./mode-toggle";
 import { LanguageToggle } from "./language-toggle";
+import { ModelSelector, MUG_MODELS } from "./model-selector";
 
 // Fixed white mug - no color variants
 const FIXED_MUG_COLORS: MugColors = {
@@ -45,6 +46,7 @@ import { useTranslation } from "@/components/language-provider";
 
 export function MugDesigner() {
   const { t } = useTranslation();
+  const [selectedModel, setSelectedModel] = useState<string>(MUG_MODELS[0].url);
   const [elements, setElements] = useState<DesignElement[]>([]);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(
     null,
@@ -57,7 +59,10 @@ export function MugDesigner() {
   });
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showPrintLayout, setShowPrintLayout] = useState(false);
+  // const [showPrintLayout, setShowPrintLayout] = useState(false);
   const [showOrderInfo, setShowOrderInfo] = useState(false);
+  const [viewAngle, setViewAngle] = useState(45);
+  const [isAnimating, setIsAnimating] = useState(false);
 
   const layoutCanvasRef = useRef<{
     exportLayout: () => Promise<string | null>;
@@ -205,7 +210,14 @@ export function MugDesigner() {
 
       {/* Main Content - 3D Viewer */}
       <div className="flex-1 relative bg-muted">
-        <MugViewer elements={elements} colors={FIXED_MUG_COLORS} />
+        <MugViewer
+          elements={elements}
+          colors={FIXED_MUG_COLORS}
+          viewAngle={viewAngle}
+          setViewAngle={setViewAngle}
+          isAnimating={isAnimating}
+          modelUrl={selectedModel}
+        />
 
         {/* Element Controls - Floating Panel */}
         {selectedElement && (
@@ -321,6 +333,14 @@ export function MugDesigner() {
       <div className="fixed bottom-0 left-0 right-0 w-full flex items-center justify-center gap-1 md:gap-2 p-3 pb-6 md:pb-4 md:p-4 bg-background/90 backdrop-blur-xl border-t border-border shadow-[0_-4px_20px_rgb(0,0,0,0.05)] rounded-t-3xl z-40 transition-all duration-300">
         {/* Helper Actions */}
         <div className="flex items-center gap-1">
+          <ModelSelector
+            currentModel={selectedModel}
+            onSelectModel={setSelectedModel}
+          />
+          <ModelSelector
+            currentModel={selectedModel}
+            onSelectModel={setSelectedModel}
+          />
           <LanguageToggle />
           <ModeToggle />
           <Button
