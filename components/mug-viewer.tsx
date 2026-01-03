@@ -259,7 +259,7 @@ function CeramicMug({
     const targetHeight = Math.round(viewport.height * (isPortrait ? 0.45 : 0.6) * 100) / 100;
     const s = targetHeight / boxSize.y;
 
-    const floorY = -0.8;
+    const floorY = -1.2;
     const yShift = isShifted && isPortrait ? 1.5 : 0;
     const yPos = Math.round((floorY - box.min.y * s + yShift) * 100) / 100;
 
@@ -492,11 +492,16 @@ export function MugViewer({
     >
       <color attach="background" args={[bgColor]} />
 
-      {/* Soft Studio Lighting */}
-      <ambientLight intensity={0.9} />
+      {/* Balanced Lighting Setup */}
+      <ambientLight intensity={0.5} />
 
-      {/* Environment */}
-      <Environment preset="studio" />
+      {/* Three-point soft lighting */}
+      <directionalLight position={[5, 10, 5]} intensity={0.7} />
+      <directionalLight position={[-5, 5, 5]} intensity={0.4} />
+      <directionalLight position={[0, 5, -5]} intensity={0.3} />
+
+      {/* Subtle Environment for surface feel */}
+      <Environment preset="city" environmentIntensity={0.5} />
 
       {/* Mug */}
       <CeramicMug

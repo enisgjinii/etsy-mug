@@ -403,11 +403,10 @@ export function MugDesigner() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ duration: 0.3 }}
-              className="absolute inset-0 flex items-center justify-center pointer-events-none"
+              className="absolute top-20 left-1/2 -translate-x-1/2 pointer-events-none"
             >
-              <div className="text-center text-muted-foreground">
-                <p className="text-sm">{t("control.dragRotate")}</p>
-                <p className="text-xs mt-1">{t("control.useToolbar")}</p>
+              <div className="text-center px-4 py-2 bg-background/40 backdrop-blur-sm rounded-full border border-border/50">
+                <p className="text-[10px] md:text-xs text-muted-foreground font-medium uppercase tracking-wider">{t("control.dragRotate")}</p>
               </div>
             </motion.div>
           )}
