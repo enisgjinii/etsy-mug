@@ -254,6 +254,7 @@ export function DesignEditor({
                         {element.type === "image" ? (
                           <div className="w-8 h-8 rounded bg-muted overflow-hidden">
                             {element.src && (
+                              // eslint-disable-next-line @next/next/no-img-element
                               <img
                                 src={element.src || "/placeholder.svg"}
                                 alt=""

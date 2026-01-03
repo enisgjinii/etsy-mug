@@ -73,8 +73,9 @@ function CeramicMug({
           );
         }
       } else if (element.type === "text" && element.text) {
-        ctx.font = `${element.fontStyle || "normal"} ${element.fontWeight || "normal"} ${(element.fontSize || 16) * scaleY
-          }px ${element.fontFamily || "Geist, sans-serif"}`;
+        ctx.font = `${element.fontStyle || "normal"} ${element.fontWeight || "normal"} ${
+          (element.fontSize || 16) * scaleY
+        }px ${element.fontFamily || "Geist, sans-serif"}`;
         ctx.fillStyle = element.color || "#000000";
         ctx.textAlign = element.textAlign || "left";
         ctx.textBaseline = "middle";
@@ -119,7 +120,7 @@ function CeramicMug({
 
     // Responsive scaling: Smaller on mobile, standard on desktop
     const isMobile = size.width < 768; // Standard md breakpoint
-    const targetSize = isMobile ? 1.8 : 2.2;
+    const targetSize = isMobile ? 1.4 : 2.2;
 
     const scale = targetSize / maxDim;
 
@@ -254,4 +255,3 @@ export function MugViewer({
     </Canvas>
   );
 }
-

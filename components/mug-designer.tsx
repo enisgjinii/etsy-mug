@@ -7,7 +7,18 @@ import { OrderForm } from "./order-form";
 import { ExportModal } from "./export-modal";
 import { DesignDrawer } from "./design-drawer";
 import type { DesignElement, MugColors, OrderInfo } from "@/lib/types";
-import { Check, Type, ImagePlus, Menu, Trash2, Copy, ArrowUp, ArrowDown, AlignCenter, RotateCcw } from "lucide-react";
+import {
+  Check,
+  Type,
+  ImagePlus,
+  Menu,
+  Trash2,
+  Copy,
+  ArrowUp,
+  ArrowDown,
+  AlignCenter,
+  RotateCcw,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -29,7 +40,9 @@ const FIXED_MUG_COLORS: MugColors = {
 
 export function MugDesigner() {
   const [elements, setElements] = useState<DesignElement[]>([]);
-  const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
+  const [selectedElementId, setSelectedElementId] = useState<string | null>(
+    null,
+  );
 
   const [showExportModal, setShowExportModal] = useState(false);
   const [orderInfo, setOrderInfo] = useState<OrderInfo>({
@@ -52,10 +65,10 @@ export function MugDesigner() {
   const updateElement = useCallback(
     (id: string, updates: Partial<DesignElement>) => {
       setElements((prev) =>
-        prev.map((el) => (el.id === id ? { ...el, ...updates } : el))
+        prev.map((el) => (el.id === id ? { ...el, ...updates } : el)),
       );
     },
-    []
+    [],
   );
 
   const deleteElement = useCallback((id: string) => {
@@ -63,18 +76,21 @@ export function MugDesigner() {
     setSelectedElementId(null);
   }, []);
 
-  const duplicateElement = useCallback((id: string) => {
-    const element = elements.find((el) => el.id === id);
-    if (element) {
-      const newElement: DesignElement = {
-        ...element,
-        id: crypto.randomUUID(),
-        x: element.x + 10,
-        y: element.y + 5,
-      };
-      addElement(newElement);
-    }
-  }, [elements, addElement]);
+  const duplicateElement = useCallback(
+    (id: string) => {
+      const element = elements.find((el) => el.id === id);
+      if (element) {
+        const newElement: DesignElement = {
+          ...element,
+          id: crypto.randomUUID(),
+          x: element.x + 10,
+          y: element.y + 5,
+        };
+        addElement(newElement);
+      }
+    },
+    [elements, addElement],
+  );
 
   const moveLayer = useCallback((id: string, direction: "up" | "down") => {
     setElements((prev) => {
@@ -85,22 +101,28 @@ export function MugDesigner() {
       if (newIndex < 0 || newIndex >= prev.length) return prev;
 
       const newElements = [...prev];
-      [newElements[index], newElements[newIndex]] = [newElements[newIndex], newElements[index]];
+      [newElements[index], newElements[newIndex]] = [
+        newElements[newIndex],
+        newElements[index],
+      ];
       return newElements;
     });
   }, []);
 
-  const centerElement = useCallback((id: string, axis: "h" | "v") => {
-    const element = elements.find((el) => el.id === id);
-    if (!element) return;
+  const centerElement = useCallback(
+    (id: string, axis: "h" | "v") => {
+      const element = elements.find((el) => el.id === id);
+      if (!element) return;
 
-    // Canvas is 240mm wide, 100mm tall
-    if (axis === "h") {
-      updateElement(id, { x: (240 - element.width) / 2 });
-    } else {
-      updateElement(id, { y: (100 - element.height) / 2 });
-    }
-  }, [elements, updateElement]);
+      // Canvas is 240mm wide, 100mm tall
+      if (axis === "h") {
+        updateElement(id, { x: (240 - element.width) / 2 });
+      } else {
+        updateElement(id, { y: (100 - element.height) / 2 });
+      }
+    },
+    [elements, updateElement],
+  );
 
   const resetDesign = useCallback(() => {
     setElements([]);
@@ -176,121 +198,118 @@ export function MugDesigner() {
       {/* Header Removed - UI consolidated to bottom */}
 
       {/* Main Content - 3D Viewer */}
-      < div className="flex-1 relative bg-muted" >
-        <MugViewer
-          elements={elements}
-          colors={FIXED_MUG_COLORS}
-        />
+      <div className="flex-1 relative bg-muted">
+        <MugViewer elements={elements} colors={FIXED_MUG_COLORS} />
 
         {/* Element Controls - Floating Panel */}
-        {
-          selectedElement && (
-            <div className="absolute top-4 right-4 bg-background border border-border rounded-lg shadow-lg p-3 space-y-3 w-64">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium capitalize">{selectedElement.type}</span>
-                <button
-                  onClick={() => setSelectedElementId(null)}
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  ✕
-                </button>
-              </div>
-
-              {/* Scale */}
-              <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Scale</label>
-                <Slider
-                  value={[selectedElement.width]}
-                  min={10}
-                  max={200}
-                  step={1}
-                  onValueChange={([value]) => {
-                    if (selectedElement.aspectRatio) {
-                      updateElement(selectedElement.id, {
-                        width: value,
-                        height: value / selectedElement.aspectRatio,
-                      });
-                    } else {
-                      updateElement(selectedElement.id, { width: value });
-                    }
-                  }}
-                />
-              </div>
-
-              {/* Rotation */}
-              <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Rotation</label>
-                <Slider
-                  value={[selectedElement.rotation]}
-                  min={-180}
-                  max={180}
-                  step={1}
-                  onValueChange={([value]) => {
-                    updateElement(selectedElement.id, { rotation: value });
-                  }}
-                />
-              </div>
-
-              {/* Actions */}
-              <div className="flex gap-1 flex-wrap">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => centerElement(selectedElement.id, "h")}
-                  title="Center Horizontally"
-                >
-                  <AlignCenter className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => moveLayer(selectedElement.id, "up")}
-                  title="Bring Forward"
-                >
-                  <ArrowUp className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => moveLayer(selectedElement.id, "down")}
-                  title="Send Backward"
-                >
-                  <ArrowDown className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => duplicateElement(selectedElement.id)}
-                  title="Duplicate"
-                >
-                  <Copy className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => deleteElement(selectedElement.id)}
-                  className="text-destructive hover:text-destructive"
-                  title="Delete"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              </div>
+        {selectedElement && (
+          <div className="absolute top-4 right-4 bg-background border border-border rounded-lg shadow-lg p-3 space-y-3 w-64">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium capitalize">
+                {selectedElement.type}
+              </span>
+              <button
+                onClick={() => setSelectedElementId(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                ✕
+              </button>
             </div>
-          )
-        }
+
+            {/* Scale */}
+            <div className="space-y-1">
+              <label className="text-xs text-muted-foreground">Scale</label>
+              <Slider
+                value={[selectedElement.width]}
+                min={10}
+                max={200}
+                step={1}
+                onValueChange={([value]) => {
+                  if (selectedElement.aspectRatio) {
+                    updateElement(selectedElement.id, {
+                      width: value,
+                      height: value / selectedElement.aspectRatio,
+                    });
+                  } else {
+                    updateElement(selectedElement.id, { width: value });
+                  }
+                }}
+              />
+            </div>
+
+            {/* Rotation */}
+            <div className="space-y-1">
+              <label className="text-xs text-muted-foreground">Rotation</label>
+              <Slider
+                value={[selectedElement.rotation]}
+                min={-180}
+                max={180}
+                step={1}
+                onValueChange={([value]) => {
+                  updateElement(selectedElement.id, { rotation: value });
+                }}
+              />
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-1 flex-wrap">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => centerElement(selectedElement.id, "h")}
+                title="Center Horizontally"
+              >
+                <AlignCenter className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => moveLayer(selectedElement.id, "up")}
+                title="Bring Forward"
+              >
+                <ArrowUp className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => moveLayer(selectedElement.id, "down")}
+                title="Send Backward"
+              >
+                <ArrowDown className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => duplicateElement(selectedElement.id)}
+                title="Duplicate"
+              >
+                <Copy className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => deleteElement(selectedElement.id)}
+                className="text-destructive hover:text-destructive"
+                title="Delete"
+              >
+                <Trash2 className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        )}
 
         {/* Hint for new users */}
-        {
-          elements.length === 0 && (
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="text-center text-muted-foreground">
-                <p className="text-sm">Drag to rotate the mug</p>
-                <p className="text-xs mt-1">Use the toolbar below to add your design</p>
-              </div>
+        {elements.length === 0 && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div className="text-center text-muted-foreground">
+              <p className="text-sm">Drag to rotate the mug</p>
+              <p className="text-xs mt-1">
+                Use the toolbar below to add your design
+              </p>
             </div>
-          )
-        }
-      </div >
+          </div>
+        )}
+      </div>
 
       {/* Bottom Toolbar - Consolidated Dock */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center justify-center gap-1 md:gap-2 p-2 px-3 md:px-4 bg-background/80 backdrop-blur-xl border border-border/50 shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-3xl z-10 transition-all duration-300 w-[95%] md:w-auto max-w-full">
@@ -349,12 +368,10 @@ export function MugDesigner() {
         </Button>
       </div>
 
-
       {/* Design Drawer */}
-      < DesignDrawer
+      <DesignDrawer
         isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)
-        }
+        onClose={() => setIsDrawerOpen(false)}
         onAddText={handleAddText}
         onAddImage={handleAddImage}
         onViewPrintLayout={() => setShowPrintLayout(true)}
@@ -398,15 +415,13 @@ export function MugDesigner() {
       </Dialog>
 
       {/* Export Modal */}
-      {
-        showExportModal && (
-          <ExportModal
-            layoutCanvasRef={layoutCanvasRef}
-            orderInfo={orderInfo}
-            onClose={() => setShowExportModal(false)}
-          />
-        )
-      }
-    </div >
+      {showExportModal && (
+        <ExportModal
+          layoutCanvasRef={layoutCanvasRef}
+          orderInfo={orderInfo}
+          onClose={() => setShowExportModal(false)}
+        />
+      )}
+    </div>
   );
 }

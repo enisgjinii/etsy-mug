@@ -175,7 +175,6 @@ export const PrintLayoutCanvas = forwardRef<
               {/* Elements */}
               {elements.map((el) => {
                 const commonProps = {
-
                   id: el.id,
                   x: el.x,
                   y: el.y,
@@ -222,8 +221,8 @@ export const PrintLayoutCanvas = forwardRef<
                       fill={el.color}
                       align={el.textAlign}
                       verticalAlign="middle"
-                    // For text, width/height might need special handling if we want wrapping
-                    // But typically simple text elements maintain their size or flow
+                      // For text, width/height might need special handling if we want wrapping
+                      // But typically simple text elements maintain their size or flow
                     />
                   );
                 } else if (el.type === "image") {

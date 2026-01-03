@@ -103,6 +103,7 @@ export function ExportModal({
           {/* Preview */}
           {previewUrl && (
             <div className="border border-border rounded-lg overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={previewUrl || "/placeholder.svg"}
                 alt="Export preview"
