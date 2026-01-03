@@ -374,8 +374,8 @@ export function MugDesigner() {
 
         {/* Element Controls - Floating Panel */}
         {selectedElement && (
-          <div className="absolute bottom-28 left-4 right-4 md:bottom-auto md:left-auto md:top-20 md:right-4 md:w-72 bg-background border border-border rounded-lg shadow-lg p-3 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="absolute bottom-24 left-2 right-2 md:bottom-auto md:left-auto md:top-20 md:right-4 md:w-72 bg-background border border-border rounded-xl shadow-xl max-h-[45vh] md:max-h-none overflow-y-auto">
+            <div className="sticky top-0 bg-background border-b border-border p-3 flex items-center justify-between z-10">
               <span className="text-sm font-medium capitalize">
                 {selectedElement.type === "text"
                   ? t("control.type.text")
@@ -383,344 +383,243 @@ export function MugDesigner() {
               </span>
               <button
                 onClick={() => setSelectedElementId(null)}
-                className="text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground p-1"
               >
                 ✕
               </button>
             </div>
 
-            {/* Text Controls */}
-            {selectedElement.type === "text" && (
-              <>
-                {/* Font Family */}
-                <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">
-                    {t("control.font")}
-                  </label>
-                  <Select
-                    value={selectedElement.fontFamily || "Geist"}
-                    onValueChange={(value) =>
-                      updateElement(selectedElement.id, { fontFamily: value })
-                    }
-                  >
-                    <SelectTrigger className="h-8">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {FONT_OPTIONS.map((font) => (
-                        <SelectItem
-                          key={font.value}
-                          value={font.name}
-                          style={{ fontFamily: font.value }}
-                        >
-                          {font.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Color */}
-                <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">
-                    {t("control.color")}
-                  </label>
-                  <div className="flex flex-wrap gap-1">
-                    {PRESET_COLORS.map((color) => (
-                      <button
-                        key={color.value}
-                        className={`w-6 h-6 rounded-full border border-border shadow-sm transition-transform hover:scale-110 ${selectedElement.color === color.value
-                          ? "ring-2 ring-primary ring-offset-2"
-                          : ""
-                          }`}
-                        style={{ backgroundColor: color.value }}
-                        onClick={() =>
-                          updateElement(selectedElement.id, {
-                            color: color.value,
-                          })
-                        }
-                        title={color.name}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                {/* Alignment & Style */}
-                <div className="flex gap-2">
-                  <div className="space-y-1 flex-1">
+            <div className="p-3 space-y-3">
+              {/* Text Controls */}
+              {selectedElement.type === "text" && (
+                <>
+                  {/* Font Family */}
+                  <div className="space-y-1">
                     <label className="text-xs text-muted-foreground">
-                      {t("control.align")}
+                      {t("control.font")}
                     </label>
+                    <Select
+                      value={selectedElement.fontFamily || "Geist"}
+                      onValueChange={(value) =>
+                        updateElement(selectedElement.id, { fontFamily: value })
+                      }
+                    >
+                      <SelectTrigger className="h-8">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {FONT_OPTIONS.map((font) => (
+                          <SelectItem
+                            key={font.value}
+                            value={font.name}
+                            style={{ fontFamily: font.value }}
+                          >
+                            {font.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Color */}
+                  <div className="space-y-1">
+                    <label className="text-xs text-muted-foreground">
+                      {t("control.color")}
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {PRESET_COLORS.map((color) => (
+                        <button
+                          key={color.value}
+                          className={`w-6 h-6 rounded-full border border-border shadow-sm transition-transform hover:scale-110 ${selectedElement.color === color.value
+                            ? "ring-2 ring-primary ring-offset-1"
+                            : ""
+                            }`}
+                          style={{ backgroundColor: color.value }}
+                          onClick={() =>
+                            updateElement(selectedElement.id, {
+                              color: color.value,
+                            })
+                          }
+                          title={color.name}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Alignment & Style - Combined Row */}
+                  <div className="flex gap-2">
                     <div className="flex bg-muted rounded-md p-0.5 gap-0.5">
                       <Button
-                        variant={
-                          selectedElement.textAlign === "left"
-                            ? "secondary"
-                            : "ghost"
-                        }
+                        variant={selectedElement.textAlign === "left" ? "secondary" : "ghost"}
                         size="icon"
-                        className="h-7 flex-1 rounded-sm"
-                        onClick={() =>
-                          updateElement(selectedElement.id, {
-                            textAlign: "left",
-                          })
-                        }
-                        title={t("control.left")}
+                        className="h-7 w-7 rounded-sm"
+                        onClick={() => updateElement(selectedElement.id, { textAlign: "left" })}
                       >
                         <AlignLeft className="w-3.5 h-3.5" />
                       </Button>
                       <Button
-                        variant={
-                          selectedElement.textAlign === "center"
-                            ? "secondary"
-                            : "ghost"
-                        }
+                        variant={selectedElement.textAlign === "center" ? "secondary" : "ghost"}
                         size="icon"
-                        className="h-7 flex-1 rounded-sm"
-                        onClick={() =>
-                          updateElement(selectedElement.id, {
-                            textAlign: "center",
-                          })
-                        }
-                        title={t("control.centerText")}
+                        className="h-7 w-7 rounded-sm"
+                        onClick={() => updateElement(selectedElement.id, { textAlign: "center" })}
                       >
                         <AlignCenter className="w-3.5 h-3.5" />
                       </Button>
                       <Button
-                        variant={
-                          selectedElement.textAlign === "right"
-                            ? "secondary"
-                            : "ghost"
-                        }
+                        variant={selectedElement.textAlign === "right" ? "secondary" : "ghost"}
                         size="icon"
-                        className="h-7 flex-1 rounded-sm"
-                        onClick={() =>
-                          updateElement(selectedElement.id, {
-                            textAlign: "right",
-                          })
-                        }
-                        title={t("control.right")}
+                        className="h-7 w-7 rounded-sm"
+                        onClick={() => updateElement(selectedElement.id, { textAlign: "right" })}
                       >
                         <AlignRight className="w-3.5 h-3.5" />
                       </Button>
                     </div>
-                  </div>
-
-                  <div className="space-y-1 flex-1">
-                    <label className="text-xs text-muted-foreground">
-                      {t("control.style")}
-                    </label>
                     <div className="flex bg-muted rounded-md p-0.5 gap-0.5">
                       <Button
-                        variant={
-                          selectedElement.fontWeight === "bold"
-                            ? "secondary"
-                            : "ghost"
-                        }
+                        variant={selectedElement.fontWeight === "bold" ? "secondary" : "ghost"}
                         size="icon"
-                        className="h-7 flex-1 rounded-sm"
+                        className="h-7 w-7 rounded-sm"
                         onClick={() =>
                           updateElement(selectedElement.id, {
-                            fontWeight:
-                              selectedElement.fontWeight === "bold"
-                                ? "normal"
-                                : "bold",
+                            fontWeight: selectedElement.fontWeight === "bold" ? "normal" : "bold",
                           })
                         }
-                        title={t("control.bold")}
                       >
                         <Bold className="w-3.5 h-3.5" />
                       </Button>
                       <Button
-                        variant={
-                          selectedElement.fontStyle === "italic"
-                            ? "secondary"
-                            : "ghost"
-                        }
+                        variant={selectedElement.fontStyle === "italic" ? "secondary" : "ghost"}
                         size="icon"
-                        className="h-7 flex-1 rounded-sm"
+                        className="h-7 w-7 rounded-sm"
                         onClick={() =>
                           updateElement(selectedElement.id, {
-                            fontStyle:
-                              selectedElement.fontStyle === "italic"
-                                ? "normal"
-                                : "italic",
+                            fontStyle: selectedElement.fontStyle === "italic" ? "normal" : "italic",
                           })
                         }
-                        title={t("control.italic")}
                       >
                         <Italic className="w-3.5 h-3.5" />
                       </Button>
                     </div>
                   </div>
+                </>
+              )}
+
+              {/* Size Control */}
+              <div className="space-y-1">
+                <div className="flex justify-between items-center">
+                  <label className="text-xs text-muted-foreground">
+                    {t("control.size")}
+                  </label>
+                  <span className="text-xs font-mono opacity-70">
+                    {selectedElement.type === "text"
+                      ? `${selectedElement.fontSize}px`
+                      : `${Math.round(selectedElement.width)}mm`}
+                  </span>
                 </div>
-              </>
-            )}
-
-            {/* Size Control (Common for Text & Image) */}
-            <div className="space-y-1">
-              <div className="flex justify-between items-center">
-                <label className="text-xs text-muted-foreground">
-                  {t("control.size")}
-                </label>
-                <span className="text-xs font-mono opacity-70">
-                  {selectedElement.type === "text"
-                    ? `${selectedElement.fontSize}px`
-                    : `${Math.round(selectedElement.width)}mm`}
-                </span>
+                <Slider
+                  value={[
+                    selectedElement.type === "text"
+                      ? selectedElement.fontSize || 24
+                      : selectedElement.width,
+                  ]}
+                  min={selectedElement.type === "text" ? 10 : 10}
+                  max={selectedElement.type === "text" ? 100 : 200}
+                  step={1}
+                  onValueChange={(vals) => {
+                    const val = vals[0];
+                    if (selectedElement.type === "text") {
+                      updateElement(selectedElement.id, { fontSize: val });
+                    } else {
+                      const newHeight = selectedElement.aspectRatio
+                        ? val / selectedElement.aspectRatio
+                        : val;
+                      updateElement(selectedElement.id, {
+                        width: val,
+                        height: newHeight,
+                      });
+                    }
+                  }}
+                />
               </div>
-              <Slider
-                value={[
-                  selectedElement.type === "text"
-                    ? selectedElement.fontSize || 24
-                    : selectedElement.width,
-                ]}
-                min={selectedElement.type === "text" ? 10 : 10}
-                max={selectedElement.type === "text" ? 100 : 200}
-                step={1}
-                onValueChange={(vals) => {
-                  const val = vals[0];
-                  if (selectedElement.type === "text") {
-                    updateElement(selectedElement.id, { fontSize: val });
-                  } else {
-                    // Maintain aspect ratio for images
-                    const newHeight = selectedElement.aspectRatio
-                      ? val / selectedElement.aspectRatio
-                      : val;
-                    updateElement(selectedElement.id, {
-                      width: val,
-                      height: newHeight,
-                    });
-                  }
-                }}
-              />
-            </div>
 
-            {/* Layer Controls */}
-            <div className="space-y-1">
-              <label className="text-xs text-muted-foreground">{t("control.layers")}</label>
-              <div className="flex bg-muted rounded-md p-0.5 gap-0.5">
+              {/* Rotation */}
+              <div className="space-y-1">
+                <div className="flex justify-between items-center">
+                  <label className="text-xs text-muted-foreground">
+                    {t("control.rotation")}
+                  </label>
+                  <span className="text-xs font-mono opacity-70">{selectedElement.rotation}°</span>
+                </div>
+                <Slider
+                  value={[selectedElement.rotation]}
+                  min={-180}
+                  max={180}
+                  step={1}
+                  onValueChange={([value]) => {
+                    updateElement(selectedElement.id, { rotation: value });
+                  }}
+                />
+              </div>
+
+              {/* Quick Actions */}
+              <div className="flex items-center justify-between pt-1 border-t border-border">
+                <div className="flex gap-0.5">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => centerElement(selectedElement.id, "h")}
+                    title={t("control.center")}
+                  >
+                    <AlignCenter className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => centerElement(selectedElement.id, "v")}
+                    title={t("control.centerV")}
+                  >
+                    <AlignCenterVertical className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => moveLayer(selectedElement.id, "up")}
+                    title={t("control.bringForward")}
+                  >
+                    <ArrowUp className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => moveLayer(selectedElement.id, "down")}
+                    title={t("control.sendBackward")}
+                  >
+                    <ArrowDown className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => duplicateElement(selectedElement.id)}
+                    title={t("control.duplicate")}
+                  >
+                    <Copy className="w-4 h-4" />
+                  </Button>
+                </div>
                 <Button
                   variant="ghost"
-                  size="sm"
-                  className="flex-1 h-7 text-xs gap-1"
-                  onClick={() => {
-                    // Move to front: filter out, append to end
-                    const others = elements.filter(el => el.id !== selectedElement.id);
-                    setElements([...others, selectedElement]);
-                  }}
-                  title={t("control.bringFront")}
+                  size="icon"
+                  className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                  onClick={() => deleteElement(selectedElement.id)}
+                  title={t("control.delete")}
                 >
-                  <ArrowUp className="w-3.5 h-3.5" />
-                  <span className="sr-only">{t("control.bringFront")}</span>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="flex-1 h-7 text-xs gap-1"
-                  onClick={() => {
-                    // Move to back: filter out, prepend to start
-                    const others = elements.filter(el => el.id !== selectedElement.id);
-                    setElements([selectedElement, ...others]);
-                  }}
-                  title={t("control.sendBack")}
-                >
-                  <ArrowDown className="w-3.5 h-3.5" />
-                  <span className="sr-only">{t("control.sendBack")}</span>
+                  <Trash2 className="w-4 h-4" />
                 </Button>
               </div>
-            </div>
-
-            {/* Scale */}
-            <div className="space-y-1">
-              <label className="text-xs text-muted-foreground">
-                {t("control.scale")}
-              </label>
-              <Slider
-                value={[selectedElement.width]}
-                min={10}
-                max={200}
-                step={1}
-                onValueChange={([value]) => {
-                  if (selectedElement.aspectRatio) {
-                    updateElement(selectedElement.id, {
-                      width: value,
-                      height: value / selectedElement.aspectRatio,
-                    });
-                  } else {
-                    updateElement(selectedElement.id, { width: value });
-                  }
-                }}
-              />
-            </div>
-
-            {/* Rotation */}
-            <div className="space-y-1">
-              <label className="text-xs text-muted-foreground">
-                {t("control.rotation")}
-              </label>
-              <Slider
-                value={[selectedElement.rotation]}
-                min={-180}
-                max={180}
-                step={1}
-                onValueChange={([value]) => {
-                  updateElement(selectedElement.id, { rotation: value });
-                }}
-              />
-            </div>
-
-            {/* Actions */}
-            <div className="flex gap-1 flex-wrap">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => centerElement(selectedElement.id, "h")}
-                title={t("control.center")}
-              >
-                <AlignCenter className="w-4 h-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => centerElement(selectedElement.id, "v")}
-                title={t("control.centerV")}
-              >
-                <AlignCenterVertical className="w-4 h-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => moveLayer(selectedElement.id, "up")}
-                title={t("control.bringForward")}
-              >
-                <ArrowUp className="w-4 h-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => moveLayer(selectedElement.id, "down")}
-                title={t("control.sendBackward")}
-              >
-                <ArrowDown className="w-4 h-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => duplicateElement(selectedElement.id)}
-                title={t("control.duplicate")}
-              >
-                <Copy className="w-4 h-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => deleteElement(selectedElement.id)}
-                className="text-destructive hover:text-destructive"
-                title={t("control.delete")}
-              >
-                <Trash2 className="w-4 h-4" />
-              </Button>
             </div>
           </div>
         )}
