@@ -203,7 +203,7 @@ export function MugDesigner() {
 
         {/* Element Controls - Floating Panel */}
         {selectedElement && (
-          <div className="absolute top-4 right-4 bg-background border border-border rounded-lg shadow-lg p-3 space-y-3 w-64">
+          <div className="absolute bottom-28 left-4 right-4 md:bottom-auto md:left-auto md:top-4 md:right-4 md:w-64 bg-background border border-border rounded-lg shadow-lg p-3 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium capitalize">
                 {selectedElement.type}
