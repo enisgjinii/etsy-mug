@@ -19,6 +19,10 @@ import {
   AlignCenter,
   RotateCcw,
   AlignCenterVertical,
+  Bold,
+  Italic,
+  AlignLeft,
+  AlignRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +31,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  FONT_OPTIONS,
+  PRESET_COLORS,
+} from "@/lib/types";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import { ModeToggle } from "./mode-toggle";
@@ -332,6 +347,174 @@ export function MugDesigner() {
                 ✕
               </button>
             </div>
+
+            {/* Text Controls */}
+            {selectedElement.type === "text" && (
+              <>
+                {/* Font Family */}
+                <div className="space-y-1">
+                  <label className="text-xs text-muted-foreground">
+                    {t("control.font")}
+                  </label>
+                  <Select
+                    value={selectedElement.fontFamily || "Geist"}
+                    onValueChange={(value) =>
+                      updateElement(selectedElement.id, { fontFamily: value })
+                    }
+                  >
+                    <SelectTrigger className="h-8">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {FONT_OPTIONS.map((font) => (
+                        <SelectItem
+                          key={font.value}
+                          value={font.name}
+                          style={{ fontFamily: font.value }}
+                        >
+                          {font.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Color */}
+                <div className="space-y-1">
+                  <label className="text-xs text-muted-foreground">
+                    {t("control.color")}
+                  </label>
+                  <div className="flex flex-wrap gap-1">
+                    {PRESET_COLORS.map((color) => (
+                      <button
+                        key={color.value}
+                        className={`w-6 h-6 rounded-full border border-border shadow-sm transition-transform hover:scale-110 ${selectedElement.color === color.value
+                          ? "ring-2 ring-primary ring-offset-2"
+                          : ""
+                          }`}
+                        style={{ backgroundColor: color.value }}
+                        onClick={() =>
+                          updateElement(selectedElement.id, {
+                            color: color.value,
+                          })
+                        }
+                        title={color.name}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Alignment & Style */}
+                <div className="flex gap-2">
+                  <div className="space-y-1 flex-1">
+                    <label className="text-xs text-muted-foreground">
+                      {t("control.align")}
+                    </label>
+                    <div className="flex bg-muted rounded-md p-0.5">
+                      <Button
+                        variant={
+                          selectedElement.textAlign === "left"
+                            ? "secondary"
+                            : "ghost"
+                        }
+                        size="icon"
+                        className="h-7 w-full rounded-sm"
+                        onClick={() =>
+                          updateElement(selectedElement.id, {
+                            textAlign: "left",
+                          })
+                        }
+                        title={t("control.left")}
+                      >
+                        <AlignLeft className="w-3.5 h-3.5" />
+                      </Button>
+                      <Button
+                        variant={
+                          selectedElement.textAlign === "center"
+                            ? "secondary"
+                            : "ghost"
+                        }
+                        size="icon"
+                        className="h-7 w-full rounded-sm"
+                        onClick={() =>
+                          updateElement(selectedElement.id, {
+                            textAlign: "center",
+                          })
+                        }
+                        title={t("control.centerText")}
+                      >
+                        <AlignCenter className="w-3.5 h-3.5" />
+                      </Button>
+                      <Button
+                        variant={
+                          selectedElement.textAlign === "right"
+                            ? "secondary"
+                            : "ghost"
+                        }
+                        size="icon"
+                        className="h-7 w-full rounded-sm"
+                        onClick={() =>
+                          updateElement(selectedElement.id, {
+                            textAlign: "right",
+                          })
+                        }
+                        title={t("control.right")}
+                      >
+                        <AlignRight className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1 flex-1">
+                    <label className="text-xs text-muted-foreground">
+                      {t("control.style")}
+                    </label>
+                    <div className="flex bg-muted rounded-md p-0.5">
+                      <Button
+                        variant={
+                          selectedElement.fontWeight === "bold"
+                            ? "secondary"
+                            : "ghost"
+                        }
+                        size="icon"
+                        className="h-7 w-full rounded-sm"
+                        onClick={() =>
+                          updateElement(selectedElement.id, {
+                            fontWeight:
+                              selectedElement.fontWeight === "bold"
+                                ? "normal"
+                                : "bold",
+                          })
+                        }
+                        title={t("control.bold")}
+                      >
+                        <Bold className="w-3.5 h-3.5" />
+                      </Button>
+                      <Button
+                        variant={
+                          selectedElement.fontStyle === "italic"
+                            ? "secondary"
+                            : "ghost"
+                        }
+                        size="icon"
+                        className="h-7 w-full rounded-sm"
+                        onClick={() =>
+                          updateElement(selectedElement.id, {
+                            fontStyle:
+                              selectedElement.fontStyle === "italic"
+                                ? "normal"
+                                : "italic",
+                          })
+                        }
+                        title={t("control.italic")}
+                      >
+                        <Italic className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
 
             {/* Scale */}
             <div className="space-y-1">
