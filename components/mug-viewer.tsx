@@ -28,6 +28,7 @@ function CeramicMug({
   elements: DesignElement[];
 }) {
   const { scene } = useGLTF("/Mug%203D%20Model%20by%20Roabon.glb");
+  const { size } = useThree();
   const groupRef = useRef<THREE.Group>(null);
 
   // Create texture from design elements
@@ -115,7 +116,11 @@ function CeramicMug({
     const size = box.getSize(new THREE.Vector3());
 
     const maxDim = Math.max(size.x, size.y, size.z);
-    const targetSize = 2.2; // Desired size in world units - slightly smaller for better fit
+
+    // Responsive scaling: Smaller on mobile, standard on desktop
+    const isMobile = size.width < 768; // Standard md breakpoint
+    const targetSize = isMobile ? 1.8 : 2.2;
+
     const scale = targetSize / maxDim;
 
     // Calculate centered position
@@ -127,7 +132,7 @@ function CeramicMug({
     ];
 
     setModelProps({ position, scale });
-  }, [scene]);
+  }, [scene, size.width]);
 
   // Apply texture to the model
   useMemo(() => {
