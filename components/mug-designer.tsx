@@ -316,31 +316,32 @@ export function MugDesigner() {
         )}
       </div>
 
-      {/* Bottom Toolbar - Design Tools */}
-      <div className="h-16 flex items-center justify-center gap-2 px-4 border-t border-border bg-background shrink-0">
+      {/* Bottom Toolbar - Floating Design Tools */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center justify-center gap-1 p-2 bg-background/90 backdrop-blur-md border border-border shadow-2xl rounded-full z-10 transition-all duration-300">
         <Button
           variant="ghost"
           onClick={handleAddText}
-          className="flex-col h-14 px-4"
+          className="flex-col h-14 w-20 rounded-2xl hover:bg-muted/80 transition-colors"
         >
           <Type className="w-5 h-5 mb-1" />
-          <span className="text-xs">Text</span>
+          <span className="text-[10px] font-medium">Text</span>
         </Button>
         <Button
           variant="ghost"
           onClick={handleAddImage}
-          className="flex-col h-14 px-4"
+          className="flex-col h-14 w-20 rounded-2xl hover:bg-muted/80 transition-colors"
         >
           <ImagePlus className="w-5 h-5 mb-1" />
-          <span className="text-xs">Image</span>
+          <span className="text-[10px] font-medium">Image</span>
         </Button>
+        <div className="w-px h-8 bg-border mx-1" />
         <Button
           variant="ghost"
           onClick={() => setIsDrawerOpen(true)}
-          className="flex-col h-14 px-4"
+          className="flex-col h-14 w-20 rounded-2xl hover:bg-muted/80 transition-colors"
         >
           <Menu className="w-5 h-5 mb-1" />
-          <span className="text-xs">More</span>
+          <span className="text-[10px] font-medium">More</span>
         </Button>
       </div>
 
