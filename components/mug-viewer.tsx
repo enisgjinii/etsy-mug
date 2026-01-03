@@ -423,7 +423,7 @@ function CameraController({
       enablePan={false}
       enableZoom={true}
       minDistance={3}
-      maxDistance={8}
+      maxDistance={30}
       enableDamping={true}
       dampingFactor={0.05}
       target={[0, 0.4, 0]}
