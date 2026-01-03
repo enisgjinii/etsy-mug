@@ -138,9 +138,12 @@ function CeramicMug({
     const scaleFactor = targetHeight / boxSize.y;
 
     // Center the model strictly at (0,0,0) based on its bounding box center
+    // And add a vertical offset to visually center it (compensating for camera angle)
+    const verticalOffset = visibleHeight * 0.1;
+
     const position: [number, number, number] = [
       -center.x * scaleFactor,
-      -center.y * scaleFactor,
+      -center.y * scaleFactor + verticalOffset,
       -center.z * scaleFactor,
     ];
 
