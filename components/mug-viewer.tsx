@@ -26,6 +26,7 @@ interface MugViewerProps {
   showSceneGrid?: boolean;
   isShifted?: boolean;
   isElementDragging?: boolean;
+  onDragChange?: (isDragging: boolean) => void;
 }
 
 interface CeramicMugProps {
@@ -38,6 +39,7 @@ interface CeramicMugProps {
   showGrid?: boolean;
   isShifted?: boolean;
   isElementDragging?: boolean;
+  onDragChange?: (isDragging: boolean) => void;
 }
 
 function CeramicMug({
@@ -50,6 +52,7 @@ function CeramicMug({
   showGrid,
   isShifted,
   isElementDragging,
+  onDragChange,
 }: CeramicMugProps) {
   const { scene: originalScene } = useGLTF(modelUrl);
   const { size } = useThree();
@@ -321,6 +324,7 @@ function CeramicMug({
     if (hitElement) {
       if (onSelectElement) onSelectElement(hitElement.id);
       isDragging.current = true;
+      if (onDragChange) onDragChange(true);
       dragStartPos.current = {
         x: designX,
         y: designY,
@@ -360,6 +364,7 @@ function CeramicMug({
 
   const handlePointerUp = () => {
     isDragging.current = false;
+    if (onDragChange) onDragChange(false);
     dragStartPos.current = null;
   };
 
@@ -469,6 +474,7 @@ export function MugViewer({
   showSceneGrid,
   isShifted,
   isElementDragging,
+  onDragChange,
 }: MugViewerProps) {
   const { resolvedTheme } = useTheme();
   const bgColor = resolvedTheme === "dark" ? "#09090b" : "#fafafa";
@@ -506,6 +512,7 @@ export function MugViewer({
         showGrid={showGrid}
         isShifted={isShifted}
         isElementDragging={isElementDragging}
+        onDragChange={onDragChange}
       />
 
       {/* Shadow */}

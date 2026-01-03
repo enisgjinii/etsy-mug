@@ -79,7 +79,7 @@ export function MugDesigner() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showPrintLayout, setShowPrintLayout] = useState(false);
   const [showOrderInfo, setShowOrderInfo] = useState(false);
-  const [gridMode, setGridMode] = useState<"none" | "texture" | "3d">("none");
+  const [gridMode, setGridMode] = useState<"none" | "texture" | "3d">("3d");
   const [viewAngle, setViewAngle] = useState(45);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isElementDragging, setIsElementDragging] = useState(false);
@@ -320,6 +320,7 @@ export function MugDesigner() {
           showSceneGrid={gridMode === '3d'}
           isShifted={!!selectedElementId}
           isElementDragging={isElementDragging}
+          onDragChange={setIsElementDragging}
         />
 
         {/* Brand Logo - Top Left */}
