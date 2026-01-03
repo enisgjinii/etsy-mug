@@ -125,9 +125,9 @@ export function MugDesigner() {
       </header>
 
       {/* Main Content */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
         {/* Left Panel - 3D Viewer */}
-        <div className="w-1/2 flex flex-col border-r border-border">
+        <div className="w-full h-[40vh] md:w-1/2 md:h-auto flex flex-col border-b md:border-b-0 md:border-r border-border shrink-0">
           <div className="p-3 border-b border-border bg-card flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Eye className="w-4 h-4 text-muted-foreground" />
@@ -144,7 +144,7 @@ export function MugDesigner() {
               </Button>
             </div>
           </div>
-          <div className="flex-1 bg-canvas-bg">
+          <div className="flex-1 bg-canvas-bg min-h-0 relative">
             <MugViewer
               elements={elements}
               colors={mugColors}
@@ -153,8 +153,8 @@ export function MugDesigner() {
               isAnimating={isAnimating}
             />
           </div>
-          <div className="p-3 border-t border-border bg-card">
-            <div className="flex gap-1 justify-center">
+          <div className="p-3 border-t border-border bg-card overflow-x-auto">
+            <div className="flex gap-1 justify-center min-w-max">
               {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
                 <button
                   key={angle}
@@ -162,11 +162,10 @@ export function MugDesigner() {
                     setViewAngle(angle);
                     setIsAnimating(false);
                   }}
-                  className={`px-2 py-1 text-xs rounded transition-colors ${
-                    Math.abs(viewAngle - angle) < 10 && !isAnimating
+                  className={`px-2 py-1 text-xs rounded transition-colors ${Math.abs(viewAngle - angle) < 10 && !isAnimating
                       ? "bg-primary text-primary-foreground"
                       : "bg-secondary text-secondary-foreground hover:bg-muted"
-                  }`}
+                    }`}
                 >
                   {angle}°
                 </button>
@@ -176,11 +175,11 @@ export function MugDesigner() {
         </div>
 
         {/* Right Panel - Editor */}
-        <div className="w-1/2 flex flex-col">
+        <div className="w-full md:w-1/2 flex flex-col h-[60vh] md:h-auto">
           <Tabs
             value={activeTab}
             onValueChange={setActiveTab}
-            className="flex-1 flex flex-col"
+            className="flex-1 flex flex-col h-full"
           >
             <div className="p-3 border-b border-border bg-card">
               <TabsList className="w-full">
