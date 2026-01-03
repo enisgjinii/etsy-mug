@@ -26,6 +26,7 @@ interface MugViewerProps {
   setIsDraggingExternal?: (isDragging: boolean) => void;
   showGrid?: boolean;
   showSceneGrid?: boolean;
+  isShifted?: boolean;
 }
 
 function CeramicMug({
@@ -37,6 +38,7 @@ function CeramicMug({
   onSelectElement,
   setIsDraggingExternal,
   showGrid,
+  isShifted,
 }: {
   colors: MugColors;
   elements: DesignElement[];
@@ -46,6 +48,7 @@ function CeramicMug({
   onSelectElement?: (id: string | null) => void;
   setIsDraggingExternal?: (isDragging: boolean) => void;
   showGrid?: boolean;
+  isShifted?: boolean;
 }) {
   const { scene: originalScene } = useGLTF(modelUrl);
   const { size } = useThree();
@@ -246,20 +249,20 @@ function CeramicMug({
         scaleFactor: 1,
       };
 
-    // Responsive target height based on viewport aspect ratio
-    // If aspect < 1 (portrait/mobile), use a smaller multiplier
     const isPortrait = viewport.aspect < 1.0;
     const targetHeight = viewport.height * (isPortrait ? 0.45 : 0.6);
     const s = targetHeight / boxSize.y;
 
-    // Anchor strictly to the floor plane at y = -1.19
     const floorY = -0.8;
-    const yPos = floorY - box.min.y * s;
+    // Shift up explicitly on mobile if customizing (large shift to be noticeable)
+    const yShift = isShifted && isPortrait ? 1.5 : 0;
+    const yPos = floorY - box.min.y * s + yShift;
+
     return {
       scaleFactor: s,
       position: [-center.x * s, yPos, -center.z * s] as [number, number, number],
     };
-  }, [box, boxSize.y, center, viewport.height, viewport.aspect]);
+  }, [box, boxSize.y, center, viewport.height, viewport.aspect, isShifted]);
 
   // Apply texture to scene only once or when scene changes
   useLayoutEffect(() => {
@@ -373,19 +376,24 @@ function CeramicMug({
 function CameraController({
   enabled = true,
   viewAngle,
+  isShifted,
 }: {
   enabled?: boolean;
   viewAngle: number;
+  isShifted?: boolean;
 }) {
   const controlsRef = useRef<any>(null);
   const lastAngleRef = useRef(viewAngle);
+  const { viewport } = useThree();
+  const isPortrait = viewport.aspect < 1.0;
 
   useLayoutEffect(() => {
     if (controlsRef.current) {
-      controlsRef.current.target.set(0, 0.4, 0);
+      const targetY = isShifted && isPortrait ? 1.9 : 0.4;
+      controlsRef.current.target.set(0, targetY, 0);
       controlsRef.current.update();
     }
-  }, []);
+  }, [isShifted, isPortrait]);
 
   // Simple reactive update when viewAngle changes from parent
   useLayoutEffect(() => {
@@ -442,6 +450,7 @@ export function MugViewer({
   onSelectElement,
   showGrid,
   showSceneGrid,
+  isShifted,
 }: MugViewerProps) {
   const { resolvedTheme } = useTheme();
   const bgColor = resolvedTheme === "dark" ? "#09090b" : "#fafafa";
@@ -459,7 +468,7 @@ export function MugViewer({
       {/* Lighting */}
       <ambientLight intensity={0.6} />
       <directionalLight
-        position={[5, 5, 5]}
+        position={[5, 10, 5]}
         intensity={0.8}
         castShadow
         shadow-mapSize={[2048, 2048]}
@@ -479,11 +488,12 @@ export function MugViewer({
         onSelectElement={onSelectElement}
         setIsDraggingExternal={setIsDragging}
         showGrid={showGrid}
+        isShifted={isShifted}
       />
 
       {/* Shadow */}
       <ContactShadows
-        position={[0, -1.19, 0]}
+        position={[0, isShifted ? 0.31 : -1.19, 0]}
         opacity={0.3}
         scale={8}
         blur={2}
@@ -494,7 +504,11 @@ export function MugViewer({
       {showSceneGrid && <GridFloor />}
 
       {/* Camera Controls - Free Rotation */}
-      <CameraController enabled={!isDragging} viewAngle={viewAngle} />
+      <CameraController
+        enabled={!isDragging}
+        viewAngle={viewAngle}
+        isShifted={isShifted}
+      />
     </Canvas>
   );
 }

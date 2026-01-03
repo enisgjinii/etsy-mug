@@ -310,6 +310,7 @@ export function MugDesigner() {
           onSelectElement={setSelectedElementId}
           showGrid={gridMode === 'texture'}
           showSceneGrid={gridMode === '3d'}
+          isShifted={!!selectedElementId}
         />
 
         {/* Global Controls - Top Right */}
@@ -434,7 +435,7 @@ export function MugDesigner() {
 
       {/* Element Controls - Contextual Bottom Sheet */}
       {selectedElement && (
-        <div className="absolute bottom-0 left-0 right-0 md:fixed md:top-20 md:right-4 md:bottom-auto md:left-auto md:w-72 bg-background border-t md:border border-border rounded-t-xl md:rounded-xl shadow-[0_-4px_10px_rgba(0,0,0,0.1)] md:shadow-xl max-h-[60vh] md:max-h-none overflow-y-auto z-50 pb-safe">
+        <div className="fixed bottom-0 left-0 right-0 md:top-20 md:right-4 md:bottom-auto md:left-auto md:w-72 bg-background border-t md:border border-border rounded-t-xl md:rounded-xl shadow-[0_-4px_10px_rgba(0,0,0,0.1)] md:shadow-xl max-h-[60vh] md:max-h-none overflow-y-auto z-50 pb-safe">
           <div className="sticky top-0 bg-background border-b border-border p-3 flex items-center justify-between z-10">
             <span className="text-sm font-medium capitalize">
               {selectedElement.type === "text"
