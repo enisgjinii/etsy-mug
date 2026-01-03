@@ -114,17 +114,14 @@ function CeramicMug({
     const size = box.getSize(new THREE.Vector3());
 
     const maxDim = Math.max(size.x, size.y, size.z);
-    const targetSize = 3; // Desired size in world units
+    const targetSize = 2.5; // Desired size in world units - slightly smaller for better fit
     const scale = targetSize / maxDim;
 
     // Calculate centered position
-    // We want the center of the bounding box to be at (0,0,0) AFTER scaling
-    // T * R * S order means S happens first locally
-    // If we scale, the center point moves to center * scale
-    // So we need to translate by -center * scale
+    // We want the model centered horizontally and sitting at y=0
     const position: [number, number, number] = [
       -center.x * scale,
-      -center.y * scale,
+      -box.min.y * scale, // Sit on ground instead of center
       -center.z * scale,
     ];
 
@@ -164,14 +161,26 @@ function CeramicMug({
 useGLTF.preload("/Mug%203D%20Model%20by%20Roabon.glb");
 
 function CameraController() {
+  const controlsRef = useRef<any>(null);
+
+  useLayoutEffect(() => {
+    if (controlsRef.current) {
+      // Set target to center of mug (slightly above ground)
+      controlsRef.current.target.set(0, 1, 0);
+      controlsRef.current.update();
+    }
+  }, []);
+
   return (
     <OrbitControls
+      ref={controlsRef}
       enablePan={false}
       enableZoom={true}
       minDistance={3}
       maxDistance={8}
       enableDamping={true}
       dampingFactor={0.05}
+      target={[0, 1, 0]}
     />
   );
 }
@@ -200,7 +209,7 @@ export function MugViewer({
   return (
     <Canvas
       shadows
-      camera={{ position: [0, 0.5, 4], fov: 45 }}
+      camera={{ position: [0, 1.5, 4.5], fov: 40 }}
       gl={{ preserveDrawingBuffer: true, antialias: true }}
       className="touch-none"
     >
