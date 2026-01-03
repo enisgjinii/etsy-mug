@@ -34,6 +34,7 @@ interface PrintLayoutCanvasProps {
   selectedElementId: string | null;
   onSelectElement: (id: string | null) => void;
   onUpdateElement: (id: string, updates: Partial<DesignElement>) => void;
+  fixedScale?: number;
 }
 
 export interface PrintLayoutCanvasRef {
@@ -49,12 +50,13 @@ const URLImage = ({ src, ...props }: any) => {
 export const PrintLayoutCanvas = forwardRef<
   PrintLayoutCanvasRef,
   PrintLayoutCanvasProps
->(({ elements, selectedElementId, onSelectElement, onUpdateElement }, ref) => {
+>(({ elements, selectedElementId, onSelectElement, onUpdateElement, fixedScale }, ref) => {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
-  const [scale, setScale] = useState(1);
+  const [scale, setScale] = useState(fixedScale || 1);
+  const [isExporting, setIsExporting] = useState(false);
 
   // UV Map
   const uvCanvas = useUVMap(
@@ -65,6 +67,11 @@ export const PrintLayoutCanvas = forwardRef<
 
   // Calculate scale to fit container
   useEffect(() => {
+    if (fixedScale) {
+      setScale(fixedScale);
+      return;
+    }
+
     const updateScale = () => {
       if (containerRef.current) {
         const containerWidth = containerRef.current.clientWidth - 48;
@@ -75,7 +82,7 @@ export const PrintLayoutCanvas = forwardRef<
     updateScale();
     window.addEventListener("resize", updateScale);
     return () => window.removeEventListener("resize", updateScale);
-  }, []);
+  }, [fixedScale]);
 
   // Update transformer selection
   useEffect(() => {
@@ -122,18 +129,26 @@ export const PrintLayoutCanvas = forwardRef<
   const exportLayout = useCallback(async (): Promise<string | null> => {
     if (!stageRef.current) return null;
 
+    // 1. Enter export mode (hides guides/UV)
+    setIsExporting(true);
+
     // Deselect before export to hide handles
     onSelectElement(null);
 
-    // Wait for state update
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    // Wait for state update and re-render
+    await new Promise((resolve) => setTimeout(resolve, 100));
 
-    const dataUrl = stageRef.current.toDataURL({
-      pixelRatio: EXPORT_WIDTH_PX / (LAYOUT_WIDTH_MM * scale), // Adjust pixel ratio to match target export size based on current stage scale
-      mimeType: "image/png",
-    });
+    try {
+      const dataUrl = stageRef.current.toDataURL({
+        pixelRatio: EXPORT_WIDTH_PX / (LAYOUT_WIDTH_MM * scale), // Adjust pixel ratio to match target export size based on current stage scale
+        mimeType: "image/png",
+      });
 
-    return dataUrl;
+      return dataUrl;
+    } finally {
+      // 2. Exit export mode
+      setIsExporting(false);
+    }
   }, [scale, onSelectElement]);
 
   useImperativeHandle(ref, () => ({ exportLayout }));
@@ -146,22 +161,24 @@ export const PrintLayoutCanvas = forwardRef<
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-sm font-medium">{t("layout.preview")}</h3>
-          <p className="text-xs text-muted-foreground">
-            {t("layout.dimensions")
-              .replace("{width}", LAYOUT_WIDTH_MM.toString())
-              .replace("{height}", LAYOUT_HEIGHT_MM.toString())
-              .replace("{pxWidth}", EXPORT_WIDTH_PX.toString())
-              .replace("{pxHeight}", EXPORT_HEIGHT_PX.toString())}
-          </p>
+      {!fixedScale && (
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-sm font-medium">{t("layout.preview")}</h3>
+            <p className="text-xs text-muted-foreground">
+              {t("layout.dimensions")
+                .replace("{width}", LAYOUT_WIDTH_MM.toString())
+                .replace("{height}", LAYOUT_HEIGHT_MM.toString())
+                .replace("{pxWidth}", EXPORT_WIDTH_PX.toString())
+                .replace("{pxHeight}", EXPORT_HEIGHT_PX.toString())}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
-      <div ref={containerRef} className="bg-muted rounded-lg p-6 overflow-auto">
+      <div ref={containerRef} className={fixedScale ? "" : "bg-muted rounded-lg p-6 overflow-auto"}>
         <div
-          className="bg-white shadow-sm mx-auto"
+          className={fixedScale ? "" : "bg-white shadow-sm mx-auto"}
           style={{ width: "fit-content", height: "fit-content" }}
         >
           <Stage
@@ -181,20 +198,22 @@ export const PrintLayoutCanvas = forwardRef<
                 fill="white"
               />
 
-              {/* Safe Area Guides */}
-              <Rect
-                x={5}
-                y={5}
-                width={LAYOUT_WIDTH_MM - 10}
-                height={LAYOUT_HEIGHT_MM - 10}
-                stroke="#93c5fd"
-                strokeWidth={1}
-                dash={[5, 5]}
-                listening={false}
-              />
+              {/* Safe Area Guides - Hide during export */}
+              {!isExporting && (
+                <Rect
+                  x={5}
+                  y={5}
+                  width={LAYOUT_WIDTH_MM - 10}
+                  height={LAYOUT_HEIGHT_MM - 10}
+                  stroke="#93c5fd"
+                  strokeWidth={1}
+                  dash={[5, 5]}
+                  listening={false}
+                />
+              )}
 
-              {/* UV Map Overlay */}
-              {uvCanvas && (
+              {/* UV Map Overlay - Hide during export */}
+              {!isExporting && uvCanvas && (
                 <KonvaImage
                   image={uvCanvas}
                   width={LAYOUT_WIDTH_MM}

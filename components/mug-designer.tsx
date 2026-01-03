@@ -78,11 +78,15 @@ export function MugDesigner() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showPrintLayout, setShowPrintLayout] = useState(false);
   const [showOrderInfo, setShowOrderInfo] = useState(false);
-  const [showGrid, setShowGrid] = useState(false);
+  const [gridMode, setGridMode] = useState<"none" | "texture" | "canvas">("none");
   const [viewAngle, setViewAngle] = useState(45);
   const [isAnimating, setIsAnimating] = useState(false);
 
   const layoutCanvasRef = useRef<{
+    exportLayout: () => Promise<string | null>;
+  }>(null);
+
+  const exportCanvasRef = useRef<{
     exportLayout: () => Promise<string | null>;
   }>(null);
 
@@ -170,6 +174,17 @@ export function MugDesigner() {
     setElements([]);
     setSelectedElementId(null);
   }, []);
+
+  const cycleGridMode = useCallback(() => {
+    const modes: ("none" | "texture" | "canvas")[] = ["none", "texture", "canvas"];
+    const nextIndex = (modes.indexOf(gridMode) + 1) % modes.length;
+    const newMode = modes[nextIndex];
+    setGridMode(newMode);
+
+    if (newMode === "texture") toast.info(t("layout.gridTexture"));
+    else if (newMode === "canvas") toast.info(t("layout.gridCanvas"));
+    else toast.info(t("layout.gridOff"));
+  }, [gridMode, t]);
 
   const handleExport = useCallback(async () => {
     // Strict Validation: Customer Name & Order Number are required
@@ -282,6 +297,21 @@ export function MugDesigner() {
 
       {/* Main Content - 3D Viewer */}
       <div className="flex-1 relative bg-muted">
+        {gridMode === 'canvas' && (
+          <div className="absolute inset-0 z-10 pointer-events-none"
+            style={{
+              backgroundImage: `
+                  linear-gradient(to right, rgba(0,0,0,0.05) 1px, transparent 1px),
+                  linear-gradient(to bottom, rgba(0,0,0,0.05) 1px, transparent 1px)
+                `,
+              backgroundSize: '40px 40px',
+              backgroundPosition: 'center'
+            }}
+          >
+            <div className="absolute left-1/2 top-0 bottom-0 w-px bg-primary/20" />
+            <div className="absolute top-1/2 left-0 right-0 h-px bg-primary/20" />
+          </div>
+        )}
         <MugViewer
           elements={elements}
           colors={FIXED_MUG_COLORS}
@@ -292,7 +322,7 @@ export function MugDesigner() {
           onUpdateElement={updateElement}
           selectedElementId={selectedElementId}
           onSelectElement={setSelectedElementId}
-          showGrid={showGrid}
+          showGrid={gridMode === 'texture'}
         />
 
         {/* Global Controls - Top Right */}
@@ -332,12 +362,12 @@ export function MugDesigner() {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => setShowGrid(!showGrid)}
+            onClick={cycleGridMode}
             className={cn(
               "h-8 w-8 rounded-full transition-all active:scale-95",
-              showGrid ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+              gridMode !== "none" ? "bg-accent text-accent-foreground" : "text-muted-foreground"
             )}
-            title={t("layout.grid")}
+            title={t(gridMode === 'none' ? "layout.grid" : gridMode === 'texture' ? "layout.gridTexture" : "layout.gridCanvas")}
           >
             <Grid3X3 className="w-4 h-4 md:w-5 md:h-5" />
           </Button>
@@ -811,10 +841,22 @@ export function MugDesigner() {
         </DialogContent>
       </Dialog>
 
+      {/* Hidden Export Canvas - Always rendered for export availability */}
+      <div className="fixed -left-[9999px] -top-[9999px] invisible">
+        <PrintLayoutCanvas
+          ref={exportCanvasRef}
+          elements={elements}
+          selectedElementId={null}
+          onSelectElement={() => { }}
+          onUpdateElement={() => { }}
+          fixedScale={1}
+        />
+      </div>
+
       {/* Export Modal */}
       {showExportModal && (
         <ExportModal
-          layoutCanvasRef={layoutCanvasRef}
+          layoutCanvasRef={exportCanvasRef}
           orderInfo={orderInfo}
           onClose={() => setShowExportModal(false)}
         />

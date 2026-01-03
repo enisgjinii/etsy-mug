@@ -104,6 +104,10 @@ const translations: Translations = {
 
     // Layout
     "layout.preview": "Print Layout Preview",
+    "layout.grid": "Show Grid",
+    "layout.gridTexture": "Show Grid on Mug",
+    "layout.gridCanvas": "Show Grid on Canvas",
+    "layout.gridOff": "Grid Off",
     "layout.defaultText": "Your Text",
     "layout.graphics": "Graphics",
     "layout.shapes": "Shapes",
@@ -209,6 +213,10 @@ const translations: Translations = {
 
     // Layout
     "layout.preview": "Drucklayout-Vorschau",
+    "layout.grid": "Raster anzeigen",
+    "layout.gridTexture": "Raster auf Tasse",
+    "layout.gridCanvas": "Raster auf Leinwand",
+    "layout.gridOff": "Raster aus",
     "layout.defaultText": "Dein Text",
     "layout.controls":
       "Elemente zum Verschieben ziehen • Eckpunkte zum Skalieren nutzen • Die blaue gestrichelte Linie zeigt den Sicherheitsbereich (5mm Rand)",
