@@ -279,6 +279,7 @@ function CameraController({ enabled = true }: { enabled?: boolean }) {
       enableDamping={true}
       dampingFactor={0.05}
       target={[0, 0.4, 0]}
+      maxPolarAngle={Math.PI / 1.8}
     />
   );
 }
