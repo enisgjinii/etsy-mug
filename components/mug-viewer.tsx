@@ -30,7 +30,8 @@ function CeramicMug({
   elements: DesignElement[];
   modelUrl: string;
 }) {
-  const { scene } = useGLTF(modelUrl);
+  const { scene: originalScene } = useGLTF(modelUrl);
+  const scene = useMemo(() => originalScene.clone(), [originalScene]);
   const { size } = useThree();
   const groupRef = useRef<THREE.Group>(null);
 
@@ -106,36 +107,56 @@ function CeramicMug({
     return texture;
   }, [colors.body, elements]);
 
-  const [modelProps, setModelProps] = useState({
-    position: [0, 0, 0] as [number, number, number],
-    scale: 1,
+  const [modelProps, setModelProps] = useState<{
+    position: [number, number, number];
+    scale: [number, number, number];
+  }>({
+    position: [0, 0, 0],
+    scale: [1, 1, 1],
   });
+
+  // Get viewport info for dynamic scaling
+  const { camera, viewport } = useThree();
 
   useLayoutEffect(() => {
     if (!scene) return;
 
+    // Compute the bounding box of the model
     const box = new THREE.Box3().setFromObject(scene);
     const center = box.getCenter(new THREE.Vector3());
     const boxSize = box.getSize(new THREE.Vector3());
 
-    const maxDim = Math.max(boxSize.x, boxSize.y, boxSize.z);
+    // Get current viewport at the model's distance (z=0)
+    // This handles resizing, camera changes, everything dynamically
+    const currentViewport = viewport.getCurrentViewport(camera, [0, 0, 0]);
+    const visibleHeight = currentViewport.height;
 
-    // Responsive scaling: Smaller on mobile, standard on desktop
-    const isMobile = size.width < 768; // Standard md breakpoint
-    const targetSize = isMobile ? 1.2 : 2.2;
+    // Use 80% of visible height for the model (leave some padding)
+    const targetHeight = visibleHeight * 0.8;
 
-    const scale = targetSize / maxDim;
+    // Scale based on model's height to fill canvas vertically
+    const scaleFactor = targetHeight / boxSize.y;
 
-    // Calculate centered position
-    // We want the model centered horizontally and sitting at y=0
+    // Center the model strictly at (0,0,0) based on its bounding box center
     const position: [number, number, number] = [
-      -center.x * scale,
-      -box.min.y * scale, // Sit on ground instead of center
-      -center.z * scale,
+      -center.x * scaleFactor,
+      -center.y * scaleFactor,
+      -center.z * scaleFactor,
     ];
 
+    // Uniform scale array
+    const scale: [number, number, number] = [scaleFactor, scaleFactor, scaleFactor];
+
+    console.log("📐 Dynamic Scaling:", {
+      modelHeight: boxSize.y,
+      visibleHeight,
+      targetHeight,
+      scaleFactor,
+      position
+    });
+
     setModelProps({ position, scale });
-  }, [scene, size.width]);
+  }, [scene, viewport.height, camera, camera.position.z]);
 
   // Apply texture to the model
   useMemo(() => {
@@ -157,10 +178,9 @@ function CeramicMug({
   }, [scene, designTexture]);
 
   return (
-    <group ref={groupRef} position={[0, 0, 0]} dispose={null}>
+    <group ref={groupRef} position={modelProps.position} dispose={null}>
       <primitive
         object={scene}
-        position={modelProps.position}
         scale={modelProps.scale}
       />
     </group>
@@ -174,8 +194,8 @@ function CameraController() {
 
   useLayoutEffect(() => {
     if (controlsRef.current) {
-      // Set target to center of mug (slightly above ground)
-      controlsRef.current.target.set(0, 0.4, 0);
+      // Set target to center of world (0,0,0) where the model is now centered
+      controlsRef.current.target.set(0, 0, 0);
       controlsRef.current.update();
     }
   }, []);
