@@ -111,12 +111,12 @@ function CeramicMug({
     position: [number, number, number];
     scale: [number, number, number];
   }>({
-    position: [0, 0, 0],
+    position: [0, -1.2, 0],
     scale: [1, 1, 1],
   });
 
   // Get viewport info for dynamic scaling
-  const { camera, viewport } = useThree();
+  const { viewport } = useThree();
 
   useLayoutEffect(() => {
     if (!scene) return;
@@ -126,57 +126,59 @@ function CeramicMug({
     const center = box.getCenter(new THREE.Vector3());
     const boxSize = box.getSize(new THREE.Vector3());
 
+    // Basic safety check
+    if (boxSize.y === 0 || boxSize.x === 0) return;
+
     // Get current viewport at the model's distance (z=0)
-    // This handles resizing, camera changes, everything dynamically
-    const currentViewport = viewport.getCurrentViewport(camera, [0, 0, 0]);
-    const visibleHeight = currentViewport.height;
-    const visibleWidth = currentViewport.width;
+    // We use the Hook's viewport which updates on resize, but NOT on camera zoom
+    const visibleHeight = viewport.height;
+    const visibleWidth = viewport.width;
 
     // "Contain" scaling strategy:
-    // Calculate scale required to fit height (75% fill)
-    const targetHeight = visibleHeight * 0.75;
+    // Calculate scale required to fit height (60% fill)
+    const targetHeight = visibleHeight * 0.6;
     const scaleByHeight = targetHeight / boxSize.y;
 
-    // Calculate scale required to fit width (75% fill)
-    const scaleByWidth = (visibleWidth * 0.75) / boxSize.x;
+    // Calculate scale required to fit width (60% fill)
+    const scaleByWidth = (visibleWidth * 0.6) / boxSize.x;
 
-    // Use the smaller of the two scales to ensure it fits in BOTH dimensions
+    // Use the smaller of the two scales
     const scaleFactor = Math.min(scaleByHeight, scaleByWidth);
 
-    // Center the model strictly at (0,0,0) based on its bounding box center
-    // And add a vertical offset to visually center it (compensating for camera angle)
-    const verticalOffset = visibleHeight * 0.05;
+    // Anchor strictly to the floor plane at y = -1.2 (matching the grid/shadow)
+    // We want the visible BOTTOM of the mesh to be at -1.19
+    // The mesh center is at `center.y`. The mesh extends from center.y - halfHeight to center.y + halfHeight (roughly)
+
+    // Exact bottom of the box in local space scaled:
+    // box.min.y is the world position bottom in the original unscaled model? 
+    // Yes, setFromObject uses world coordinates of the object (if in scene). 
+    // Since scene is isolated, it's local to the scene root.
+
+    // We want: (box.min.y * scaleFactor) + position.y = -1.19
+    // So: position.y = -1.19 - (box.min.y * scaleFactor)
+
+    const floorY = -1.19;
+    const yPos = floorY - (box.min.y * scaleFactor);
 
     const position: [number, number, number] = [
-      -center.x * scaleFactor,
-      -center.y * scaleFactor + verticalOffset,
-      -center.z * scaleFactor,
+      -center.x * scaleFactor, // Center X
+      yPos,                    // Anchor Bottom Y
+      -center.z * scaleFactor, // Center Z
     ];
 
     // Uniform scale array
     const scale: [number, number, number] = [scaleFactor, scaleFactor, scaleFactor];
 
-    console.log("📐 Dynamic Scaling:", {
-      modelHeight: boxSize.y,
-      visibleHeight,
-      targetHeight,
-      scaleFactor,
-      position
-    });
-
     setModelProps({ position, scale });
-  }, [scene, viewport.height, camera, camera.position.z]);
+  }, [scene, viewport.height, viewport.width]); // Only re-run when scene changes or window resizes - NOT when elements change
 
   // Apply texture to the model
-  useMemo(() => {
-    if (!designTexture) return;
+  useLayoutEffect(() => {
+    if (!designTexture || !scene) return;
 
     scene.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
-        // Apply to everything for now as we don't know the exact mesh names
-        // Ideally we'd target specific parts if we knew their names in the GLB
-        // For a simple mug model, often it's one mesh or the main body is obvious
         if (mesh.material) {
           const m = mesh.material as THREE.MeshStandardMaterial;
           m.map = designTexture;
