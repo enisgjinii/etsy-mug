@@ -255,13 +255,13 @@ function CeramicMug({
       };
 
     const isPortrait = viewport.aspect < 1.0;
-    const targetHeight = viewport.height * (isPortrait ? 0.45 : 0.6);
+    // Stabilize target height to avoid jitter from minor layout shifts
+    const targetHeight = Math.round(viewport.height * (isPortrait ? 0.45 : 0.6) * 100) / 100;
     const s = targetHeight / boxSize.y;
 
     const floorY = -0.8;
-    // Shift up explicitly on mobile if customizing (large shift to be noticeable)
     const yShift = isShifted && isPortrait ? 1.5 : 0;
-    const yPos = floorY - box.min.y * s + yShift;
+    const yPos = Math.round((floorY - box.min.y * s + yShift) * 100) / 100;
 
     return {
       scaleFactor: s,
@@ -416,8 +416,12 @@ function CameraController({
     const z = Math.cos(angleRad) * distance;
     const y = 2.2;
 
-    camera.position.set(x, y, z);
-    camera.lookAt(0, 0.4, 0);
+    // Only set initial position or if viewAngle was explicitly changed from parent
+    if (lastAngleRef.current !== viewAngle) {
+      camera.position.set(x, y, z);
+      camera.lookAt(0, 0.4, 0);
+      lastAngleRef.current = viewAngle;
+    }
   }, [viewAngle, camera]);
 
   return (
@@ -488,15 +492,8 @@ export function MugViewer({
     >
       <color attach="background" args={[bgColor]} />
 
-      {/* Lighting */}
-      <ambientLight intensity={0.6} />
-      <directionalLight
-        position={[5, 10, 5]}
-        intensity={0.8}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-      />
-      <directionalLight position={[-3, 3, -3]} intensity={0.4} />
+      {/* Soft Studio Lighting */}
+      <ambientLight intensity={0.9} />
 
       {/* Environment */}
       <Environment preset="studio" />
