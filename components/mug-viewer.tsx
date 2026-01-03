@@ -47,76 +47,139 @@ function CeramicMug({
   const { size } = useThree();
   const groupRef = useRef<THREE.Group>(null);
 
-  // Create texture from design elements
-  const designTexture = useMemo(() => {
-    if (typeof window === "undefined") return null;
+  // Create stable canvas and texture references
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const textureRef = useRef<THREE.CanvasTexture | null>(null);
 
-    const canvas = document.createElement("canvas");
-    canvas.width = 2048;
-    canvas.height = 1024;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
+  // Initialize texture once
+  useLayoutEffect(() => {
+    if (typeof window === "undefined") return;
 
-    // Fill with body color
-    ctx.fillStyle = colors.body;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Create canvas if it doesn't exist
+    if (!canvasRef.current) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 2048;
+      canvas.height = 1024;
+      canvasRef.current = canvas;
+    }
 
-    // Draw elements
-    elements.forEach((element) => {
-      ctx.save();
+    // Create texture if it doesn't exist
+    if (!textureRef.current && canvasRef.current) {
+      const texture = new THREE.CanvasTexture(canvasRef.current);
+      texture.flipY = false;
+      // Use sRGBEncoding for correct color output if needed, but defaults usually fine
+      texture.colorSpace = THREE.SRGBColorSpace;
+      textureRef.current = texture;
+    }
+  }, []);
 
-      // Scale element position to texture space
-      const scaleX = canvas.width / 240;
-      const scaleY = canvas.height / 100;
 
-      const centerX = (element.x + element.width / 2) * scaleX;
-      const centerY = (element.y + element.height / 2) * scaleY;
 
-      ctx.translate(centerX, centerY);
-      ctx.rotate((element.rotation * Math.PI) / 180);
+  // Use a map to cache loaded images so we don't reload/decode them on every frame
+  const imageCache = useRef<Map<string, HTMLImageElement>>(new Map());
 
-      if (element.type === "image" && element.src) {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.src = element.src;
-        if (img.complete) {
-          ctx.drawImage(
-            img,
-            (-element.width * scaleX) / 2,
-            (-element.height * scaleY) / 2,
-            element.width * scaleX,
-            element.height * scaleY,
-          );
+  // Update canvas content when elements change
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    const texture = textureRef.current;
+    if (!canvas || !texture) return;
+
+    // Use an offscreen canvas for double buffering
+    // This prevents showing a cleared/empty canvas while images are loading
+    const offscreenCanvas = document.createElement("canvas");
+    offscreenCanvas.width = 2048;
+    offscreenCanvas.height = 1024;
+    const offCtx = offscreenCanvas.getContext("2d");
+    if (!offCtx) return;
+
+    const draw = async () => {
+      // 1. Ensure all needed images are loaded in cache
+      const imagePromises = elements
+        .filter((el) => el.type === "image" && el.src)
+        .map((el) => {
+          const src = el.src!;
+          if (imageCache.current.has(src)) {
+            const img = imageCache.current.get(src)!;
+            if (img.complete) return Promise.resolve();
+          }
+          return new Promise<void>((resolve) => {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = () => {
+              imageCache.current.set(src, img);
+              resolve();
+            };
+            img.onerror = () => resolve(); // improved error handling could go here
+            img.src = src;
+            // Also cache immediately so subsequent calls find it
+            imageCache.current.set(src, img);
+          });
+        });
+
+      // Wait for all images to be ready
+      await Promise.all(imagePromises);
+
+      // 2. Clear and fill background
+      offCtx.fillStyle = colors.body;
+      offCtx.fillRect(0, 0, offscreenCanvas.width, offscreenCanvas.height);
+
+      // 3. Draw all elements efficiently
+      elements.forEach((element) => {
+        offCtx.save();
+
+        const scaleX = offscreenCanvas.width / 240;
+        const scaleY = offscreenCanvas.height / 100;
+
+        const centerX = (element.x + element.width / 2) * scaleX;
+        const centerY = (element.y + element.height / 2) * scaleY;
+
+        offCtx.translate(centerX, centerY);
+        offCtx.rotate((element.rotation * Math.PI) / 180);
+
+        if (element.type === "image" && element.src) {
+          const img = imageCache.current.get(element.src);
+          if (img && img.complete && img.naturalWidth > 0) {
+            offCtx.drawImage(
+              img,
+              (-element.width * scaleX) / 2,
+              (-element.height * scaleY) / 2,
+              element.width * scaleX,
+              element.height * scaleY,
+            );
+          }
+        } else if (element.type === "text" && element.text) {
+          offCtx.font = `${element.fontStyle || "normal"} ${element.fontWeight || "normal"} ${(element.fontSize || 16) * scaleY
+            }px ${element.fontFamily || "Geist, sans-serif"}`;
+          offCtx.fillStyle = element.color || "#000000";
+          offCtx.textAlign = element.textAlign || "left";
+          offCtx.textBaseline = "middle";
+
+          if (element.backgroundColor) {
+            const metrics = offCtx.measureText(element.text);
+            offCtx.fillStyle = element.backgroundColor;
+            offCtx.fillRect(
+              -metrics.width / 2 - 10,
+              (-element.fontSize! * scaleY) / 2 - 5,
+              metrics.width + 20,
+              element.fontSize! * scaleY + 10,
+            );
+            offCtx.fillStyle = element.color || "#000000";
+          }
+
+          offCtx.fillText(element.text, 0, 0);
         }
-      } else if (element.type === "text" && element.text) {
-        ctx.font = `${element.fontStyle || "normal"} ${element.fontWeight || "normal"} ${(element.fontSize || 16) * scaleY
-          }px ${element.fontFamily || "Geist, sans-serif"}`;
-        ctx.fillStyle = element.color || "#000000";
-        ctx.textAlign = element.textAlign || "left";
-        ctx.textBaseline = "middle";
+        offCtx.restore();
+      });
 
-        if (element.backgroundColor) {
-          const metrics = ctx.measureText(element.text);
-          ctx.fillStyle = element.backgroundColor;
-          ctx.fillRect(
-            -metrics.width / 2 - 10,
-            (-element.fontSize! * scaleY) / 2 - 5,
-            metrics.width + 20,
-            element.fontSize! * scaleY + 10,
-          );
-          ctx.fillStyle = element.color || "#000000";
-        }
-
-        ctx.fillText(element.text, 0, 0);
+      // 4. Copy to main canvas and update texture
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(offscreenCanvas, 0, 0);
+        texture.needsUpdate = true;
       }
+    };
 
-      ctx.restore();
-    });
-
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.flipY = false; // Set to false to correct upside-down orientation for this model
-    texture.needsUpdate = true;
-    return texture;
+    draw();
   }, [colors.body, elements]);
 
   // 1. Scene and Box are stable
@@ -151,23 +214,24 @@ function CeramicMug({
     };
   }, [box, boxSize.y, center, viewport.height, viewport.aspect]);
 
-  // Apply texture to the model
+  // Apply texture to scene only once or when scene changes
   useLayoutEffect(() => {
-    if (!designTexture || !scene) return;
+    if (!scene || !textureRef.current) return;
 
     scene.traverse((child: THREE.Object3D) => {
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
-        console.log("🔍 Mesh found:", mesh.name); // Helps identify the correct part
-
         if (mesh.material) {
           const m = mesh.material as THREE.MeshStandardMaterial;
-          m.map = designTexture;
-          m.needsUpdate = true;
+          // Only assign if different to avoid re-compilation
+          if (m.map !== textureRef.current) {
+            m.map = textureRef.current!;
+            m.needsUpdate = true;
+          }
         }
       }
     });
-  }, [scene, designTexture]);
+  }, [scene]);
 
   const isDragging = useRef(false);
   const dragStartPos = useRef<{
