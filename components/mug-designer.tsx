@@ -229,6 +229,9 @@ export function MugDesigner() {
           setViewAngle={setViewAngle}
           isAnimating={isAnimating}
           modelUrl="/Cup (1).glb"
+          onUpdateElement={updateElement}
+          selectedElementId={selectedElementId}
+          onSelectElement={setSelectedElementId}
         />
 
         {/* Element Controls - Floating Panel */}

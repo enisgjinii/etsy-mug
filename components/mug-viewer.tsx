@@ -19,16 +19,29 @@ interface MugViewerProps {
   setViewAngle: (angle: number) => void;
   isAnimating: boolean;
   modelUrl: string;
+  onUpdateElement?: (id: string, updates: Partial<DesignElement>) => void;
+  selectedElementId?: string | null;
+  onSelectElement?: (id: string | null) => void;
+  isDraggingExternal?: boolean;
+  setIsDraggingExternal?: (isDragging: boolean) => void;
 }
 
 function CeramicMug({
   colors,
   elements,
   modelUrl,
+  onUpdateElement,
+  selectedElementId,
+  onSelectElement,
+  setIsDraggingExternal,
 }: {
   colors: MugColors;
   elements: DesignElement[];
   modelUrl: string;
+  onUpdateElement?: (id: string, updates: Partial<DesignElement>) => void;
+  selectedElementId?: string | null;
+  onSelectElement?: (id: string | null) => void;
+  setIsDraggingExternal?: (isDragging: boolean) => void;
 }) {
   const { scene: originalScene } = useGLTF(modelUrl);
   const { size } = useThree();
@@ -155,8 +168,76 @@ function CeramicMug({
     });
   }, [scene, designTexture]);
 
+  const isDragging = useRef(false);
+  const dragStartPos = useRef<{ x: number; y: number; elementX: number; elementY: number } | null>(null);
+
+  const handlePointerDown = (e: any) => {
+    if (!e.uv) return;
+    e.stopPropagation();
+
+    // Map UV (0-1) to design space (240x100)
+    const designX = e.uv.x * 240;
+    const designY = e.uv.y * 100;
+
+    // Find element under cursor (check in reverse order for z-index)
+    const hitElement = [...elements].reverse().find(el => {
+      return (
+        designX >= el.x &&
+        designX <= el.x + el.width &&
+        designY >= el.y &&
+        designY <= el.y + el.height
+      );
+    });
+
+    if (hitElement) {
+      if (onSelectElement) onSelectElement(hitElement.id);
+      isDragging.current = true;
+      if (setIsDraggingExternal) setIsDraggingExternal(true);
+      dragStartPos.current = {
+        x: designX,
+        y: designY,
+        elementX: hitElement.x,
+        elementY: hitElement.y
+      };
+    } else {
+      if (onSelectElement) onSelectElement(null);
+    }
+  };
+
+  const handlePointerMove = (e: any) => {
+    if (!isDragging.current || !dragStartPos.current || !selectedElementId || !e.uv) return;
+    e.stopPropagation();
+
+    const designX = e.uv.x * 240;
+    const designY = e.uv.y * 100;
+
+    const deltaX = designX - dragStartPos.current.x;
+    const deltaY = designY - dragStartPos.current.y;
+
+    if (onUpdateElement) {
+      onUpdateElement(selectedElementId, {
+        x: dragStartPos.current.elementX + deltaX,
+        y: dragStartPos.current.elementY + deltaY
+      });
+    }
+  };
+
+  const handlePointerUp = () => {
+    isDragging.current = false;
+    if (setIsDraggingExternal) setIsDraggingExternal(false);
+    dragStartPos.current = null;
+  };
+
   return (
-    <group ref={groupRef} position={position} dispose={null}>
+    <group
+      ref={groupRef}
+      position={position}
+      dispose={null}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerLeave={handlePointerUp}
+    >
       <primitive
         object={scene}
         scale={scaleFactor}
@@ -167,12 +248,11 @@ function CeramicMug({
 
 // useGLTF.preload("/Mug%203D%20Model%20by%20Roabon.glb");
 
-function CameraController() {
+function CameraController({ enabled = true }: { enabled?: boolean }) {
   const controlsRef = useRef<any>(null);
 
   useLayoutEffect(() => {
     if (controlsRef.current) {
-      // Set target to center of world (0,0,0) where the model is now centered
       controlsRef.current.target.set(0, 0, 0);
       controlsRef.current.update();
     }
@@ -181,6 +261,7 @@ function CameraController() {
   return (
     <OrbitControls
       ref={controlsRef}
+      enabled={enabled}
       enablePan={false}
       enableZoom={true}
       minDistance={3}
@@ -210,9 +291,13 @@ export function MugViewer({
   elements,
   colors,
   modelUrl,
+  onUpdateElement,
+  selectedElementId,
+  onSelectElement,
 }: MugViewerProps) {
   const { resolvedTheme } = useTheme();
   const bgColor = resolvedTheme === "dark" ? "#09090b" : "#fafafa";
+  const [isDragging, setIsDragging] = useState(false);
 
   return (
     <Canvas
@@ -241,6 +326,10 @@ export function MugViewer({
         colors={colors}
         elements={elements}
         modelUrl={modelUrl}
+        onUpdateElement={onUpdateElement}
+        selectedElementId={selectedElementId}
+        onSelectElement={onSelectElement}
+        setIsDraggingExternal={setIsDragging}
       />
 
       {/* Shadow */}
@@ -253,7 +342,7 @@ export function MugViewer({
       />
 
       {/* Camera Controls - Free Rotation */}
-      <CameraController />
+      <CameraController enabled={!isDragging} />
     </Canvas>
   );
 }
