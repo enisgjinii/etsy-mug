@@ -1,8 +1,8 @@
 "use client"
 
-import { useRef, useMemo } from "react"
+import { useRef, useMemo, useLayoutEffect, useState } from "react"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
-import { OrbitControls, Environment, ContactShadows } from "@react-three/drei"
+import { OrbitControls, Environment, ContactShadows, useGLTF } from "@react-three/drei"
 import * as THREE from "three"
 import type { DesignElement, MugColors } from "@/lib/types"
 
@@ -15,6 +15,7 @@ interface MugViewerProps {
 }
 
 function CeramicMug({ colors, elements }: { colors: MugColors; elements: DesignElement[] }) {
+  const { scene } = useGLTF("/Mug%203D%20Model%20by%20Roabon.glb")
   const groupRef = useRef<THREE.Group>(null)
 
   // Create texture from design elements
@@ -59,9 +60,8 @@ function CeramicMug({ colors, elements }: { colors: MugColors; elements: DesignE
           )
         }
       } else if (element.type === "text" && element.text) {
-        ctx.font = `${element.fontStyle || "normal"} ${element.fontWeight || "normal"} ${
-          (element.fontSize || 16) * scaleY
-        }px ${element.fontFamily || "Geist, sans-serif"}`
+        ctx.font = `${element.fontStyle || "normal"} ${element.fontWeight || "normal"} ${(element.fontSize || 16) * scaleY
+          }px ${element.fontFamily || "Geist, sans-serif"}`
         ctx.fillStyle = element.color || "#000000"
         ctx.textAlign = element.textAlign || "left"
         ctx.textBaseline = "middle"
@@ -85,91 +85,69 @@ function CeramicMug({ colors, elements }: { colors: MugColors; elements: DesignE
     })
 
     const texture = new THREE.CanvasTexture(canvas)
+    texture.flipY = false
     texture.needsUpdate = true
     return texture
   }, [colors.body, elements])
 
-  // Mug body geometry
-  const mugGeometry = useMemo(() => {
-    const shape = new THREE.Shape()
+  const [modelProps, setModelProps] = useState({
+    position: [0, 0, 0] as [number, number, number],
+    scale: 1,
+  })
 
-    // Mug profile - ceramic mug shape
-    shape.moveTo(0, 0)
-    shape.lineTo(1.2, 0)
-    shape.quadraticCurveTo(1.25, 0.1, 1.2, 0.2)
-    shape.lineTo(1.15, 2.2)
-    shape.quadraticCurveTo(1.1, 2.4, 1.0, 2.4)
-    shape.lineTo(0.1, 2.4)
-    shape.quadraticCurveTo(0, 2.4, 0, 2.3)
-    shape.lineTo(0, 0)
+  useLayoutEffect(() => {
+    if (!scene) return
 
-    const points = shape.getPoints(32)
-    const geometry = new THREE.LatheGeometry(
-      points.map((p) => new THREE.Vector2(p.x, p.y)),
-      64,
-    )
+    const box = new THREE.Box3().setFromObject(scene)
+    const center = box.getCenter(new THREE.Vector3())
+    const size = box.getSize(new THREE.Vector3())
 
-    return geometry
-  }, [])
+    const maxDim = Math.max(size.x, size.y, size.z)
+    const targetSize = 3 // Desired size in world units
+    const scale = targetSize / maxDim
 
-  // Handle geometry
-  const handleGeometry = useMemo(() => {
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(1.2, 1.8, 0),
-      new THREE.Vector3(1.6, 1.6, 0),
-      new THREE.Vector3(1.7, 1.2, 0),
-      new THREE.Vector3(1.6, 0.8, 0),
-      new THREE.Vector3(1.2, 0.6, 0),
-    ])
+    // Calculate centered position
+    // We want the center of the bounding box to be at (0,0,0) AFTER scaling
+    // T * R * S order means S happens first locally
+    // If we scale, the center point moves to center * scale
+    // So we need to translate by -center * scale
+    const position: [number, number, number] = [
+      -center.x * scale,
+      -center.y * scale,
+      -center.z * scale,
+    ]
 
-    return new THREE.TubeGeometry(curve, 32, 0.12, 16, false)
-  }, [])
+    setModelProps({ position, scale })
+  }, [scene])
 
-  // Rim geometry
-  const rimGeometry = useMemo(() => {
-    return new THREE.TorusGeometry(1.0, 0.08, 16, 64)
-  }, [])
+  // Apply texture to the model
+  useMemo(() => {
+    if (!designTexture) return
 
-  // Inner surface geometry
-  const innerGeometry = useMemo(() => {
-    const shape = new THREE.Shape()
-    shape.moveTo(0.1, 0.2)
-    shape.lineTo(1.05, 0.2)
-    shape.lineTo(1.0, 2.3)
-    shape.lineTo(0.1, 2.3)
-    shape.lineTo(0.1, 0.2)
+    scene.traverse((child) => {
+      if ((child as THREE.Mesh).isMesh) {
+        const mesh = child as THREE.Mesh
+        // Apply to everything for now as we don't know the exact mesh names
+        // Ideally we'd target specific parts if we knew their names in the GLB
+        // For a simple mug model, often it's one mesh or the main body is obvious
+        if (mesh.material) {
+          const m = mesh.material as THREE.MeshStandardMaterial
+          m.map = designTexture
+          m.needsUpdate = true
+        }
+      }
+    })
+  }, [scene, designTexture])
 
-    const points = shape.getPoints(32)
-    return new THREE.LatheGeometry(
-      points.map((p) => new THREE.Vector2(p.x, p.y)),
-      64,
-    )
-  }, [])
 
   return (
-    <group ref={groupRef} position={[0, -1.2, 0]}>
-      {/* Mug body */}
-      <mesh geometry={mugGeometry} castShadow receiveShadow>
-        <meshStandardMaterial map={designTexture} roughness={0.3} metalness={0.1} envMapIntensity={0.5} />
-      </mesh>
-
-      {/* Inner surface */}
-      <mesh geometry={innerGeometry}>
-        <meshStandardMaterial color={colors.inner} roughness={0.4} metalness={0.1} side={THREE.BackSide} />
-      </mesh>
-
-      {/* Rim */}
-      <mesh geometry={rimGeometry} position={[0, 2.4, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <meshStandardMaterial color={colors.rim} roughness={0.3} metalness={0.15} />
-      </mesh>
-
-      {/* Handle */}
-      <mesh geometry={handleGeometry} castShadow>
-        <meshStandardMaterial color={colors.handle} roughness={0.3} metalness={0.1} />
-      </mesh>
+    <group ref={groupRef} position={[0, 0, 0]} dispose={null}>
+      <primitive object={scene} position={modelProps.position} scale={modelProps.scale} />
     </group>
   )
 }
+
+useGLTF.preload("/Mug%203D%20Model%20by%20Roabon.glb")
 
 function CameraController({
   viewAngle,
