@@ -97,6 +97,9 @@ const translations: Translations = {
       "Drag elements to reposition • Use corner handles to resize • Blue dashed line shows safe area (5mm margin)",
     "layout.dimensions":
       "{width} × {height} mm • {pxWidth} × {pxHeight} px @ 300 DPI",
+
+    // Tips
+    "tip.move3D": "Tip: You can move text and images directly on the 3D model by dragging them!",
   },
   de: {
     // Bottom Dock
@@ -184,6 +187,9 @@ const translations: Translations = {
       "Elemente zum Verschieben ziehen • Eckpunkte zum Skalieren nutzen • Die blaue gestrichelte Linie zeigt den Sicherheitsbereich (5mm Rand)",
     "layout.dimensions":
       "{width} × {height} mm • {pxWidth} × {pxHeight} px @ 300 DPI",
+
+    // Tips
+    "tip.move3D": "Tipp: Du kannst Text und Bilder direkt auf dem 3D-Modell verschieben!",
   },
 };
 

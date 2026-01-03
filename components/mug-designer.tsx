@@ -30,6 +30,7 @@ import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import { ModeToggle } from "./mode-toggle";
 import { LanguageToggle } from "./language-toggle";
+import { toast } from "sonner";
 
 // Fixed white mug - no color variants
 const FIXED_MUG_COLORS: MugColors = {
@@ -57,7 +58,6 @@ export function MugDesigner() {
   });
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showPrintLayout, setShowPrintLayout] = useState(false);
-  // const [showPrintLayout, setShowPrintLayout] = useState(false);
   const [showOrderInfo, setShowOrderInfo] = useState(false);
   const [viewAngle, setViewAngle] = useState(45);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -66,10 +66,23 @@ export function MugDesigner() {
     exportLayout: () => Promise<string | null>;
   }>(null);
 
-  const addElement = useCallback((element: DesignElement) => {
-    setElements((prev) => [...prev, element]);
-    setSelectedElementId(element.id);
-  }, []);
+  const tipShownRef = useRef(false);
+
+  const addElement = useCallback(
+    (element: DesignElement) => {
+      setElements((prev) => {
+        if (prev.length === 0 && !tipShownRef.current) {
+          toast.info(t("tip.move3D"), {
+            duration: 6000,
+          });
+          tipShownRef.current = true;
+        }
+        return [...prev, element];
+      });
+      setSelectedElementId(element.id);
+    },
+    [t],
+  );
 
   const updateElement = useCallback(
     (id: string, updates: Partial<DesignElement>) => {

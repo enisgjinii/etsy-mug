@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LanguageProvider } from "@/components/language-provider";
+import { Toaster } from "sonner";
 
 const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
@@ -38,21 +39,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              const originalWarn = console.warn;
-              console.warn = (...args) => {
-                if (args[0] && typeof args[0] === 'string' && args[0].includes('Several Konva instances detected')) {
-                  return;
-                }
-                originalWarn.apply(console, args);
-              };
-            `,
-          }}
-        />
-      </head>
+      <head />
       <body className="font-sans antialiased overflow-hidden">
         <ThemeProvider
           attribute="class"
@@ -60,10 +47,13 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <LanguageProvider>{children}</LanguageProvider>
+          <LanguageProvider>
+            {children}
+            <Toaster position="top-center" />
+          </LanguageProvider>
           <Analytics />
         </ThemeProvider>
       </body>
-    </html>
+    </html >
   );
 }
