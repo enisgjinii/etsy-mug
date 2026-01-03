@@ -317,33 +317,34 @@ export function MugDesigner() {
       </div>
 
       {/* Bottom Toolbar - Floating Design Tools */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center justify-center gap-1 p-2 bg-background/90 backdrop-blur-md border border-border shadow-2xl rounded-full z-10 transition-all duration-300">
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center justify-center gap-4 p-3 bg-background/80 backdrop-blur-xl border border-border/50 shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-full z-10 transition-all duration-300">
         <Button
           variant="ghost"
           onClick={handleAddText}
-          className="flex-col h-14 w-20 rounded-2xl hover:bg-muted/80 transition-colors"
+          className="flex-col h-16 w-24 rounded-2xl active:scale-95 transition-transform hover:bg-transparent"
         >
-          <Type className="w-5 h-5 mb-1" />
-          <span className="text-[10px] font-medium">Text</span>
+          <Type className="w-6 h-6 mb-1.5" />
+          <span className="text-xs font-medium">Text</span>
         </Button>
         <Button
           variant="ghost"
           onClick={handleAddImage}
-          className="flex-col h-14 w-20 rounded-2xl hover:bg-muted/80 transition-colors"
+          className="flex-col h-16 w-24 rounded-2xl active:scale-95 transition-transform hover:bg-transparent"
         >
-          <ImagePlus className="w-5 h-5 mb-1" />
-          <span className="text-[10px] font-medium">Image</span>
+          <ImagePlus className="w-6 h-6 mb-1.5" />
+          <span className="text-xs font-medium">Image</span>
         </Button>
-        <div className="w-px h-8 bg-border mx-1" />
+        <div className="w-px h-10 bg-border/50 mx-2" />
         <Button
           variant="ghost"
           onClick={() => setIsDrawerOpen(true)}
-          className="flex-col h-14 w-20 rounded-2xl hover:bg-muted/80 transition-colors"
+          className="flex-col h-16 w-24 rounded-2xl active:scale-95 transition-transform hover:bg-transparent"
         >
-          <Menu className="w-5 h-5 mb-1" />
-          <span className="text-[10px] font-medium">More</span>
+          <Menu className="w-6 h-6 mb-1.5" />
+          <span className="text-xs font-medium">More</span>
         </Button>
       </div>
+
 
       {/* Design Drawer */}
       <DesignDrawer
