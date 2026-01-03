@@ -130,12 +130,18 @@ function CeramicMug({
     // This handles resizing, camera changes, everything dynamically
     const currentViewport = viewport.getCurrentViewport(camera, [0, 0, 0]);
     const visibleHeight = currentViewport.height;
+    const visibleWidth = currentViewport.width;
 
-    // Use 80% of visible height for the model (leave some padding)
+    // "Contain" scaling strategy:
+    // Calculate scale required to fit height (80% fill)
     const targetHeight = visibleHeight * 0.8;
+    const scaleByHeight = targetHeight / boxSize.y;
 
-    // Scale based on model's height to fill canvas vertically
-    const scaleFactor = targetHeight / boxSize.y;
+    // Calculate scale required to fit width (80% fill)
+    const scaleByWidth = (visibleWidth * 0.8) / boxSize.x;
+
+    // Use the smaller of the two scales to ensure it fits in BOTH dimensions
+    const scaleFactor = Math.min(scaleByHeight, scaleByWidth);
 
     // Center the model strictly at (0,0,0) based on its bounding box center
     // And add a vertical offset to visually center it (compensating for camera angle)
