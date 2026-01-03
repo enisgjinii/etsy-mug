@@ -176,53 +176,78 @@ export function MugDesigner() {
     addElement(newElement);
   }, [addElement, t]);
 
-  const handleAddImage = useCallback(() => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/png,image/jpeg";
-    input.onchange = (e) => {
-      const file = (e.target as HTMLInputElement).files?.[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const img = new Image();
-          img.onload = () => {
-            const aspectRatio = img.width / img.height;
-            const canvasWidth = 240;
-            const canvasHeight = 100;
+  const addGraphic = useCallback(
+    (src?: string) => {
+      const handleImageLoad = (imageSrc: string) => {
+        const img = new Image();
+        img.onload = () => {
+          const aspectRatio = img.width / img.height;
+          const canvasWidth = 240;
+          const canvasHeight = 100;
 
-            // "Fill" logic: make it large enough to cover the height or width
-            let width, height;
+          // "Fill" logic: make it large enough to cover the height or width
+          // But for shapes/icons (which likely come in via src), let's make them sensible size
+          // If it's a shape (from src), usually smaller is better initially, otherwise fill
+
+          let width, height;
+          if (src) {
+            // Defaults for shapes - make them visible but contained (e.g. 50% height)
+            const targetSize = 40; // 40mm
+            if (aspectRatio > 1) {
+              width = targetSize;
+              height = targetSize / aspectRatio;
+            } else {
+              height = targetSize;
+              width = targetSize * aspectRatio;
+            }
+          } else {
+            // Default fill logic for user uploads
             if (aspectRatio > canvasWidth / canvasHeight) {
-              // Wider than canvas: set width to canvas width
               width = canvasWidth;
               height = canvasWidth / aspectRatio;
             } else {
-              // Taller than canvas Ratio: set height to canvas height
               height = canvasHeight;
               width = canvasHeight * aspectRatio;
             }
+          }
 
-            const newElement: DesignElement = {
-              id: crypto.randomUUID(),
-              type: "image",
-              x: (canvasWidth - width) / 2,
-              y: (canvasHeight - height) / 2,
-              width: width,
-              height: height,
-              rotation: 0,
-              src: event.target?.result as string,
-              aspectRatio,
-            };
-            addElement(newElement);
+          const newElement: DesignElement = {
+            id: crypto.randomUUID(),
+            type: "image",
+            x: (canvasWidth - width) / 2,
+            y: (canvasHeight - height) / 2,
+            width: width,
+            height: height,
+            rotation: 0,
+            src: imageSrc,
+            aspectRatio,
           };
-          img.src = event.target?.result as string;
+          addElement(newElement);
         };
-        reader.readAsDataURL(file);
+        img.src = imageSrc;
+      };
+
+      if (src) {
+        handleImageLoad(src);
+      } else {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "image/png,image/jpeg";
+        input.onchange = (e) => {
+          const file = (e.target as HTMLInputElement).files?.[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+              handleImageLoad(event.target?.result as string);
+            };
+            reader.readAsDataURL(file);
+          }
+        };
+        input.click();
       }
-    };
-    input.click();
-  }, [addElement]);
+    },
+    [addElement],
+  );
 
   const selectedElement = elements.find((el) => el.id === selectedElementId);
 
@@ -428,7 +453,7 @@ export function MugDesigner() {
         </Button>
         <Button
           variant="ghost"
-          onClick={handleAddImage}
+          onClick={() => addGraphic()}
           className="flex-col h-14 w-14 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
           <ImagePlus className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" />
@@ -465,7 +490,7 @@ export function MugDesigner() {
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
         onAddText={handleAddText}
-        onAddImage={handleAddImage}
+        onAddImage={addGraphic}
         onViewPrintLayout={() => setShowPrintLayout(true)}
         onViewOrderInfo={() => setShowOrderInfo(true)}
       />
