@@ -40,7 +40,6 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
             <Label htmlFor="customerName" className="flex items-center gap-2">
               <User className="w-3.5 h-3.5 text-muted-foreground" />
               {t("order.customerName")}
-              <span className="text-destructive">*</span>
             </Label>
             <Input
               id="customerName"
@@ -49,9 +48,6 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
                 onUpdate({ ...orderInfo, customerName: e.target.value })
               }
               placeholder={t("order.customerPlaceholder")}
-              className={
-                !orderInfo.customerName.trim() ? "border-destructive/50" : ""
-              }
             />
           </div>
 
@@ -62,7 +58,6 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
             >
               <Package className="w-3.5 h-3.5 text-muted-foreground" />
               {t("order.etsyOrder")}
-              <span className="text-destructive">*</span>
             </Label>
             <Input
               id="etsyOrderNumber"
@@ -71,9 +66,6 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
                 onUpdate({ ...orderInfo, etsyOrderNumber: e.target.value })
               }
               placeholder={t("order.etsyPlaceholder")}
-              className={
-                !orderInfo.etsyOrderNumber.trim() ? "border-destructive/50" : ""
-              }
             />
           </div>
 
@@ -95,18 +87,16 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
         </CardContent>
       </Card>
 
-      {!isComplete && (
-        <div className="flex items-start gap-2 p-3 bg-destructive/10 text-destructive rounded-lg">
+      {!isComplete ? (
+        <div className="flex items-start gap-2 p-3 bg-muted text-muted-foreground rounded-lg border border-border">
           <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
           <div className="text-sm">
-            <p className="font-medium">{t("order.missing")}</p>
+            <p className="font-medium text-foreground">{t("order.missing")}</p>
             <p className="text-xs opacity-80">{t("order.missingDesc")}</p>
           </div>
         </div>
-      )}
-
-      {isComplete && (
-        <div className="p-3 bg-accent/10 text-accent-foreground rounded-lg">
+      ) : (
+        <div className="p-3 bg-accent/10 text-accent-foreground rounded-lg border border-accent/20">
           <p className="text-sm font-medium">{t("order.ready")}</p>
           <p className="text-xs opacity-80 mt-1">
             {t("order.fileNamed")}{" "}

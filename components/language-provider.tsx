@@ -73,22 +73,20 @@ const translations: Translations = {
     "color.handle": "Handle",
 
     // Order Form
-    "order.title": "Order Information",
-    "order.desc":
-      "Required fields for export. This data will be included in the filename.",
+    "order.title": "Order Details",
+    "order.required": "This information is optional and helps us match your design to your order.",
+    "order.desc": "Enter your details for easier order matching (Optional).",
     "order.customerName": "Customer Name",
-    "order.customerPlaceholder": "Enter customer name",
+    "order.customerPlaceholder": "e.g. John Doe",
     "order.etsyOrder": "Etsy Order Number",
-    "order.etsyPlaceholder": "e.g., 1234567890",
-    "order.notes": "Notes (Optional)",
-    "order.notesPlaceholder": "Any additional notes for this order...",
-    "order.missing": "Required fields missing",
-    "order.missingDesc":
-      "Please fill in the customer name and Etsy order number before exporting.",
-    "order.ready": "Ready to export",
-    "order.fileNamed": "File will be named:",
-    "order.save": "Save",
-    "order.required": "Required before downloading your design",
+    "order.etsyPlaceholder": "e.g. 123456789",
+    "order.notes": "Additional Notes",
+    "order.notesPlaceholder": "Any special instructions...",
+    "order.save": "Continue",
+    "order.missing": "Information Incomplete",
+    "order.missingDesc": "You can still proceed, but providing these details helps us a lot!",
+    "order.ready": "Ready for Export",
+    "order.fileNamed": "Your file will be named:",
 
     // Layout
     "layout.preview": "Print Layout Preview",
@@ -163,22 +161,20 @@ const translations: Translations = {
     "color.handle": "Griff",
 
     // Order Form
-    "order.title": "Bestellinformationen",
-    "order.desc":
-      "Pflichtfelder für Export. Diese Daten werden im Dateinamen enthalten sein.",
+    "order.title": "Bestelldetails",
+    "order.required": "Diese Angaben sind optional und helfen uns, dein Design deiner Bestellung zuzuordnen.",
+    "order.desc": "Gib deine Details zur einfacheren Zuordnung an (Optional).",
     "order.customerName": "Kundenname",
-    "order.customerPlaceholder": "Kundenname eingeben",
+    "order.customerPlaceholder": "z.B. Max Mustermann",
     "order.etsyOrder": "Etsy Bestellnummer",
-    "order.etsyPlaceholder": "z.B. 1234567890",
-    "order.notes": "Notizen (Optional)",
-    "order.notesPlaceholder": "Zusätzliche Notizen für diese Bestellung...",
-    "order.missing": "Pflichtfelder fehlen",
-    "order.missingDesc":
-      "Bitte füllen Sie Kundenname und Etsy-Bestellnummer vor dem Export aus.",
+    "order.etsyPlaceholder": "z.B. 123456789",
+    "order.notes": "Zusätzliche Notizen",
+    "order.notesPlaceholder": "Spezielle Anweisungen...",
+    "order.save": "Weiter",
+    "order.missing": "Angaben unvollständig",
+    "order.missingDesc": "Du kannst trotzdem fortfahren, aber diese Details helfen uns sehr!",
     "order.ready": "Bereit zum Export",
-    "order.fileNamed": "Datei wird benannt:",
-    "order.save": "Speichern",
-    "order.required": "Erforderlich vor dem Herunterladen",
+    "order.fileNamed": "Deine Datei wird benannt:",
 
     // Layout
     "layout.preview": "Drucklayout-Vorschau",

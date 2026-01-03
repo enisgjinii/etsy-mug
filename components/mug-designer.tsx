@@ -152,12 +152,8 @@ export function MugDesigner() {
   }, []);
 
   const handleExport = useCallback(async () => {
-    if (!orderInfo.customerName || !orderInfo.etsyOrderNumber) {
-      setShowOrderInfo(true);
-      return;
-    }
     setShowExportModal(true);
-  }, [orderInfo]);
+  }, []);
 
   const handleAddText = useCallback(() => {
     const newElement: DesignElement = {
@@ -464,7 +460,6 @@ export function MugDesigner() {
           <Button
             onClick={() => setShowOrderInfo(false)}
             className="w-full mt-4"
-            disabled={!orderInfo.customerName || !orderInfo.etsyOrderNumber}
           >
             {t("order.save")}
           </Button>
