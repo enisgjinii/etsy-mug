@@ -91,6 +91,33 @@ export const PrintLayoutCanvas = forwardRef<
     }
   }, [selectedElementId, elements]);
 
+  // Configure Transformer based on selected element type
+  useEffect(() => {
+    if (transformerRef.current && selectedElementId) {
+      const element = elements.find((el) => el.id === selectedElementId);
+      if (element?.type === "image") {
+        transformerRef.current.setAttrs({
+          keepRatio: true,
+          enabledAnchors: ["top-left", "top-right", "bottom-left", "bottom-right"],
+        });
+      } else {
+        transformerRef.current.setAttrs({
+          keepRatio: false,
+          enabledAnchors: [
+            "top-left",
+            "top-center",
+            "top-right",
+            "middle-right",
+            "bottom-right",
+            "bottom-center",
+            "bottom-left",
+            "middle-left",
+          ],
+        });
+      }
+    }
+  }, [selectedElementId, elements]);
+
   // Export function
   const exportLayout = useCallback(async (): Promise<string | null> => {
     if (!stageRef.current) return null;
@@ -204,11 +231,21 @@ export const PrintLayoutCanvas = forwardRef<
                     node.scaleX(1);
                     node.scaleY(1);
 
+                    let newWidth = Math.max(5, node.width() * scaleX);
+                    let newHeight = Math.max(5, node.height() * scaleY);
+
+                    // Force proportional scaling for images
+                    if (el.type === "image" && el.aspectRatio) {
+                      const finalScale = Math.max(scaleX, scaleY); // Use maximum scale to avoid shrinking
+                      newWidth = Math.max(5, (el.width || node.width()) * scaleX);
+                      newHeight = newWidth / el.aspectRatio;
+                    }
+
                     onUpdateElement(el.id, {
                       x: node.x(),
                       y: node.y(),
-                      width: Math.max(5, node.width() * scaleX),
-                      height: Math.max(5, node.height() * scaleY),
+                      width: newWidth,
+                      height: newHeight,
                       rotation: node.rotation(),
                     });
                   },
@@ -226,8 +263,8 @@ export const PrintLayoutCanvas = forwardRef<
                       fill={el.color}
                       align={el.textAlign}
                       verticalAlign="middle"
-                      // For text, width/height might need special handling if we want wrapping
-                      // But typically simple text elements maintain their size or flow
+                    // For text, width/height might need special handling if we want wrapping
+                    // But typically simple text elements maintain their size or flow
                     />
                   );
                 } else if (el.type === "image") {
