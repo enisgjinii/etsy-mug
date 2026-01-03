@@ -39,7 +39,7 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
           <div className="space-y-2">
             <Label htmlFor="customerName" className="flex items-center gap-2">
               <User className="w-3.5 h-3.5 text-muted-foreground" />
-              {t("order.customerName")}
+              {t("order.customerName")} <span className="text-destructive">*</span>
             </Label>
             <Input
               id="customerName"
@@ -48,6 +48,7 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
                 onUpdate({ ...orderInfo, customerName: e.target.value })
               }
               placeholder={t("order.customerPlaceholder")}
+              className={!orderInfo.customerName.trim() ? "border-muted-foreground/30" : ""}
             />
           </div>
 
@@ -57,7 +58,7 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
               className="flex items-center gap-2"
             >
               <Package className="w-3.5 h-3.5 text-muted-foreground" />
-              {t("order.etsyOrder")}
+              {t("order.etsyOrder")} <span className="text-destructive">*</span>
             </Label>
             <Input
               id="etsyOrderNumber"
@@ -88,11 +89,11 @@ export function OrderForm({ orderInfo, onUpdate }: OrderFormProps) {
       </Card>
 
       {!isComplete ? (
-        <div className="flex items-start gap-2 p-3 bg-muted text-muted-foreground rounded-lg border border-border">
+        <div className="flex items-start gap-2 p-3 bg-destructive/10 text-destructive rounded-lg border border-destructive/20">
           <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
           <div className="text-sm">
-            <p className="font-medium text-foreground">{t("order.missing")}</p>
-            <p className="text-xs opacity-80">{t("order.missingDesc")}</p>
+            <p className="font-medium">{t("order.required")}</p>
+            <p className="text-xs opacity-90">{t("order.missingDesc")}</p>
           </div>
         </div>
       ) : (

@@ -24,6 +24,7 @@ interface MugViewerProps {
   onSelectElement?: (id: string | null) => void;
   isDraggingExternal?: boolean;
   setIsDraggingExternal?: (isDragging: boolean) => void;
+  showGrid?: boolean;
 }
 
 function CeramicMug({
@@ -34,6 +35,7 @@ function CeramicMug({
   selectedElementId,
   onSelectElement,
   setIsDraggingExternal,
+  showGrid,
 }: {
   colors: MugColors;
   elements: DesignElement[];
@@ -42,6 +44,7 @@ function CeramicMug({
   selectedElementId?: string | null;
   onSelectElement?: (id: string | null) => void;
   setIsDraggingExternal?: (isDragging: boolean) => void;
+  showGrid?: boolean;
 }) {
   const { scene: originalScene } = useGLTF(modelUrl);
   const { size } = useThree();
@@ -123,6 +126,49 @@ function CeramicMug({
       offCtx.fillStyle = colors.body;
       offCtx.fillRect(0, 0, offscreenCanvas.width, offscreenCanvas.height);
 
+      // Draw Grid if enabled
+      if (showGrid) {
+        offCtx.save();
+        offCtx.strokeStyle = "rgba(0, 0, 0, 0.2)";
+        offCtx.lineWidth = 2;
+
+        const cols = 12; // 20mm grid roughly
+        const rows = 5;  // 20mm grid roughly
+        const cellW = offscreenCanvas.width / cols;
+        const cellH = offscreenCanvas.height / rows;
+
+        // Vertical lines
+        for (let i = 1; i < cols; i++) {
+          offCtx.beginPath();
+          offCtx.moveTo(i * cellW, 0);
+          offCtx.lineTo(i * cellW, offscreenCanvas.height);
+          offCtx.stroke();
+        }
+
+        // Horizontal lines
+        for (let i = 1; i < rows; i++) {
+          offCtx.beginPath();
+          offCtx.moveTo(0, i * cellH);
+          offCtx.lineTo(offscreenCanvas.width, i * cellH);
+          offCtx.stroke();
+        }
+
+        // Center lines helpers (bold)
+        offCtx.strokeStyle = "rgba(0, 0, 0, 0.4)";
+        offCtx.lineWidth = 4;
+        offCtx.beginPath(); // V center
+        offCtx.moveTo(offscreenCanvas.width / 2, 0);
+        offCtx.lineTo(offscreenCanvas.width / 2, offscreenCanvas.height);
+        offCtx.stroke();
+
+        offCtx.beginPath(); // H center
+        offCtx.moveTo(0, offscreenCanvas.height / 2);
+        offCtx.lineTo(offscreenCanvas.width, offscreenCanvas.height / 2);
+        offCtx.stroke();
+
+        offCtx.restore();
+      }
+
       // 3. Draw all elements efficiently
       elements.forEach((element) => {
         offCtx.save();
@@ -180,7 +226,7 @@ function CeramicMug({
     };
 
     draw();
-  }, [colors.body, elements]);
+  }, [colors.body, elements, showGrid]);
 
   // 1. Scene and Box are stable
   const scene = useMemo(() => originalScene.clone(), [originalScene]);
@@ -393,6 +439,7 @@ export function MugViewer({
   onUpdateElement,
   selectedElementId,
   onSelectElement,
+  showGrid,
 }: MugViewerProps) {
   const { resolvedTheme } = useTheme();
   const bgColor = resolvedTheme === "dark" ? "#09090b" : "#fafafa";
@@ -429,6 +476,7 @@ export function MugViewer({
         selectedElementId={selectedElementId}
         onSelectElement={onSelectElement}
         setIsDraggingExternal={setIsDragging}
+        showGrid={showGrid}
       />
 
       {/* Shadow */}

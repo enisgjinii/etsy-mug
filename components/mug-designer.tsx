@@ -23,8 +23,11 @@ import {
   Italic,
   AlignLeft,
   AlignRight,
+  Grid3X3,
+  Layers,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import {
   Dialog,
   DialogContent,
@@ -42,7 +45,7 @@ import {
   FONT_OPTIONS,
   PRESET_COLORS,
 } from "@/lib/types";
-import { Slider } from "@/components/ui/slider";
+
 import { cn } from "@/lib/utils";
 import { ModeToggle } from "./mode-toggle";
 import { LanguageToggle } from "./language-toggle";
@@ -75,6 +78,7 @@ export function MugDesigner() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showPrintLayout, setShowPrintLayout] = useState(false);
   const [showOrderInfo, setShowOrderInfo] = useState(false);
+  const [showGrid, setShowGrid] = useState(false);
   const [viewAngle, setViewAngle] = useState(45);
   const [isAnimating, setIsAnimating] = useState(false);
 
@@ -168,8 +172,14 @@ export function MugDesigner() {
   }, []);
 
   const handleExport = useCallback(async () => {
+    // Strict Validation: Customer Name & Order Number are required
+    if (!orderInfo.customerName.trim() || !orderInfo.etsyOrderNumber.trim()) {
+      toast.error(t("order.required"));
+      setShowOrderInfo(true);
+      return;
+    }
     setShowExportModal(true);
-  }, []);
+  }, [orderInfo, t]);
 
   const handleAddText = useCallback(() => {
     const newElement: DesignElement = {
@@ -282,6 +292,7 @@ export function MugDesigner() {
           onUpdateElement={updateElement}
           selectedElementId={selectedElementId}
           onSelectElement={setSelectedElementId}
+          showGrid={showGrid}
         />
 
         {/* Global Controls - Top Right */}
@@ -317,6 +328,19 @@ export function MugDesigner() {
             </Button>
           </div>
 
+          <div className="w-px h-6 bg-border/50 mx-0.5" />
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setShowGrid(!showGrid)}
+            className={cn(
+              "h-8 w-8 rounded-full transition-all active:scale-95",
+              showGrid ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+            )}
+            title={t("layout.grid")}
+          >
+            <Grid3X3 className="w-4 h-4 md:w-5 md:h-5" />
+          </Button>
           <div className="w-px h-6 bg-border/50 mx-0.5" />
           <ModeToggle />
           <div className="w-px h-6 bg-border/50 mx-0.5" />
@@ -515,6 +539,80 @@ export function MugDesigner() {
                 </div>
               </>
             )}
+
+            {/* Size Control (Common for Text & Image) */}
+            <div className="space-y-1">
+              <div className="flex justify-between items-center">
+                <label className="text-xs text-muted-foreground">
+                  {t("control.size")}
+                </label>
+                <span className="text-xs font-mono opacity-70">
+                  {selectedElement.type === "text"
+                    ? `${selectedElement.fontSize}px`
+                    : `${Math.round(selectedElement.width)}mm`}
+                </span>
+              </div>
+              <Slider
+                value={[
+                  selectedElement.type === "text"
+                    ? selectedElement.fontSize || 24
+                    : selectedElement.width,
+                ]}
+                min={selectedElement.type === "text" ? 10 : 10}
+                max={selectedElement.type === "text" ? 100 : 200}
+                step={1}
+                onValueChange={(vals) => {
+                  const val = vals[0];
+                  if (selectedElement.type === "text") {
+                    updateElement(selectedElement.id, { fontSize: val });
+                  } else {
+                    // Maintain aspect ratio for images
+                    const newHeight = selectedElement.aspectRatio
+                      ? val / selectedElement.aspectRatio
+                      : val;
+                    updateElement(selectedElement.id, {
+                      width: val,
+                      height: newHeight,
+                    });
+                  }
+                }}
+              />
+            </div>
+
+            {/* Layer Controls */}
+            <div className="space-y-1">
+              <label className="text-xs text-muted-foreground">{t("control.layers")}</label>
+              <div className="flex bg-muted rounded-md p-0.5 gap-0.5">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="flex-1 h-7 text-xs gap-1"
+                  onClick={() => {
+                    // Move to front: filter out, append to end
+                    const others = elements.filter(el => el.id !== selectedElement.id);
+                    setElements([...others, selectedElement]);
+                  }}
+                  title={t("control.bringFront")}
+                >
+                  <ArrowUp className="w-3.5 h-3.5" />
+                  <span className="sr-only">{t("control.bringFront")}</span>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="flex-1 h-7 text-xs gap-1"
+                  onClick={() => {
+                    // Move to back: filter out, prepend to start
+                    const others = elements.filter(el => el.id !== selectedElement.id);
+                    setElements([selectedElement, ...others]);
+                  }}
+                  title={t("control.sendBack")}
+                >
+                  <ArrowDown className="w-3.5 h-3.5" />
+                  <span className="sr-only">{t("control.sendBack")}</span>
+                </Button>
+              </div>
+            </div>
 
             {/* Scale */}
             <div className="space-y-1">
