@@ -71,9 +71,8 @@ function CeramicMug({
           );
         }
       } else if (element.type === "text" && element.text) {
-        ctx.font = `${element.fontStyle || "normal"} ${element.fontWeight || "normal"} ${
-          (element.fontSize || 16) * scaleY
-        }px ${element.fontFamily || "Geist, sans-serif"}`;
+        ctx.font = `${element.fontStyle || "normal"} ${element.fontWeight || "normal"} ${(element.fontSize || 16) * scaleY
+          }px ${element.fontFamily || "Geist, sans-serif"}`;
         ctx.fillStyle = element.color || "#000000";
         ctx.textAlign = element.textAlign || "left";
         ctx.textBaseline = "middle";
@@ -164,45 +163,15 @@ function CeramicMug({
 
 useGLTF.preload("/Mug%203D%20Model%20by%20Roabon.glb");
 
-function CameraController({
-  viewAngle,
-  isAnimating,
-  setViewAngle,
-}: {
-  viewAngle: number;
-  isAnimating: boolean;
-  setViewAngle: (angle: number) => void;
-}) {
-  const { camera } = useThree();
-  const controlsRef = useRef<any>(null);
-
-  // Handle auto-rotation
-  useFrame((_, delta) => {
-    if (isAnimating) {
-      const newAngle = (viewAngle + delta * 30) % 360;
-      setViewAngle(newAngle);
-    }
-  });
-
-  // Update camera position when viewAngle changes (e.g. buttons or animation)
-  // We use useEffect instead of useFrame so that manual orbit controls work when not animating
-  useLayoutEffect(() => {
-    const radius = 5;
-    const rad = (viewAngle * Math.PI) / 180;
-    camera.position.x = Math.sin(rad) * radius;
-    camera.position.z = Math.cos(rad) * radius;
-    camera.position.y = 1;
-    camera.lookAt(0, 0, 0);
-    controlsRef.current?.update();
-  }, [viewAngle, camera]);
-
+function CameraController() {
   return (
     <OrbitControls
-      ref={controlsRef}
-      enablePan={true}
+      enablePan={false}
       enableZoom={true}
-      minDistance={2}
-      maxDistance={10}
+      minDistance={3}
+      maxDistance={8}
+      enableDamping={true}
+      dampingFactor={0.05}
     />
   );
 }
@@ -224,33 +193,28 @@ function GridFloor() {
 export function MugViewer({
   elements,
   colors,
-  viewAngle,
-  setViewAngle,
-  isAnimating,
-}: MugViewerProps) {
+}: {
+  elements: DesignElement[];
+  colors: MugColors;
+}) {
   return (
     <Canvas
       shadows
-      camera={{ position: [0, 1, 5], fov: 45 }}
+      camera={{ position: [0, 0.5, 4], fov: 45 }}
       gl={{ preserveDrawingBuffer: true, antialias: true }}
+      className="touch-none"
     >
-      <color attach="background" args={["#f5f5f5"]} />
+      <color attach="background" args={["#fafafa"]} />
 
       {/* Lighting */}
-      <ambientLight intensity={0.4} />
+      <ambientLight intensity={0.6} />
       <directionalLight
         position={[5, 5, 5]}
-        intensity={1}
+        intensity={0.8}
         castShadow
         shadow-mapSize={[2048, 2048]}
       />
-      <directionalLight position={[-5, 3, -5]} intensity={0.5} />
-      <spotLight
-        position={[0, 10, 0]}
-        intensity={0.3}
-        angle={0.5}
-        penumbra={1}
-      />
+      <directionalLight position={[-3, 3, -3]} intensity={0.4} />
 
       {/* Environment */}
       <Environment preset="studio" />
@@ -258,22 +222,18 @@ export function MugViewer({
       {/* Mug */}
       <CeramicMug colors={colors} elements={elements} />
 
-      {/* Floor */}
-      <GridFloor />
+      {/* Shadow */}
       <ContactShadows
         position={[0, -1.19, 0]}
-        opacity={0.4}
-        scale={10}
+        opacity={0.3}
+        scale={8}
         blur={2}
         far={4}
       />
 
-      {/* Camera Controls */}
-      <CameraController
-        viewAngle={viewAngle}
-        isAnimating={isAnimating}
-        setViewAngle={setViewAngle}
-      />
+      {/* Camera Controls - Free Rotation */}
+      <CameraController />
     </Canvas>
   );
 }
+

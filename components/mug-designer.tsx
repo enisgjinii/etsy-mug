@@ -5,11 +5,9 @@ import { MugViewer } from "./mug-viewer";
 import { PrintLayoutCanvas } from "./print-layout-canvas";
 import { OrderForm } from "./order-form";
 import { ExportModal } from "./export-modal";
-import { ColorPickerBar } from "./color-picker-bar";
-import { StepNavigation } from "./step-navigation";
 import { DesignDrawer } from "./design-drawer";
 import type { DesignElement, MugColors, OrderInfo } from "@/lib/types";
-import { Share2, Check, RotateCcw } from "lucide-react";
+import { Check, Type, ImagePlus, Menu, Trash2, Copy, ArrowUp, ArrowDown, AlignCenter, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,50 +15,26 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Slider } from "@/components/ui/slider";
+import { cn } from "@/lib/utils";
 
-const DEFAULT_MUG_COLORS: MugColors = {
+// Fixed white mug - no color variants
+const FIXED_MUG_COLORS: MugColors = {
   body: "#FFFFFF",
   rim: "#FFFFFF",
   inner: "#FFFFFF",
   handle: "#FFFFFF",
 };
 
-const MUG_PARTS = [
-  { id: "body", name: "Body" },
-  { id: "handle", name: "Handle" },
-  { id: "rim", name: "Rim" },
-  { id: "inner", name: "Inner" },
-];
-
-const COLOR_PALETTE = [
-  "#111111",
-  "#FFFFFF",
-  "#C0C0C0",
-  "#FFF8DC",
-  "#FF4444",
-  "#9B59B6",
-  "#3498DB",
-  "#1A237E",
-  "#FF9800",
-  "#F48FB1",
-  "#26A69A",
-  "#CDDC39",
-];
-
 export function MugDesigner() {
   const [elements, setElements] = useState<DesignElement[]>([]);
-  const [selectedElementId, setSelectedElementId] = useState<string | null>(
-    null
-  );
-  const [mugColors, setMugColors] = useState<MugColors>(DEFAULT_MUG_COLORS);
-  const [viewAngle, setViewAngle] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
+
   const [showExportModal, setShowExportModal] = useState(false);
   const [orderInfo, setOrderInfo] = useState<OrderInfo>({
     customerName: "",
     etsyOrderNumber: "",
   });
-  const [currentPartId, setCurrentPartId] = useState("body");
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showPrintLayout, setShowPrintLayout] = useState(false);
   const [showOrderInfo, setShowOrderInfo] = useState(false);
@@ -83,10 +57,53 @@ export function MugDesigner() {
     []
   );
 
+  const deleteElement = useCallback((id: string) => {
+    setElements((prev) => prev.filter((el) => el.id !== id));
+    setSelectedElementId(null);
+  }, []);
+
+  const duplicateElement = useCallback((id: string) => {
+    const element = elements.find((el) => el.id === id);
+    if (element) {
+      const newElement: DesignElement = {
+        ...element,
+        id: crypto.randomUUID(),
+        x: element.x + 10,
+        y: element.y + 5,
+      };
+      addElement(newElement);
+    }
+  }, [elements, addElement]);
+
+  const moveLayer = useCallback((id: string, direction: "up" | "down") => {
+    setElements((prev) => {
+      const index = prev.findIndex((el) => el.id === id);
+      if (index === -1) return prev;
+
+      const newIndex = direction === "up" ? index + 1 : index - 1;
+      if (newIndex < 0 || newIndex >= prev.length) return prev;
+
+      const newElements = [...prev];
+      [newElements[index], newElements[newIndex]] = [newElements[newIndex], newElements[index]];
+      return newElements;
+    });
+  }, []);
+
+  const centerElement = useCallback((id: string, axis: "h" | "v") => {
+    const element = elements.find((el) => el.id === id);
+    if (!element) return;
+
+    // Canvas is 240mm wide, 100mm tall
+    if (axis === "h") {
+      updateElement(id, { x: (240 - element.width) / 2 });
+    } else {
+      updateElement(id, { y: (100 - element.height) / 2 });
+    }
+  }, [elements, updateElement]);
+
   const resetDesign = useCallback(() => {
     setElements([]);
     setSelectedElementId(null);
-    setMugColors(DEFAULT_MUG_COLORS);
   }, []);
 
   const handleExport = useCallback(async () => {
@@ -97,24 +114,14 @@ export function MugDesigner() {
     setShowExportModal(true);
   }, [orderInfo]);
 
-  const handleColorSelect = useCallback(
-    (color: string) => {
-      setMugColors((prev) => ({
-        ...prev,
-        [currentPartId]: color,
-      }));
-    },
-    [currentPartId]
-  );
-
   const handleAddText = useCallback(() => {
     const newElement: DesignElement = {
       id: crypto.randomUUID(),
       type: "text",
-      x: 60,
-      y: 30,
+      x: 70,
+      y: 40,
       width: 100,
-      height: 30,
+      height: 20,
       rotation: 0,
       text: "Your Text",
       fontFamily: "Geist, sans-serif",
@@ -130,7 +137,7 @@ export function MugDesigner() {
   const handleAddImage = useCallback(() => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = "image/*";
+    input.accept = "image/png,image/jpeg";
     input.onchange = (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (file) {
@@ -139,13 +146,14 @@ export function MugDesigner() {
           const img = new Image();
           img.onload = () => {
             const aspectRatio = img.width / img.height;
+            const width = 60;
             const newElement: DesignElement = {
               id: crypto.randomUUID(),
               type: "image",
-              x: 50,
+              x: 90,
               y: 20,
-              width: 80,
-              height: 80 / aspectRatio,
+              width: width,
+              height: width / aspectRatio,
               rotation: 0,
               src: event.target?.result as string,
               aspectRatio,
@@ -160,82 +168,180 @@ export function MugDesigner() {
     input.click();
   }, [addElement]);
 
-  const currentColor =
-    mugColors[currentPartId as keyof MugColors] || "#FFFFFF";
+  const selectedElement = elements.find((el) => el.id === selectedElementId);
 
   return (
     <div className="h-screen w-screen flex flex-col bg-background">
-      {/* Header - Nike Style */}
-      <header className="h-16 flex items-center justify-between px-6 bg-background border-b border-border shrink-0">
-        <div className="flex items-center gap-4">
+      {/* Header - Minimal */}
+      <header className="h-14 flex items-center justify-between px-4 md:px-6 bg-background border-b border-border shrink-0">
+        <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-foreground rounded-full flex items-center justify-center">
             <span className="text-background font-bold text-xs">M</span>
           </div>
           <div>
-            <h1 className="text-sm font-semibold">Custom Mug Design</h1>
-            <p className="text-xs text-muted-foreground">By You</p>
+            <h1 className="text-sm font-semibold">Mug Designer</h1>
+            <p className="text-xs text-muted-foreground hidden sm:block">Custom Print Layout</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
-            size="sm"
+            size="icon"
             onClick={resetDesign}
             className="text-muted-foreground"
+            title="Reset Design"
           >
             <RotateCcw className="w-4 h-4" />
           </Button>
-          <Button variant="ghost" size="icon">
-            <Share2 className="w-5 h-5" />
-          </Button>
           <Button
             onClick={handleExport}
-            className="bg-foreground text-background hover:bg-foreground/90 rounded-full px-6"
+            className="bg-foreground text-background hover:bg-foreground/90 rounded-full px-4 md:px-6"
           >
-            Done
-            <Check className="w-4 h-4 ml-2" />
+            <span className="hidden sm:inline mr-2">Done</span>
+            <Check className="w-4 h-4" />
           </Button>
         </div>
       </header>
 
-      {/* Main Content - Full Screen 3D Viewer */}
-      <div className="flex-1 relative bg-canvas-bg">
+      {/* Main Content - 3D Viewer */}
+      <div className="flex-1 relative bg-muted">
         <MugViewer
           elements={elements}
-          colors={mugColors}
-          viewAngle={viewAngle}
-          setViewAngle={setViewAngle}
-          isAnimating={isAnimating}
+          colors={FIXED_MUG_COLORS}
         />
 
-        {/* Rotation toggle - floating */}
-        <div className="absolute bottom-4 left-4">
-          <Button
-            variant={isAnimating ? "default" : "secondary"}
-            size="sm"
-            onClick={() => setIsAnimating(!isAnimating)}
-            className="rounded-full shadow-lg"
-          >
-            {isAnimating ? "Stop" : "Rotate"}
-          </Button>
-        </div>
+        {/* Element Controls - Floating Panel */}
+        {selectedElement && (
+          <div className="absolute top-4 right-4 bg-background border border-border rounded-lg shadow-lg p-3 space-y-3 w-64">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium capitalize">{selectedElement.type}</span>
+              <button
+                onClick={() => setSelectedElementId(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Scale */}
+            <div className="space-y-1">
+              <label className="text-xs text-muted-foreground">Scale</label>
+              <Slider
+                value={[selectedElement.width]}
+                min={10}
+                max={200}
+                step={1}
+                onValueChange={([value]) => {
+                  if (selectedElement.aspectRatio) {
+                    updateElement(selectedElement.id, {
+                      width: value,
+                      height: value / selectedElement.aspectRatio,
+                    });
+                  } else {
+                    updateElement(selectedElement.id, { width: value });
+                  }
+                }}
+              />
+            </div>
+
+            {/* Rotation */}
+            <div className="space-y-1">
+              <label className="text-xs text-muted-foreground">Rotation</label>
+              <Slider
+                value={[selectedElement.rotation]}
+                min={-180}
+                max={180}
+                step={1}
+                onValueChange={([value]) => {
+                  updateElement(selectedElement.id, { rotation: value });
+                }}
+              />
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-1 flex-wrap">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => centerElement(selectedElement.id, "h")}
+                title="Center Horizontally"
+              >
+                <AlignCenter className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => moveLayer(selectedElement.id, "up")}
+                title="Bring Forward"
+              >
+                <ArrowUp className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => moveLayer(selectedElement.id, "down")}
+                title="Send Backward"
+              >
+                <ArrowDown className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => duplicateElement(selectedElement.id)}
+                title="Duplicate"
+              >
+                <Copy className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => deleteElement(selectedElement.id)}
+                className="text-destructive hover:text-destructive"
+                title="Delete"
+              >
+                <Trash2 className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Hint for new users */}
+        {elements.length === 0 && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div className="text-center text-muted-foreground">
+              <p className="text-sm">Drag to rotate the mug</p>
+              <p className="text-xs mt-1">Use the toolbar below to add your design</p>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Bottom Toolbar - Nike Style */}
-      <StepNavigation
-        parts={MUG_PARTS}
-        currentPartId={currentPartId}
-        onSelectPart={setCurrentPartId}
-        onMenuClick={() => setIsDrawerOpen(true)}
-      />
-
-      {/* Color Picker */}
-      <div className="border-t border-border bg-background">
-        <ColorPickerBar
-          colors={COLOR_PALETTE}
-          selectedColor={currentColor}
-          onSelectColor={handleColorSelect}
-        />
+      {/* Bottom Toolbar - Design Tools */}
+      <div className="h-16 flex items-center justify-center gap-2 px-4 border-t border-border bg-background shrink-0">
+        <Button
+          variant="ghost"
+          onClick={handleAddText}
+          className="flex-col h-14 px-4"
+        >
+          <Type className="w-5 h-5 mb-1" />
+          <span className="text-xs">Text</span>
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={handleAddImage}
+          className="flex-col h-14 px-4"
+        >
+          <ImagePlus className="w-5 h-5 mb-1" />
+          <span className="text-xs">Image</span>
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() => setIsDrawerOpen(true)}
+          className="flex-col h-14 px-4"
+        >
+          <Menu className="w-5 h-5 mb-1" />
+          <span className="text-xs">More</span>
+        </Button>
       </div>
 
       {/* Design Drawer */}
@@ -252,7 +358,7 @@ export function MugDesigner() {
       <Dialog open={showPrintLayout} onOpenChange={setShowPrintLayout}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto">
           <DialogHeader>
-            <DialogTitle>Print Layout</DialogTitle>
+            <DialogTitle>Print Layout Preview</DialogTitle>
           </DialogHeader>
           <PrintLayoutCanvas
             ref={layoutCanvasRef}
@@ -270,10 +376,14 @@ export function MugDesigner() {
           <DialogHeader>
             <DialogTitle>Order Information</DialogTitle>
           </DialogHeader>
+          <p className="text-sm text-muted-foreground mb-4">
+            Required before downloading your design
+          </p>
           <OrderForm orderInfo={orderInfo} onUpdate={setOrderInfo} />
           <Button
             onClick={() => setShowOrderInfo(false)}
             className="w-full mt-4"
+            disabled={!orderInfo.customerName || !orderInfo.etsyOrderNumber}
           >
             Save
           </Button>
