@@ -75,7 +75,7 @@ export const PrintLayoutCanvas = forwardRef<
     const updateScale = () => {
       if (containerRef.current) {
         const containerWidth = containerRef.current.clientWidth - 48;
-        const newScale = Math.min(containerWidth / LAYOUT_WIDTH_MM, 3);
+        const newScale = Math.min(containerWidth / LAYOUT_WIDTH_MM, 5);
         setScale(newScale);
       }
     };

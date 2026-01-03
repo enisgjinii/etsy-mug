@@ -729,7 +729,7 @@ export function MugDesigner() {
 
       {/* Print Layout Modal */}
       <Dialog open={showPrintLayout} onOpenChange={setShowPrintLayout}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto">
+        <DialogContent className="max-w-[95vw] md:max-w-6xl max-h-[95vh] overflow-auto">
           <DialogHeader>
             <DialogTitle>{t("layout.preview")}</DialogTitle>
           </DialogHeader>
