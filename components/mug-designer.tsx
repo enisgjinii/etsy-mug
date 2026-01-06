@@ -26,6 +26,7 @@ import {
   AlignRight,
   Grid3X3,
   Layers,
+  Ruler,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -80,16 +81,19 @@ export function MugDesigner() {
   const [showPrintLayout, setShowPrintLayout] = useState(false);
   const [showOrderInfo, setShowOrderInfo] = useState(false);
   const [gridMode, setGridMode] = useState<"none" | "texture" | "3d">("3d");
+  const [showDieline, setShowDieline] = useState(false);
   const [viewAngle, setViewAngle] = useState(45);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isElementDragging, setIsElementDragging] = useState(false);
 
   const layoutCanvasRef = useRef<{
     exportLayout: () => Promise<string | null>;
+    exportDielineProof: () => Promise<string | null>;
   }>(null);
 
   const exportCanvasRef = useRef<{
     exportLayout: () => Promise<string | null>;
+    exportDielineProof: () => Promise<string | null>;
   }>(null);
 
   const tipShownRef = useRef(false);
@@ -378,6 +382,18 @@ export function MugDesigner() {
             title={t(gridMode === 'none' ? "layout.grid" : gridMode === 'texture' ? "layout.gridTexture" : "layout.grid3D")}
           >
             <Grid3X3 className="w-4 h-4 md:w-5 md:h-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setShowDieline(!showDieline)}
+            className={cn(
+              "h-8 w-8 rounded-full transition-all active:scale-95",
+              showDieline ? "bg-pink-500/20 text-pink-500" : "text-muted-foreground"
+            )}
+            title={t("dieline.toggle") || "Show Dieline"}
+          >
+            <Ruler className="w-4 h-4 md:w-5 md:h-5" />
           </Button>
           <div className="w-px h-6 bg-border/50 mx-0.5" />
           <ModeToggle />
@@ -748,6 +764,7 @@ export function MugDesigner() {
             onSelectElement={setSelectedElementId}
             onUpdateElement={updateElement}
             onDragChange={setIsElementDragging}
+            showDieline={showDieline}
           />
         </DialogContent>
       </Dialog>
@@ -771,7 +788,6 @@ export function MugDesigner() {
         </DialogContent>
       </Dialog>
 
-      {/* Hidden Export Canvas - Always rendered for export availability */}
       <div className="fixed -left-[9999px] -top-[9999px] opacity-0 pointer-events-none">
         <PrintLayoutCanvas
           ref={exportCanvasRef}
@@ -780,6 +796,7 @@ export function MugDesigner() {
           onSelectElement={() => { }}
           onUpdateElement={() => { }}
           fixedScale={1}
+          showDieline={false}
         />
       </div>
 

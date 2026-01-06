@@ -119,6 +119,18 @@ const translations: Translations = {
 
     // Tips
     "tip.move3D": "Tip: You can move text and images directly on the 3D model by dragging them!",
+
+    // Dieline
+    "dieline.toggle": "Toggle Dieline",
+    "dieline.cutLine": "Cut Line",
+    "dieline.safeZone": "Safe Zone",
+    "dieline.bleedArea": "Bleed Area",
+    "dieline.handleZone": "Handle Zone",
+
+    // Export Options
+    "export.options": "Export Options",
+    "export.production": "Production",
+    "export.proof": "Proof with Dieline",
   },
   de: {
     // Bottom Dock
@@ -225,6 +237,18 @@ const translations: Translations = {
 
     // Tips
     "tip.move3D": "Tipp: Du kannst Text und Bilder direkt auf dem 3D-Modell verschieben!",
+
+    // Dieline
+    "dieline.toggle": "Stanzkontur anzeigen",
+    "dieline.cutLine": "Schnittlinie",
+    "dieline.safeZone": "Sicherheitszone",
+    "dieline.bleedArea": "Beschnittbereich",
+    "dieline.handleZone": "Griffbereich",
+
+    // Export Options
+    "export.options": "Exportoptionen",
+    "export.production": "Produktion",
+    "export.proof": "Korrekturabzug",
   },
 };
 

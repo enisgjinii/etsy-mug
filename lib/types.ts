@@ -194,3 +194,19 @@ export const EXPORT_WIDTH_PX = Math.round(
 export const EXPORT_HEIGHT_PX = Math.round(
   LAYOUT_HEIGHT_MM * MM_TO_INCHES * EXPORT_DPI,
 );
+
+// Dieline measurements (in mm)
+export const BLEED_MM = 3; // Standard 3mm bleed extension beyond cut line
+export const SAFE_MARGIN_MM = 5; // Safe zone margin for important content
+export const HANDLE_ZONE_START_MM = 100; // Horizontal start of handle obstruction zone
+export const HANDLE_ZONE_END_MM = 140; // Horizontal end of handle obstruction zone
+
+// Dieline colors (industry standard)
+export const DIELINE_COLORS = {
+  cutLine: "#FF00FF", // Magenta - cut/trim line
+  safeZone: "#00FF00", // Green - safe area for important content
+  bleedArea: "#00BFFF", // Cyan - bleed extension
+  handleZone: "rgba(255, 0, 0, 0.12)", // Red tint - handle obstruction
+  registrationMark: "#000000", // Black - alignment marks
+  ruler: "#666666", // Gray - dimension annotations
+};

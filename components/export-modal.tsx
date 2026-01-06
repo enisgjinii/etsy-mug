@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Download, Check, Loader2, X } from "lucide-react";
+import { Download, Check, Loader2, X, FileText, Printer } from "lucide-react";
 import type { OrderInfo } from "@/lib/types";
 import {
   LAYOUT_WIDTH_MM,
@@ -17,16 +17,19 @@ import {
   EXPORT_WIDTH_PX,
   EXPORT_HEIGHT_PX,
 } from "@/lib/types";
+import { useTranslation } from "@/components/language-provider";
 
 interface ExportModalProps {
   layoutCanvasRef: RefObject<{
     exportLayout: () => Promise<string | null>;
+    exportDielineProof: () => Promise<string | null>;
   } | null>;
   orderInfo: OrderInfo;
   onClose: () => void;
 }
 
-import { useTranslation } from "@/components/language-provider";
+type ExportStatus = "idle" | "exporting" | "success" | "error";
+type ExportType = "production" | "proof";
 
 export function ExportModal({
   layoutCanvasRef,
@@ -35,29 +38,36 @@ export function ExportModal({
 }: ExportModalProps) {
   const { t } = useTranslation();
 
-  const [status, setStatus] = useState<
-    "idle" | "exporting" | "success" | "error"
-  >("idle");
+  const [productionStatus, setProductionStatus] = useState<ExportStatus>("idle");
+  const [proofStatus, setProofStatus] = useState<ExportStatus>("idle");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [activePreview, setActivePreview] = useState<ExportType>("production");
 
-  const handleExport = useCallback(async () => {
+  const handleExport = useCallback(async (type: ExportType) => {
+    const setStatus = type === "production" ? setProductionStatus : setProofStatus;
     setStatus("exporting");
 
     try {
-      const dataUrl = await layoutCanvasRef.current?.exportLayout();
+      const exportFn = type === "production"
+        ? layoutCanvasRef.current?.exportLayout
+        : layoutCanvasRef.current?.exportDielineProof;
+
+      const dataUrl = await exportFn?.();
       if (!dataUrl) {
         setStatus("error");
         return;
       }
 
       setPreviewUrl(dataUrl);
+      setActivePreview(type);
 
       // Generate filename
       const sanitizedName = orderInfo.customerName.replace(
         /[^a-zA-Z0-9]/g,
         "_",
       );
-      const filename = `${orderInfo.etsyOrderNumber}_${sanitizedName}_${LAYOUT_WIDTH_MM}x${LAYOUT_HEIGHT_MM}mm.png`;
+      const suffix = type === "production" ? "PRODUCTION" : "PROOF";
+      const filename = `${orderInfo.etsyOrderNumber}_${sanitizedName}_${suffix}_${LAYOUT_WIDTH_MM}x${LAYOUT_HEIGHT_MM}mm.png`;
 
       // Download
       const link = document.createElement("a");
@@ -74,14 +84,47 @@ export function ExportModal({
     }
   }, [layoutCanvasRef, orderInfo]);
 
+  const getButtonContent = (status: ExportStatus, type: ExportType) => {
+    const icon = type === "production" ? Printer : FileText;
+    const Icon = icon;
+    const label = type === "production"
+      ? (t("export.production") || "Production")
+      : (t("export.proof") || "Proof with Dieline");
+
+    switch (status) {
+      case "idle":
+        return (
+          <>
+            <Icon className="w-4 h-4 mr-1.5" />
+            {label}
+          </>
+        );
+      case "exporting":
+        return (
+          <>
+            <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+            {t("export.exporting")}
+          </>
+        );
+      case "success":
+        return (
+          <>
+            <Check className="w-4 h-4 mr-1.5" />
+            {t("export.downloaded")}
+          </>
+        );
+      case "error":
+        return t("export.failed");
+    }
+  };
+
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("export.title")}</DialogTitle>
           <DialogDescription>
-            {t("export.desc")} ({EXPORT_WIDTH_PX} × {EXPORT_HEIGHT_PX} px @ 300
-            DPI)
+            {t("export.desc")} ({EXPORT_WIDTH_PX} × {EXPORT_HEIGHT_PX} px @ 300 DPI)
           </DialogDescription>
         </DialogHeader>
 
@@ -110,52 +153,70 @@ export function ExportModal({
 
           {/* Preview */}
           {previewUrl && (
-            <div className="border border-border rounded-lg overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewUrl || "/placeholder.svg"}
-                alt="Export preview"
-                className="w-full h-auto"
-              />
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span className="font-medium">
+                  {activePreview === "production" ? "Production Preview" : "Proof with Dieline"}
+                </span>
+              </div>
+              <div className="border border-border rounded-lg overflow-hidden bg-gray-100">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={previewUrl}
+                  alt="Export preview"
+                  className="w-full h-auto"
+                />
+              </div>
             </div>
           )}
 
-          {/* Actions */}
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              className="flex-1 bg-transparent"
-              onClick={onClose}
-            >
-              <X className="w-4 h-4 mr-1" />
-              {t("export.close")}
-            </Button>
-            <Button
-              className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground"
-              onClick={handleExport}
-              disabled={status === "exporting"}
-            >
-              {status === "idle" && (
-                <>
-                  <Download className="w-4 h-4 mr-1" />
-                  {t("export.download")}
-                </>
-              )}
-              {status === "exporting" && (
-                <>
-                  <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-                  {t("export.exporting")}
-                </>
-              )}
-              {status === "success" && (
-                <>
-                  <Check className="w-4 h-4 mr-1" />
-                  {t("export.downloaded")}
-                </>
-              )}
-              {status === "error" && t("export.failed")}
-            </Button>
+          {/* Export Options */}
+          <div className="space-y-2">
+            <p className="text-xs text-muted-foreground font-medium">
+              {t("export.options") || "Export Options"}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {/* Production Export */}
+              <Button
+                variant="outline"
+                className="flex-1 h-auto py-3 flex-col items-center gap-1"
+                onClick={() => handleExport("production")}
+                disabled={productionStatus === "exporting" || proofStatus === "exporting"}
+              >
+                <div className="flex items-center">
+                  {getButtonContent(productionStatus, "production")}
+                </div>
+                <span className="text-[10px] text-muted-foreground">
+                  Clean, no guides
+                </span>
+              </Button>
+
+              {/* Proof Export with Dieline */}
+              <Button
+                variant="outline"
+                className="flex-1 h-auto py-3 flex-col items-center gap-1 border-dashed"
+                onClick={() => handleExport("proof")}
+                disabled={productionStatus === "exporting" || proofStatus === "exporting"}
+              >
+                <div className="flex items-center">
+                  {getButtonContent(proofStatus, "proof")}
+                </div>
+                <span className="text-[10px] text-muted-foreground">
+                  With dieline guides
+                </span>
+              </Button>
+            </div>
           </div>
+
+          {/* Close */}
+          <Button
+            variant="ghost"
+            className="w-full"
+            onClick={onClose}
+          >
+            <X className="w-4 h-4 mr-1" />
+            {t("export.close")}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

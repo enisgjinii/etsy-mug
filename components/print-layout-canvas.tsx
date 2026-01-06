@@ -25,9 +25,11 @@ import {
   LAYOUT_HEIGHT_MM,
   EXPORT_WIDTH_PX,
   EXPORT_HEIGHT_PX,
+  BLEED_MM,
 } from "@/lib/types";
 import { useUVMap } from "./use-uv-map";
 import { useTranslation } from "@/components/language-provider";
+import { DielineOverlay } from "./dieline-overlay";
 
 interface PrintLayoutCanvasProps {
   elements: DesignElement[];
@@ -36,10 +38,12 @@ interface PrintLayoutCanvasProps {
   onUpdateElement: (id: string, updates: Partial<DesignElement>) => void;
   fixedScale?: number;
   onDragChange?: (isDragging: boolean) => void;
+  showDieline?: boolean;
 }
 
 export interface PrintLayoutCanvasRef {
   exportLayout: () => Promise<string | null>;
+  exportDielineProof: () => Promise<string | null>;
 }
 
 // Separate component for URL images to handle loading
@@ -51,13 +55,14 @@ const URLImage = ({ src, ...props }: any) => {
 export const PrintLayoutCanvas = forwardRef<
   PrintLayoutCanvasRef,
   PrintLayoutCanvasProps
->(({ elements, selectedElementId, onSelectElement, onUpdateElement, fixedScale, onDragChange }, ref) => {
+>(({ elements, selectedElementId, onSelectElement, onUpdateElement, fixedScale, onDragChange, showDieline = false }, ref) => {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<any>(null);
   const transformerRef = useRef<any>(null);
   const [scale, setScale] = useState(fixedScale || 1);
   const [isExporting, setIsExporting] = useState(false);
+  const [isExportingDieline, setIsExportingDieline] = useState(false);
 
   // UV Map
   const uvCanvas = useUVMap(
@@ -152,7 +157,34 @@ export const PrintLayoutCanvas = forwardRef<
     }
   }, [scale, onSelectElement]);
 
-  useImperativeHandle(ref, () => ({ exportLayout }));
+  // Export function WITH dieline guides (for proof)
+  const exportDielineProof = useCallback(async (): Promise<string | null> => {
+    if (!stageRef.current) return null;
+
+    // 1. Enter dieline export mode
+    setIsExportingDieline(true);
+    onSelectElement(null);
+
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    try {
+      // Adjust for bleed area padding in export
+      const stageWidth = LAYOUT_WIDTH_MM + BLEED_MM * 2 + 30; // Extra space for rulers/marks
+      const stageHeight = LAYOUT_HEIGHT_MM + BLEED_MM * 2 + 20;
+      const pixelRatio = EXPORT_WIDTH_PX / (LAYOUT_WIDTH_MM * scale);
+
+      const dataUrl = stageRef.current.toDataURL({
+        pixelRatio,
+        mimeType: "image/png",
+      });
+
+      return dataUrl;
+    } finally {
+      setIsExportingDieline(false);
+    }
+  }, [scale, onSelectElement]);
+
+  useImperativeHandle(ref, () => ({ exportLayout, exportDielineProof }));
 
   const handleStageClick = (e: any) => {
     if (e.target === e.target.getStage()) {
@@ -199,8 +231,8 @@ export const PrintLayoutCanvas = forwardRef<
                 fill="white"
               />
 
-              {/* Safe Area Guides - Hide during export */}
-              {!isExporting && (
+              {/* Safe Area Guides - Show only when NOT exporting and NOT in dieline mode */}
+              {!isExporting && !isExportingDieline && !showDieline && (
                 <Rect
                   x={5}
                   y={5}
@@ -213,8 +245,8 @@ export const PrintLayoutCanvas = forwardRef<
                 />
               )}
 
-              {/* UV Map Overlay - Hide during export */}
-              {!isExporting && uvCanvas && (
+              {/* UV Map Overlay - Show only when NOT in dieline mode and NOT exporting */}
+              {!isExporting && !isExportingDieline && !showDieline && uvCanvas && (
                 <KonvaImage
                   image={uvCanvas}
                   width={LAYOUT_WIDTH_MM}
@@ -222,6 +254,11 @@ export const PrintLayoutCanvas = forwardRef<
                   opacity={0.5}
                   listening={false}
                 />
+              )}
+
+              {/* Dieline Overlay - Show in dieline mode OR in dieline export */}
+              {(showDieline || isExportingDieline) && !isExporting && (
+                <DielineOverlay scale={scale} />
               )}
 
               {/* Elements */}
