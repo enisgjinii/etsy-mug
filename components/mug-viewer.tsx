@@ -256,7 +256,8 @@ function CeramicMug({
 
     const isPortrait = viewport.aspect < 1.0;
     // Stabilize target height to avoid jitter from minor layout shifts
-    const targetHeight = Math.round(viewport.height * (isPortrait ? 0.45 : 0.6) * 100) / 100;
+    // Use larger size on mobile/portrait for better visibility
+    const targetHeight = Math.round(viewport.height * (isPortrait ? 0.58 : 0.6) * 100) / 100;
     const s = targetHeight / boxSize.y;
 
     const floorY = -1.2;

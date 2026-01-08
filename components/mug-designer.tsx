@@ -338,9 +338,9 @@ export function MugDesigner() {
         </div>
 
         {/* Global Controls - Top Right */}
-        <div className="absolute top-4 right-4 z-50 flex items-center gap-2 p-1 bg-background/80 backdrop-blur-md border border-border rounded-full shadow-lg">
+        <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-50 flex items-center gap-1 sm:gap-2 p-1.5 sm:p-1 bg-background/80 backdrop-blur-md border border-border rounded-full shadow-lg">
           <LanguageToggle />
-          <div className="w-px h-6 bg-border/50 mx-0.5" />
+          <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
 
           {/* View Toggles */}
           <div className="flex items-center">
@@ -349,7 +349,7 @@ export function MugDesigner() {
               size="icon"
               onClick={() => setViewAngle(225)}
               className={cn(
-                "h-8 w-8 rounded-full transition-all active:scale-95",
+                "h-9 w-9 sm:h-8 sm:w-8 rounded-full transition-all active:scale-95",
                 viewAngle === 225 ? "bg-accent text-accent-foreground" : "text-muted-foreground"
               )}
               title={t("nav.viewLeft")}
@@ -361,7 +361,7 @@ export function MugDesigner() {
               size="icon"
               onClick={() => setViewAngle(45)}
               className={cn(
-                "h-8 w-8 rounded-full transition-all active:scale-95",
+                "h-9 w-9 sm:h-8 sm:w-8 rounded-full transition-all active:scale-95",
                 viewAngle === 45 ? "bg-accent text-accent-foreground" : "text-muted-foreground"
               )}
               title={t("nav.viewRight")}
@@ -370,42 +370,42 @@ export function MugDesigner() {
             </Button>
           </div>
 
-          <div className="w-px h-6 bg-border/50 mx-0.5" />
+          <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
           <Button
             variant="ghost"
             size="icon"
             onClick={cycleGridMode}
             className={cn(
-              "h-8 w-8 rounded-full transition-all active:scale-95",
+              "h-9 w-9 sm:h-8 sm:w-8 rounded-full transition-all active:scale-95",
               gridMode !== "none" ? "bg-accent text-accent-foreground" : "text-muted-foreground"
             )}
             title={t(gridMode === 'none' ? "layout.grid" : gridMode === 'texture' ? "layout.gridTexture" : "layout.grid3D")}
           >
-            <Grid3X3 className="w-4 h-4 md:w-5 md:h-5" />
+            <Grid3X3 className="w-5 h-5 sm:w-4 sm:h-4" />
           </Button>
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setShowDieline(!showDieline)}
             className={cn(
-              "h-8 w-8 rounded-full transition-all active:scale-95",
+              "h-9 w-9 sm:h-8 sm:w-8 rounded-full transition-all active:scale-95",
               showDieline ? "bg-pink-500/20 text-pink-500" : "text-muted-foreground"
             )}
             title={t("dieline.toggle") || "Show Dieline"}
           >
-            <Ruler className="w-4 h-4 md:w-5 md:h-5" />
+            <Ruler className="w-5 h-5 sm:w-4 sm:h-4" />
           </Button>
-          <div className="w-px h-6 bg-border/50 mx-0.5" />
+          <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
           <ModeToggle />
-          <div className="w-px h-6 bg-border/50 mx-0.5" />
+          <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
           <Button
             variant="ghost"
             size="icon"
             onClick={resetDesign}
-            className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-full transition-all active:scale-90"
+            className="h-9 w-9 sm:h-8 sm:w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-full transition-all active:scale-90"
             title={t("nav.reset")}
           >
-            <RotateCcw className="w-4 h-4 md:w-5 md:h-5" />
+            <RotateCcw className="w-5 h-5 sm:w-4 sm:h-4" />
           </Button>
         </div>
 
@@ -434,50 +434,50 @@ export function MugDesigner() {
         initial={{ y: 50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: "spring", damping: 20, stiffness: 200, delay: 0.1 }}
-        className="w-full flex items-center justify-center gap-0.5 md:gap-2 p-2 pb-6 md:pb-4 md:p-4 bg-background border-t border-border shadow-[0_-4px_20px_rgb(0,0,0,0.05)] z-40"
+        className="w-full flex items-center justify-center gap-1 sm:gap-2 p-3 pb-8 sm:pb-4 md:p-4 bg-background border-t border-border shadow-[0_-4px_20px_rgb(0,0,0,0.05)] z-40"
       >
         {/* Core Tools */}
         <Button
           variant="ghost"
           onClick={handleAddText}
-          className="flex-col h-14 w-15 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground px-1"
+          className="flex-col h-16 w-16 sm:h-16 sm:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground px-1"
         >
-          <Type className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" />
-          <span className="text-[10px] md:text-xs font-medium">
+          <Type className="w-6 h-6 sm:w-6 sm:h-6 mb-1" />
+          <span className="text-[11px] sm:text-xs font-medium">
             {t("nav.text")}
           </span>
         </Button>
         <Button
           variant="ghost"
           onClick={() => addGraphic()}
-          className="flex-col h-14 w-15 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground px-1"
+          className="flex-col h-16 w-16 sm:h-16 sm:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground px-1"
         >
-          <ImagePlus className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" />
-          <span className="text-[10px] md:text-xs font-medium">
+          <ImagePlus className="w-6 h-6 sm:w-6 sm:h-6 mb-1" />
+          <span className="text-[11px] sm:text-xs font-medium">
             {t("nav.image")}
           </span>
         </Button>
         <Button
           variant="ghost"
           onClick={() => setIsDrawerOpen(true)}
-          className="flex-col h-14 w-14 md:h-16 md:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
+          className="flex-col h-16 w-16 sm:h-16 sm:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
         >
-          <Menu className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" />
-          <span className="text-[10px] md:text-xs font-medium">
+          <Menu className="w-6 h-6 sm:w-6 sm:h-6 mb-1" />
+          <span className="text-[11px] sm:text-xs font-medium">
             {t("nav.more")}
           </span>
         </Button>
 
-        <div className="w-px h-8 md:h-10 bg-border/50 mx-1 md:mx-2" />
+        <div className="w-px h-10 sm:h-10 bg-border/50 mx-2 sm:mx-3" />
 
         {/* Primary Action */}
         <Button
           onClick={handleExport}
           size="icon"
-          className="h-12 w-12 md:h-14 md:w-14 rounded-full bg-foreground text-background hover:bg-foreground/90 shadow-lg"
+          className="h-14 w-14 sm:h-14 sm:w-14 rounded-full bg-foreground text-background hover:bg-foreground/90 shadow-lg"
           title={t("nav.export")}
         >
-          <Check className="w-5 h-5 md:w-6 md:h-6" />
+          <Check className="w-6 h-6 sm:w-6 sm:h-6" />
         </Button>
       </motion.div>
 
