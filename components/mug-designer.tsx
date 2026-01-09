@@ -280,7 +280,8 @@ export function MugDesigner() {
       } else {
         const input = document.createElement("input");
         input.type = "file";
-        input.accept = "image/png,image/jpeg";
+        input.accept = "image/*";
+        input.setAttribute("capture", "environment");
         input.style.display = "none";
         document.body.appendChild(input);
 
@@ -309,126 +310,144 @@ export function MugDesigner() {
     <div className="h-[100dvh] w-screen flex flex-col bg-background overflow-hidden">
       {/* Header Removed - UI consolidated to bottom */}
 
-      {/* Main Content - 3D Viewer */}
-      <div className="flex-1 relative bg-muted">
-
-        <MugViewer
-          elements={elements}
-          colors={FIXED_MUG_COLORS}
-          viewAngle={viewAngle}
-          setViewAngle={setViewAngle}
-          isAnimating={isAnimating}
-          modelUrl="/Cup (1).glb"
-          onUpdateElement={updateElement}
-          selectedElementId={selectedElementId}
-          onSelectElement={setSelectedElementId}
-          showGrid={gridMode === 'texture'}
-          showSceneGrid={gridMode === '3d'}
-          isShifted={!!selectedElementId}
-          isElementDragging={isElementDragging}
-          onDragChange={setIsElementDragging}
-        />
-
-        {/* Brand Logo - Top Left */}
-        <div className="absolute top-4 left-4 z-50 pointer-events-none select-none drop-shadow-sm">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/JTL Logo.png"
-            alt="JTL Logo"
-            className="h-10 md:h-12 w-auto object-contain opacity-90 dark:brightness-0 dark:invert"
+      {/* Main Content - 3D Viewer + Print Layout */}
+      <div className="flex-1 relative bg-muted flex flex-col lg:flex-row overflow-hidden">
+        {/* 3D Viewer */}
+        <div className="flex-1 relative">
+          <MugViewer
+            elements={elements}
+            colors={FIXED_MUG_COLORS}
+            viewAngle={viewAngle}
+            setViewAngle={setViewAngle}
+            isAnimating={isAnimating}
+            modelUrl="/Cup (1).glb"
+            onUpdateElement={updateElement}
+            selectedElementId={selectedElementId}
+            onSelectElement={setSelectedElementId}
+            showGrid={gridMode === 'texture'}
+            showSceneGrid={gridMode === '3d'}
+            isShifted={!!selectedElementId}
+            isElementDragging={isElementDragging}
+            onDragChange={setIsElementDragging}
           />
-        </div>
 
-        {/* Global Controls - Top Right */}
-        <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-50 flex items-center gap-1 sm:gap-2 p-1.5 sm:p-1 bg-background/80 backdrop-blur-md border border-border rounded-full shadow-lg">
-          <LanguageToggle />
-          <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
+          {/* Brand Logo - Top Left */}
+          <div className="absolute top-4 left-4 z-50 pointer-events-none select-none drop-shadow-sm">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/JTL Logo.png"
+              alt="JTL Logo"
+              className="h-10 md:h-12 w-auto object-contain opacity-90 dark:brightness-0 dark:invert"
+            />
+          </div>
 
-          {/* View Toggles */}
-          <div className="flex items-center">
+          {/* Global Controls - Top Right */}
+          <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-50 flex items-center gap-1 sm:gap-2 p-1.5 sm:p-1 bg-background/80 backdrop-blur-md border border-border rounded-full shadow-lg">
+            <LanguageToggle />
+            <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
+
+            {/* View Toggles */}
+            <div className="flex items-center">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setViewAngle(225)}
+                className={cn(
+                  "h-9 w-9 sm:h-8 sm:w-8 rounded-full transition-all active:scale-95",
+                  viewAngle === 225 ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+                )}
+                title={t("nav.viewLeft")}
+              >
+                <span className="text-xs font-bold font-mono">L</span>
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setViewAngle(45)}
+                className={cn(
+                  "h-9 w-9 sm:h-8 sm:w-8 rounded-full transition-all active:scale-95",
+                  viewAngle === 45 ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+                )}
+                title={t("nav.viewRight")}
+              >
+                <span className="text-xs font-bold font-mono">R</span>
+              </Button>
+            </div>
+
+            <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setViewAngle(225)}
+              onClick={cycleGridMode}
               className={cn(
                 "h-9 w-9 sm:h-8 sm:w-8 rounded-full transition-all active:scale-95",
-                viewAngle === 225 ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+                gridMode !== "none" ? "bg-accent text-accent-foreground" : "text-muted-foreground"
               )}
-              title={t("nav.viewLeft")}
+              title={t(gridMode === 'none' ? "layout.grid" : gridMode === 'texture' ? "layout.gridTexture" : "layout.grid3D")}
             >
-              <span className="text-xs font-bold font-mono">L</span>
+              <Grid3X3 className="w-5 h-5 sm:w-4 sm:h-4" />
             </Button>
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setViewAngle(45)}
+              onClick={() => setShowDieline(!showDieline)}
               className={cn(
                 "h-9 w-9 sm:h-8 sm:w-8 rounded-full transition-all active:scale-95",
-                viewAngle === 45 ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+                showDieline ? "bg-pink-500/20 text-pink-500" : "text-muted-foreground"
               )}
-              title={t("nav.viewRight")}
+              title={t("dieline.toggle") || "Show Dieline"}
             >
-              <span className="text-xs font-bold font-mono">R</span>
+              <Ruler className="w-5 h-5 sm:w-4 sm:h-4" />
+            </Button>
+            <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
+            <ModeToggle />
+            <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={resetDesign}
+              className="h-9 w-9 sm:h-8 sm:w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-full transition-all active:scale-90"
+              title={t("nav.reset")}
+            >
+              <RotateCcw className="w-5 h-5 sm:w-4 sm:h-4" />
             </Button>
           </div>
 
-          <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={cycleGridMode}
-            className={cn(
-              "h-9 w-9 sm:h-8 sm:w-8 rounded-full transition-all active:scale-95",
-              gridMode !== "none" ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+          {/* Hint for new users */}
+          <AnimatePresence>
+            {elements.length === 0 && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.3 }}
+                className="absolute top-20 left-1/2 -translate-x-1/2 pointer-events-none"
+              >
+                <div className="text-center px-4 py-2 bg-background/40 backdrop-blur-sm rounded-full border border-border/50">
+                  <p className="text-[10px] md:text-xs text-muted-foreground font-medium uppercase tracking-wider">{t("control.dragRotate")}</p>
+                </div>
+              </motion.div>
             )}
-            title={t(gridMode === 'none' ? "layout.grid" : gridMode === 'texture' ? "layout.gridTexture" : "layout.grid3D")}
-          >
-            <Grid3X3 className="w-5 h-5 sm:w-4 sm:h-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setShowDieline(!showDieline)}
-            className={cn(
-              "h-9 w-9 sm:h-8 sm:w-8 rounded-full transition-all active:scale-95",
-              showDieline ? "bg-pink-500/20 text-pink-500" : "text-muted-foreground"
-            )}
-            title={t("dieline.toggle") || "Show Dieline"}
-          >
-            <Ruler className="w-5 h-5 sm:w-4 sm:h-4" />
-          </Button>
-          <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
-          <ModeToggle />
-          <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={resetDesign}
-            className="h-9 w-9 sm:h-8 sm:w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-full transition-all active:scale-90"
-            title={t("nav.reset")}
-          >
-            <RotateCcw className="w-5 h-5 sm:w-4 sm:h-4" />
-          </Button>
+          </AnimatePresence>
         </div>
 
-
-
-        {/* Hint for new users */}
-        <AnimatePresence>
-          {elements.length === 0 && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.3 }}
-              className="absolute top-20 left-1/2 -translate-x-1/2 pointer-events-none"
-            >
-              <div className="text-center px-4 py-2 bg-background/40 backdrop-blur-sm rounded-full border border-border/50">
-                <p className="text-[10px] md:text-xs text-muted-foreground font-medium uppercase tracking-wider">{t("control.dragRotate")}</p>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Print Layout Sidebar - Desktop Only */}
+        <div className="hidden lg:flex lg:w-[340px] xl:w-[400px] bg-background border-l border-border flex-col">
+          <div className="p-3 border-b border-border">
+            <h3 className="text-sm font-medium">{t("layout.preview")}</h3>
+          </div>
+          <div className="flex-1 overflow-auto p-2">
+            <PrintLayoutCanvas
+              ref={layoutCanvasRef}
+              elements={elements}
+              selectedElementId={selectedElementId}
+              onSelectElement={setSelectedElementId}
+              onUpdateElement={updateElement}
+              onDragChange={setIsElementDragging}
+              showDieline={showDieline}
+            />
+          </div>
+        </div>
       </div>
 
       {/* Bottom Toolbar - Static Row */}

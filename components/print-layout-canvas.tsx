@@ -209,7 +209,7 @@ export const PrintLayoutCanvas = forwardRef<
         </div>
       )}
 
-      <div ref={containerRef} className={fixedScale ? "" : "bg-muted p-6 overflow-auto"}>
+      <div ref={containerRef} className={fixedScale ? "" : "bg-muted p-3 overflow-auto"}>
         <div
           className={fixedScale ? "" : "bg-white shadow-sm mx-auto"}
           style={{ width: "fit-content", height: "fit-content" }}

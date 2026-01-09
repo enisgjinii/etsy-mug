@@ -432,9 +432,9 @@ function CameraController({
       makeDefault
       minPolarAngle={Math.PI / 4}
       maxPolarAngle={Math.PI / 1.8}
-      enablePan={false}
+      enablePan={true}
       enableZoom={true}
-      minDistance={3}
+      minDistance={4.5}
       maxDistance={30}
       enableDamping={true}
       dampingFactor={0.05}
