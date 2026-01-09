@@ -43,6 +43,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   FONT_OPTIONS,
   PRESET_COLORS,
@@ -509,6 +511,21 @@ export function MugDesigner() {
               {/* Text Controls */}
               {selectedElement.type === "text" && (
                 <>
+                  {/* Text Content */}
+                  <div className="space-y-1">
+                    <Label className="text-xs text-muted-foreground">
+                      {t("control.text_content") || "Text Content"}
+                    </Label>
+                    <Input
+                      value={selectedElement.text || ""}
+                      onChange={(e) =>
+                        updateElement(selectedElement.id, { text: e.target.value })
+                      }
+                      className="h-9"
+                      placeholder="Enter text..."
+                    />
+                  </div>
+
                   {/* Font Family */}
                   <div className="space-y-1">
                     <label className="text-xs text-muted-foreground">
