@@ -64,6 +64,8 @@ const translations: Translations = {
     "control.rotation": "Rotation",
     "control.type.text": "Text",
     "control.type.image": "Image",
+    "control.text_content": "Text Content",
+    "control.enterText": "Type your text here...",
 
     // Export Modal
     "export.title": "Export Print Layout",
@@ -185,6 +187,8 @@ const translations: Translations = {
     "control.rotation": "Drehung",
     "control.type.text": "Text",
     "control.type.image": "Bild",
+    "control.text_content": "Textinhalt",
+    "control.enterText": "Gib deinen Text hier ein...",
 
     // Export Modal
     "export.title": "Drucklayout exportieren",

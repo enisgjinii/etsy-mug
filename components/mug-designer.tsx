@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MugViewer } from "./mug-viewer";
 import { PrintLayoutCanvas } from "./print-layout-canvas";
@@ -204,6 +204,8 @@ export function MugDesigner() {
     setShowExportModal(true);
   }, [orderInfo, t]);
 
+  const textInputRef = useRef<HTMLInputElement>(null);
+
   const handleAddText = useCallback(() => {
     const newElement: DesignElement = {
       id: crypto.randomUUID(),
@@ -213,7 +215,7 @@ export function MugDesigner() {
       width: 100,
       height: 20,
       rotation: 0,
-      text: t("layout.defaultText"),
+      text: "",  // Empty text so users are prompted to type
       fontFamily: "Geist, sans-serif",
       fontSize: 24,
       fontWeight: "normal",
@@ -222,7 +224,9 @@ export function MugDesigner() {
       textAlign: "center",
     };
     addElement(newElement);
-  }, [addElement, t]);
+    // Auto-focus text input after a brief delay for the controls panel to appear
+    setTimeout(() => textInputRef.current?.focus(), 100);
+  }, [addElement]);
 
   const addGraphic = useCallback(
     (src?: string) => {
@@ -278,12 +282,20 @@ export function MugDesigner() {
       if (src) {
         handleImageLoad(src);
       } else {
+        // Create file input for mobile and desktop compatibility
         const input = document.createElement("input");
         input.type = "file";
         input.accept = "image/*";
-        input.setAttribute("capture", "environment");
-        input.style.display = "none";
+        // Remove capture attribute to allow gallery selection on mobile
+        // Users can still use camera via the gallery picker
+        input.style.cssText = "position:fixed;top:-100%;left:-100%;opacity:0;pointer-events:none;";
         document.body.appendChild(input);
+
+        const cleanup = () => {
+          if (document.body.contains(input)) {
+            document.body.removeChild(input);
+          }
+        };
 
         input.onchange = (e) => {
           const file = (e.target as HTMLInputElement).files?.[0];
@@ -291,14 +303,20 @@ export function MugDesigner() {
             const reader = new FileReader();
             reader.onload = (event) => {
               handleImageLoad(event.target?.result as string);
-              document.body.removeChild(input);
+              cleanup();
             };
+            reader.onerror = cleanup;
             reader.readAsDataURL(file);
           } else {
-            document.body.removeChild(input);
+            cleanup();
           }
         };
-        input.click();
+
+        // Handle cancel/blur for cleanup
+        input.oncancel = cleanup;
+
+        // Trigger click - must be in user gesture context for mobile
+        requestAnimationFrame(() => input.click());
       }
     },
     [addElement],
@@ -446,6 +464,272 @@ export function MugDesigner() {
               onDragChange={setIsElementDragging}
               showDieline={showDieline}
             />
+
+            {/* Desktop Controls - Below Print Layout */}
+            {selectedElement && (
+              <div className="mt-3 border-t border-border pt-3">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-medium capitalize">
+                    {selectedElement.type === "text"
+                      ? t("control.type.text")
+                      : t("control.type.image")}
+                  </span>
+                  <button
+                    onClick={() => setSelectedElementId(null)}
+                    className="text-muted-foreground hover:text-foreground p-1 text-xs"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {/* Text Controls */}
+                  {selectedElement.type === "text" && (
+                    <>
+                      {/* Text Content */}
+                      <div className="space-y-1">
+                        <Label className="text-xs text-muted-foreground">
+                          Text Content
+                        </Label>
+                        <Input
+                          value={selectedElement.text || ""}
+                          onChange={(e) =>
+                            updateElement(selectedElement.id, { text: e.target.value })
+                          }
+                          className="h-9 text-base"
+                          placeholder="Type your text here..."
+                          autoFocus
+                        />
+                      </div>
+
+                      {/* Font Family */}
+                      <div className="space-y-1">
+                        <label className="text-xs text-muted-foreground">
+                          {t("control.font") || "Font"}
+                        </label>
+                        <Select
+                          value={selectedElement.fontFamily || "Geist, sans-serif"}
+                          onValueChange={(value) =>
+                            updateElement(selectedElement.id, { fontFamily: value })
+                          }
+                        >
+                          <SelectTrigger className="h-8">
+                            <SelectValue placeholder="Select font" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {FONT_OPTIONS.map((font) => (
+                              <SelectItem
+                                key={font.value}
+                                value={font.value}
+                                style={{ fontFamily: font.value }}
+                              >
+                                {font.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Color */}
+                      <div className="space-y-1">
+                        <label className="text-xs text-muted-foreground">
+                          {t("control.color") || "Color"}
+                        </label>
+                        <div className="flex flex-wrap gap-1.5">
+                          {PRESET_COLORS.map((color) => (
+                            <button
+                              key={color.value}
+                              onClick={() =>
+                                updateElement(selectedElement.id, { color: color.value })
+                              }
+                              className={`w-6 h-6 rounded-full border border-border shadow-sm transition-transform hover:scale-110 ${selectedElement.color === color.value
+                                  ? "ring-2 ring-primary ring-offset-1"
+                                  : ""
+                                }`}
+                              style={{ backgroundColor: color.value }}
+                              title={color.name}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Alignment & Style */}
+                      <div className="flex gap-2">
+                        <div className="flex gap-0.5 p-0.5 bg-muted rounded-lg">
+                          <Button
+                            variant={selectedElement.textAlign === "left" ? "secondary" : "ghost"}
+                            size="icon"
+                            className="h-7 w-7"
+                            onClick={() => updateElement(selectedElement.id, { textAlign: "left" })}
+                          >
+                            <AlignLeft className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button
+                            variant={selectedElement.textAlign === "center" ? "secondary" : "ghost"}
+                            size="icon"
+                            className="h-7 w-7"
+                            onClick={() => updateElement(selectedElement.id, { textAlign: "center" })}
+                          >
+                            <AlignCenter className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button
+                            variant={selectedElement.textAlign === "right" ? "secondary" : "ghost"}
+                            size="icon"
+                            className="h-7 w-7"
+                            onClick={() => updateElement(selectedElement.id, { textAlign: "right" })}
+                          >
+                            <AlignRight className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                        <div className="flex gap-0.5 p-0.5 bg-muted rounded-lg">
+                          <Button
+                            variant={selectedElement.fontWeight === "bold" ? "secondary" : "ghost"}
+                            size="icon"
+                            className="h-7 w-7"
+                            onClick={() =>
+                              updateElement(selectedElement.id, {
+                                fontWeight: selectedElement.fontWeight === "bold" ? "normal" : "bold",
+                              })
+                            }
+                          >
+                            <Bold className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button
+                            variant={selectedElement.fontStyle === "italic" ? "secondary" : "ghost"}
+                            size="icon"
+                            className="h-7 w-7"
+                            onClick={() =>
+                              updateElement(selectedElement.id, {
+                                fontStyle: selectedElement.fontStyle === "italic" ? "normal" : "italic",
+                              })
+                            }
+                          >
+                            <Italic className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {/* Size Slider */}
+                  <div className="space-y-1">
+                    <div className="flex justify-between items-center">
+                      <label className="text-xs text-muted-foreground">
+                        {t("control.size") || "Size"}
+                      </label>
+                      <span className="text-xs font-mono opacity-70">
+                        {selectedElement.type === "text"
+                          ? `${selectedElement.fontSize}px`
+                          : `${Math.round(selectedElement.width)}mm`}
+                      </span>
+                    </div>
+                    <Slider
+                      value={[
+                        selectedElement.type === "text"
+                          ? selectedElement.fontSize || 24
+                          : selectedElement.width,
+                      ]}
+                      min={selectedElement.type === "text" ? 10 : 10}
+                      max={selectedElement.type === "text" ? 100 : 240}
+                      step={1}
+                      onValueChange={(vals) => {
+                        const val = vals[0];
+                        if (selectedElement.type === "text") {
+                          updateElement(selectedElement.id, { fontSize: val });
+                        } else {
+                          const newHeight = selectedElement.aspectRatio
+                            ? val / selectedElement.aspectRatio
+                            : val;
+                          updateElement(selectedElement.id, {
+                            width: val,
+                            height: newHeight,
+                          });
+                        }
+                      }}
+                    />
+                  </div>
+
+                  {/* Rotation */}
+                  <div className="space-y-1">
+                    <div className="flex justify-between items-center">
+                      <label className="text-xs text-muted-foreground">
+                        {t("control.rotation") || "Rotation"}
+                      </label>
+                      <span className="text-xs font-mono opacity-70">{selectedElement.rotation}°</span>
+                    </div>
+                    <Slider
+                      value={[selectedElement.rotation]}
+                      min={-180}
+                      max={180}
+                      step={1}
+                      onValueChange={([value]) => {
+                        updateElement(selectedElement.id, { rotation: value });
+                      }}
+                    />
+                  </div>
+
+                  {/* Quick Actions */}
+                  <div className="flex items-center justify-between pt-1 border-t border-border">
+                    <div className="flex gap-0.5">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => centerElement(selectedElement.id, "h")}
+                        title={t("control.center")}
+                      >
+                        <AlignCenter className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => centerElement(selectedElement.id, "v")}
+                        title={t("control.centerV")}
+                      >
+                        <AlignCenterVertical className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => moveLayer(selectedElement.id, "up")}
+                        title={t("control.bringForward")}
+                      >
+                        <ArrowUp className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => moveLayer(selectedElement.id, "down")}
+                        title={t("control.sendBackward")}
+                      >
+                        <ArrowDown className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => duplicateElement(selectedElement.id)}
+                        title={t("control.duplicate")}
+                      >
+                        <Copy className="w-4 h-4" />
+                      </Button>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                      onClick={() => deleteElement(selectedElement.id)}
+                      title={t("control.delete")}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -502,7 +786,7 @@ export function MugDesigner() {
         </Button>
       </motion.div>
 
-      {/* Element Controls - Contextual Bottom Sheet */}
+      {/* Element Controls - Contextual Bottom Sheet (Mobile Only) */}
       <AnimatePresence>
         {selectedElement && (
           <motion.div
@@ -510,7 +794,7 @@ export function MugDesigner() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: "100%", opacity: 0 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 md:top-20 md:right-4 md:bottom-auto md:left-auto md:w-72 bg-background border-t md:border border-border rounded-t-xl md:rounded-xl shadow-[0_-4px_10px_rgba(0,0,0,0.1)] md:shadow-xl max-h-[60vh] md:max-h-none overflow-y-auto z-50 pb-safe"
+            className="fixed bottom-0 left-0 right-0 lg:hidden bg-background border-t border-border rounded-t-xl shadow-[0_-4px_10px_rgba(0,0,0,0.1)] max-h-[60vh] overflow-y-auto z-50 pb-safe"
           >
             <div className="sticky top-0 bg-background border-b border-border p-3 flex items-center justify-between z-10">
               <span className="text-sm font-medium capitalize">
@@ -536,34 +820,36 @@ export function MugDesigner() {
                       {t("control.text_content") || "Text Content"}
                     </Label>
                     <Input
+                      ref={textInputRef}
                       value={selectedElement.text || ""}
                       onChange={(e) =>
                         updateElement(selectedElement.id, { text: e.target.value })
                       }
-                      className="h-9"
-                      placeholder="Enter text..."
+                      className="h-9 text-base"
+                      placeholder={t("control.enterText") || "Type your text here..."}
+                      autoFocus
                     />
                   </div>
 
                   {/* Font Family */}
                   <div className="space-y-1">
                     <label className="text-xs text-muted-foreground">
-                      {t("control.font")}
+                      {t("control.font") || "Font"}
                     </label>
                     <Select
-                      value={selectedElement.fontFamily || "Geist"}
+                      value={selectedElement.fontFamily || "Geist, sans-serif"}
                       onValueChange={(value) =>
                         updateElement(selectedElement.id, { fontFamily: value })
                       }
                     >
                       <SelectTrigger className="h-8">
-                        <SelectValue />
+                        <SelectValue placeholder="Select font" />
                       </SelectTrigger>
                       <SelectContent>
                         {FONT_OPTIONS.map((font) => (
                           <SelectItem
                             key={font.value}
-                            value={font.name}
+                            value={font.value}
                             style={{ fontFamily: font.value }}
                           >
                             {font.name}

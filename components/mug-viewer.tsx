@@ -246,29 +246,26 @@ function CeramicMug({
   // 2. Get viewport info
   const { viewport } = useThree();
 
-  // 3. Calculate model properties stably
-  const { position, scaleFactor } = useMemo(() => {
-    if (!boxSize.y)
-      return {
-        position: [0, -1.2, 0] as [number, number, number],
-        scaleFactor: 1,
-      };
+  // 3. Calculate model properties stably - ZOOM IS FIXED, only position can shift
+  const scaleFactor = useMemo(() => {
+    if (!boxSize.y) return 1;
 
     const isPortrait = viewport.aspect < 1.0;
-    // Stabilize target height to avoid jitter from minor layout shifts
-    // Use larger size on mobile/portrait for better visibility
-    const targetHeight = Math.round(viewport.height * (isPortrait ? 0.58 : 0.6) * 100) / 100;
-    const s = targetHeight / boxSize.y;
+    // Fixed target height - doesn't change based on element selection
+    const targetHeight = Math.round(viewport.height * (isPortrait ? 0.55 : 0.55) * 100) / 100;
+    return targetHeight / boxSize.y;
+  }, [boxSize.y, viewport.height, viewport.aspect]);
 
+  // Position can shift when UI opens, but only Y position changes
+  const position = useMemo((): [number, number, number] => {
     const floorY = -1.2;
-    const yShift = isShifted && isPortrait ? 1.5 : 0;
-    const yPos = Math.round((floorY - box.min.y * s + yShift) * 100) / 100;
+    const isPortrait = viewport.aspect < 1.0;
+    // Shift mug up slightly when controls panel is open on mobile
+    const yShift = isShifted && isPortrait ? 0.8 : 0;
+    const yPos = Math.round((floorY - box.min.y * scaleFactor + yShift) * 100) / 100;
 
-    return {
-      scaleFactor: s,
-      position: [-center.x * s, yPos, -center.z * s] as [number, number, number],
-    };
-  }, [box, boxSize.y, center, viewport.height, viewport.aspect, isShifted]);
+    return [-center.x * scaleFactor, yPos, -center.z * scaleFactor];
+  }, [box.min.y, center, scaleFactor, viewport.aspect, isShifted]);
 
   // Apply texture to scene only once or when scene changes
   useLayoutEffect(() => {
