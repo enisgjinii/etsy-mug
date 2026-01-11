@@ -13,6 +13,7 @@ interface DesignDrawerProps {
   onAddImage: (src?: string) => void;
   onViewPrintLayout: () => void;
   onViewOrderInfo: () => void;
+  defaultTab?: "tools" | "shapes";
 }
 
 import { useTranslation } from "@/components/language-provider";
@@ -60,6 +61,7 @@ export function DesignDrawer({
   onAddImage,
   onViewPrintLayout,
   onViewOrderInfo,
+  defaultTab = "tools",
 }: DesignDrawerProps) {
   const { t } = useTranslation();
   const [mounted, setMounted] = React.useState(false);
@@ -99,7 +101,7 @@ export function DesignDrawer({
             </button>
           </div>
 
-          <Tabs defaultValue="tools" className="flex-1 flex flex-col">
+          <Tabs defaultValue={defaultTab} className="flex-1 flex flex-col">
             <div className="px-4 pt-2">
               <TabsList className="w-full grid grid-cols-2">
                 <TabsTrigger value="tools">{t("layout.graphics")}</TabsTrigger>

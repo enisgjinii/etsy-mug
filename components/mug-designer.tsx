@@ -53,6 +53,12 @@ import {
 import { cn } from "@/lib/utils";
 import { ModeToggle } from "./mode-toggle";
 import { LanguageToggle } from "./language-toggle";
+import { QuickStartPanel } from "./quick-start-panel";
+import { EnhancedToolbar } from "./enhanced-toolbar";
+import { LayerPanel } from "./layer-panel";
+import { OrderInfoPrompt } from "./order-info-prompt";
+import { StatusBar } from "./status-bar";
+import { ElementEditor } from "./element-editor";
 import { toast } from "sonner";
 
 // Fixed white mug - no color variants
@@ -73,6 +79,8 @@ export function MugDesigner() {
   const [selectedElementId, setSelectedElementId] = useState<string | null>(
     null,
   );
+  const [history, setHistory] = useState<DesignElement[][]>([[]]);
+  const [historyIndex, setHistoryIndex] = useState(0);
 
   const [showExportModal, setShowExportModal] = useState(false);
   const [orderInfo, setOrderInfo] = useState<OrderInfo>({
@@ -82,6 +90,7 @@ export function MugDesigner() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showPrintLayout, setShowPrintLayout] = useState(false);
   const [showOrderInfo, setShowOrderInfo] = useState(false);
+  const [showOrderPrompt, setShowOrderPrompt] = useState(false);
   const [gridMode, setGridMode] = useState<"none" | "texture" | "3d">("3d");
   const [showDieline, setShowDieline] = useState(false);
   const [viewAngle, setViewAngle] = useState(45);
@@ -98,37 +107,87 @@ export function MugDesigner() {
     exportDielineProof: () => Promise<string | null>;
   }>(null);
 
+  // Check if this is the user's first visit and show order prompt
+  useEffect(() => {
+    const hasVisited = localStorage.getItem('mug-designer-visited');
+    if (!hasVisited) {
+      localStorage.setItem('mug-designer-visited', 'true');
+    }
+  }, []);
+
+  // Save to history when elements change
+  const saveToHistory = useCallback((newElements: DesignElement[]) => {
+    setHistory(prev => {
+      const newHistory = prev.slice(0, historyIndex + 1);
+      newHistory.push([...newElements]);
+      return newHistory.slice(-50); // Keep last 50 states
+    });
+    setHistoryIndex(prev => Math.min(prev + 1, 49));
+  }, [historyIndex]);
+
+  // Undo function
+  const undo = useCallback(() => {
+    if (historyIndex > 0) {
+      const newIndex = historyIndex - 1;
+      setHistoryIndex(newIndex);
+      setElements([...history[newIndex]]);
+      setSelectedElementId(null);
+    }
+  }, [history, historyIndex]);
+
+  // Redo function
+  const redo = useCallback(() => {
+    if (historyIndex < history.length - 1) {
+      const newIndex = historyIndex + 1;
+      setHistoryIndex(newIndex);
+      setElements([...history[newIndex]]);
+      setSelectedElementId(null);
+    }
+  }, [history, historyIndex]);
+
+  // Enhanced element management with history
+  const updateElements = useCallback((newElements: DesignElement[]) => {
+    setElements(newElements);
+    saveToHistory(newElements);
+  }, [saveToHistory]);
+
   const tipShownRef = useRef(false);
 
   const addElement = useCallback(
     (element: DesignElement) => {
-      setElements((prev) => {
-        if (prev.length === 0 && !tipShownRef.current) {
-          toast.info(t("tip.move3D"), {
-            duration: 6000,
-          });
-          tipShownRef.current = true;
+      const newElements = [...elements, element];
+      updateElements(newElements);
+      
+      if (elements.length === 0 && !tipShownRef.current) {
+        toast.info(t("tip.move3D"), {
+          duration: 6000,
+        });
+        tipShownRef.current = true;
+        
+        // Show order info prompt after first element, if not already filled
+        if (!orderInfo.customerName.trim() || !orderInfo.etsyOrderNumber.trim()) {
+          setTimeout(() => setShowOrderPrompt(true), 3000); // Show after 3 seconds
         }
-        return [...prev, element];
-      });
+      }
+      
       setSelectedElementId(element.id);
     },
-    [t],
+    [elements, updateElements, t, orderInfo],
   );
 
   const updateElement = useCallback(
     (id: string, updates: Partial<DesignElement>) => {
-      setElements((prev) =>
-        prev.map((el) => (el.id === id ? { ...el, ...updates } : el)),
-      );
+      const newElements = elements.map((el) => (el.id === id ? { ...el, ...updates } : el));
+      updateElements(newElements);
     },
-    [],
+    [elements, updateElements],
   );
 
   const deleteElement = useCallback((id: string) => {
-    setElements((prev) => prev.filter((el) => el.id !== id));
+    const newElements = elements.filter((el) => el.id !== id);
+    updateElements(newElements);
     setSelectedElementId(null);
-  }, []);
+  }, [elements, updateElements]);
 
   const duplicateElement = useCallback(
     (id: string) => {
@@ -147,21 +206,19 @@ export function MugDesigner() {
   );
 
   const moveLayer = useCallback((id: string, direction: "up" | "down") => {
-    setElements((prev) => {
-      const index = prev.findIndex((el) => el.id === id);
-      if (index === -1) return prev;
+    const index = elements.findIndex((el) => el.id === id);
+    if (index === -1) return;
 
-      const newIndex = direction === "up" ? index + 1 : index - 1;
-      if (newIndex < 0 || newIndex >= prev.length) return prev;
+    const newIndex = direction === "up" ? index + 1 : index - 1;
+    if (newIndex < 0 || newIndex >= elements.length) return;
 
-      const newElements = [...prev];
-      [newElements[index], newElements[newIndex]] = [
-        newElements[newIndex],
-        newElements[index],
-      ];
-      return newElements;
-    });
-  }, []);
+    const newElements = [...elements];
+    [newElements[index], newElements[newIndex]] = [
+      newElements[newIndex],
+      newElements[index],
+    ];
+    updateElements(newElements);
+  }, [elements, updateElements]);
 
   const centerElement = useCallback(
     (id: string, axis: "h" | "v") => {
@@ -179,9 +236,9 @@ export function MugDesigner() {
   );
 
   const resetDesign = useCallback(() => {
-    setElements([]);
+    updateElements([]);
     setSelectedElementId(null);
-  }, []);
+  }, [updateElements]);
 
   const cycleGridMode = useCallback(() => {
     const modes: ("none" | "texture" | "3d")[] = ["none", "texture", "3d"];
@@ -203,6 +260,52 @@ export function MugDesigner() {
     }
     setShowExportModal(true);
   }, [orderInfo, t]);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        switch (e.key) {
+          case 'z':
+            e.preventDefault();
+            if (e.shiftKey) {
+              redo();
+            } else {
+              undo();
+            }
+            break;
+          case 'y':
+            e.preventDefault();
+            redo();
+            break;
+          case 'd':
+            e.preventDefault();
+            if (selectedElementId) {
+              duplicateElement(selectedElementId);
+            }
+            break;
+          case 'e':
+            e.preventDefault();
+            handleExport();
+            break;
+        }
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (selectedElementId && document.activeElement?.tagName !== 'INPUT') {
+          e.preventDefault();
+          deleteElement(selectedElementId);
+        }
+      } else if (e.key === 'g' && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        cycleGridMode();
+      } else if (e.key === 'd' && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        setShowDieline(!showDieline);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedElementId, undo, redo, duplicateElement, deleteElement, handleExport, cycleGridMode, showDieline]);
 
   const textInputRef = useRef<HTMLInputElement>(null);
 
@@ -324,6 +427,18 @@ export function MugDesigner() {
 
   const selectedElement = elements.find((el) => el.id === selectedElementId);
 
+  const handleShowTutorial = useCallback(() => {
+    // Simple alert for now instead of complex onboarding
+    alert("Keyboard shortcuts:\n• Ctrl+Z: Undo\n• Ctrl+Y: Redo\n• Ctrl+D: Duplicate\n• Delete: Remove\n• G: Toggle grid\n• D: Toggle dieline");
+  }, []);
+
+  const handleOpenShapes = useCallback(() => {
+    setIsDrawerOpen(true);
+    setDrawerDefaultTab("shapes");
+  }, []);
+
+  const [drawerDefaultTab, setDrawerDefaultTab] = useState<"tools" | "shapes">("tools");
+
   return (
     <div className="h-[100dvh] w-screen flex flex-col bg-background overflow-hidden">
       {/* Header Removed - UI consolidated to bottom */}
@@ -349,85 +464,68 @@ export function MugDesigner() {
             onDragChange={setIsElementDragging}
           />
 
-          {/* Brand Logo - Top Left */}
-          <div className="absolute top-4 left-4 z-50 pointer-events-none select-none drop-shadow-sm">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/JTL Logo.png"
-              alt="JTL Logo"
-              className="h-10 md:h-12 w-auto object-contain opacity-90 dark:brightness-0 dark:invert"
+          {/* Quick Start Panel - Shows when no elements */}
+          <QuickStartPanel
+            onAddText={handleAddText}
+            onAddImage={() => addGraphic()}
+            onOpenShapes={handleOpenShapes}
+            onShowTutorial={handleShowTutorial}
+            isVisible={elements.length === 0}
+          />
+
+          {/* Status Bar */}
+          <div className="absolute top-4 left-4 right-20 z-30 pointer-events-none">
+            <StatusBar
+              elements={elements}
+              orderInfo={orderInfo}
+              selectedElementId={selectedElementId}
+              className="pointer-events-auto max-w-md"
             />
           </div>
 
           {/* Global Controls - Top Right */}
-          <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-50 flex items-center gap-1 sm:gap-2 p-1.5 sm:p-1 bg-background/80 backdrop-blur-md border border-border rounded-full shadow-lg">
+          <div className="absolute top-3 right-3 z-50 flex items-center gap-1 p-1 bg-background/80 backdrop-blur border rounded-full shadow-sm">
             <LanguageToggle />
-            <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
-
-            {/* View Toggles */}
-            <div className="flex items-center">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setViewAngle(225)}
-                className={cn(
-                  "h-9 w-9 sm:h-8 sm:w-8 rounded-full transition-all active:scale-95",
-                  viewAngle === 225 ? "bg-accent text-accent-foreground" : "text-muted-foreground"
-                )}
-                title={t("nav.viewLeft")}
-              >
-                <span className="text-xs font-bold font-mono">L</span>
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setViewAngle(45)}
-                className={cn(
-                  "h-9 w-9 sm:h-8 sm:w-8 rounded-full transition-all active:scale-95",
-                  viewAngle === 45 ? "bg-accent text-accent-foreground" : "text-muted-foreground"
-                )}
-                title={t("nav.viewRight")}
-              >
-                <span className="text-xs font-bold font-mono">R</span>
-              </Button>
-            </div>
-
-            <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setViewAngle(225)}
+              className={cn("h-7 w-7 rounded-full", viewAngle === 225 ? "bg-accent" : "")}
+            >
+              <span className="text-xs font-mono">L</span>
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setViewAngle(45)}
+              className={cn("h-7 w-7 rounded-full", viewAngle === 45 ? "bg-accent" : "")}
+            >
+              <span className="text-xs font-mono">R</span>
+            </Button>
             <Button
               variant="ghost"
               size="icon"
               onClick={cycleGridMode}
-              className={cn(
-                "h-9 w-9 sm:h-8 sm:w-8 rounded-full transition-all active:scale-95",
-                gridMode !== "none" ? "bg-accent text-accent-foreground" : "text-muted-foreground"
-              )}
-              title={t(gridMode === 'none' ? "layout.grid" : gridMode === 'texture' ? "layout.gridTexture" : "layout.grid3D")}
+              className={cn("h-7 w-7 rounded-full", gridMode !== "none" ? "bg-accent" : "")}
             >
-              <Grid3X3 className="w-5 h-5 sm:w-4 sm:h-4" />
+              <Grid3X3 className="w-4 h-4" />
             </Button>
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setShowDieline(!showDieline)}
-              className={cn(
-                "h-9 w-9 sm:h-8 sm:w-8 rounded-full transition-all active:scale-95",
-                showDieline ? "bg-pink-500/20 text-pink-500" : "text-muted-foreground"
-              )}
-              title={t("dieline.toggle") || "Show Dieline"}
+              className={cn("h-7 w-7 rounded-full", showDieline ? "bg-pink-500/20 text-pink-500" : "")}
             >
-              <Ruler className="w-5 h-5 sm:w-4 sm:h-4" />
+              <Ruler className="w-4 h-4" />
             </Button>
-            <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
             <ModeToggle />
-            <div className="w-px h-5 sm:h-6 bg-border/50 mx-0.5" />
             <Button
               variant="ghost"
               size="icon"
               onClick={resetDesign}
-              className="h-9 w-9 sm:h-8 sm:w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-full transition-all active:scale-90"
-              title={t("nav.reset")}
+              className="h-7 w-7 text-muted-foreground hover:text-destructive rounded-full"
             >
-              <RotateCcw className="w-5 h-5 sm:w-4 sm:h-4" />
+              <RotateCcw className="w-4 h-4" />
             </Button>
           </div>
 
@@ -450,343 +548,72 @@ export function MugDesigner() {
         </div>
 
         {/* Print Layout Sidebar - Desktop Only */}
-        <div className="hidden lg:flex lg:w-[340px] xl:w-[400px] bg-background border-l border-border flex-col">
-          <div className="p-3 border-b border-border">
-            <h3 className="text-sm font-medium">{t("layout.preview")}</h3>
+        <div className="hidden lg:flex lg:w-80 bg-background border-l border-border flex-col">
+          <div className="p-2 border-b border-border">
+            <h3 className="text-sm font-medium">Layout & Layers</h3>
           </div>
-          <div className="flex-1 overflow-auto p-2">
-            <PrintLayoutCanvas
-              ref={layoutCanvasRef}
+          <div className="flex-1 overflow-auto">
+            {/* Print Layout Canvas */}
+            <div className="p-2 border-b border-border">
+              <PrintLayoutCanvas
+                ref={layoutCanvasRef}
+                elements={elements}
+                selectedElementId={selectedElementId}
+                onSelectElement={setSelectedElementId}
+                onUpdateElement={updateElement}
+                onDragChange={setIsElementDragging}
+                showDieline={showDieline}
+              />
+            </div>
+
+            {/* Layer Panel */}
+            <LayerPanel
               elements={elements}
               selectedElementId={selectedElementId}
               onSelectElement={setSelectedElementId}
-              onUpdateElement={updateElement}
-              onDragChange={setIsElementDragging}
-              showDieline={showDieline}
+              onMoveLayer={moveLayer}
+              onDuplicateElement={duplicateElement}
+              onDeleteElement={deleteElement}
+              className="p-2 border-b border-border"
             />
 
-            {/* Desktop Controls - Below Print Layout */}
+            {/* Element Editor */}
             {selectedElement && (
-              <div className="mt-3 border-t border-border pt-3">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm font-medium capitalize">
-                    {selectedElement.type === "text"
-                      ? t("control.type.text")
-                      : t("control.type.image")}
-                  </span>
-                  <button
-                    onClick={() => setSelectedElementId(null)}
-                    className="text-muted-foreground hover:text-foreground p-1 text-xs"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                <div className="space-y-3">
-                  {/* Text Controls */}
-                  {selectedElement.type === "text" && (
-                    <>
-                      {/* Text Content */}
-                      <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">
-                          Text Content
-                        </Label>
-                        <Input
-                          value={selectedElement.text || ""}
-                          onChange={(e) =>
-                            updateElement(selectedElement.id, { text: e.target.value })
-                          }
-                          className="h-9 text-base"
-                          placeholder="Type your text here..."
-                          autoFocus
-                        />
-                      </div>
-
-                      {/* Font Family */}
-                      <div className="space-y-1">
-                        <label className="text-xs text-muted-foreground">
-                          {t("control.font") || "Font"}
-                        </label>
-                        <Select
-                          value={selectedElement.fontFamily || "Geist, sans-serif"}
-                          onValueChange={(value) =>
-                            updateElement(selectedElement.id, { fontFamily: value })
-                          }
-                        >
-                          <SelectTrigger className="h-8">
-                            <SelectValue placeholder="Select font" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {FONT_OPTIONS.map((font) => (
-                              <SelectItem
-                                key={font.value}
-                                value={font.value}
-                                style={{ fontFamily: font.value }}
-                              >
-                                {font.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      {/* Color */}
-                      <div className="space-y-1">
-                        <label className="text-xs text-muted-foreground">
-                          {t("control.color") || "Color"}
-                        </label>
-                        <div className="flex flex-wrap gap-1.5">
-                          {PRESET_COLORS.map((color) => (
-                            <button
-                              key={color.value}
-                              onClick={() =>
-                                updateElement(selectedElement.id, { color: color.value })
-                              }
-                              className={`w-6 h-6 rounded-full border border-border shadow-sm transition-transform hover:scale-110 ${selectedElement.color === color.value
-                                  ? "ring-2 ring-primary ring-offset-1"
-                                  : ""
-                                }`}
-                              style={{ backgroundColor: color.value }}
-                              title={color.name}
-                            />
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Alignment & Style */}
-                      <div className="flex gap-2">
-                        <div className="flex gap-0.5 p-0.5 bg-muted rounded-lg">
-                          <Button
-                            variant={selectedElement.textAlign === "left" ? "secondary" : "ghost"}
-                            size="icon"
-                            className="h-7 w-7"
-                            onClick={() => updateElement(selectedElement.id, { textAlign: "left" })}
-                          >
-                            <AlignLeft className="w-3.5 h-3.5" />
-                          </Button>
-                          <Button
-                            variant={selectedElement.textAlign === "center" ? "secondary" : "ghost"}
-                            size="icon"
-                            className="h-7 w-7"
-                            onClick={() => updateElement(selectedElement.id, { textAlign: "center" })}
-                          >
-                            <AlignCenter className="w-3.5 h-3.5" />
-                          </Button>
-                          <Button
-                            variant={selectedElement.textAlign === "right" ? "secondary" : "ghost"}
-                            size="icon"
-                            className="h-7 w-7"
-                            onClick={() => updateElement(selectedElement.id, { textAlign: "right" })}
-                          >
-                            <AlignRight className="w-3.5 h-3.5" />
-                          </Button>
-                        </div>
-                        <div className="flex gap-0.5 p-0.5 bg-muted rounded-lg">
-                          <Button
-                            variant={selectedElement.fontWeight === "bold" ? "secondary" : "ghost"}
-                            size="icon"
-                            className="h-7 w-7"
-                            onClick={() =>
-                              updateElement(selectedElement.id, {
-                                fontWeight: selectedElement.fontWeight === "bold" ? "normal" : "bold",
-                              })
-                            }
-                          >
-                            <Bold className="w-3.5 h-3.5" />
-                          </Button>
-                          <Button
-                            variant={selectedElement.fontStyle === "italic" ? "secondary" : "ghost"}
-                            size="icon"
-                            className="h-7 w-7"
-                            onClick={() =>
-                              updateElement(selectedElement.id, {
-                                fontStyle: selectedElement.fontStyle === "italic" ? "normal" : "italic",
-                              })
-                            }
-                          >
-                            <Italic className="w-3.5 h-3.5" />
-                          </Button>
-                        </div>
-                      </div>
-                    </>
-                  )}
-
-                  {/* Size Slider */}
-                  <div className="space-y-1">
-                    <div className="flex justify-between items-center">
-                      <label className="text-xs text-muted-foreground">
-                        {t("control.size") || "Size"}
-                      </label>
-                      <span className="text-xs font-mono opacity-70">
-                        {selectedElement.type === "text"
-                          ? `${selectedElement.fontSize}px`
-                          : `${Math.round(selectedElement.width)}mm`}
-                      </span>
-                    </div>
-                    <Slider
-                      value={[
-                        selectedElement.type === "text"
-                          ? selectedElement.fontSize || 24
-                          : selectedElement.width,
-                      ]}
-                      min={selectedElement.type === "text" ? 10 : 10}
-                      max={selectedElement.type === "text" ? 100 : 240}
-                      step={1}
-                      onValueChange={(vals) => {
-                        const val = vals[0];
-                        if (selectedElement.type === "text") {
-                          updateElement(selectedElement.id, { fontSize: val });
-                        } else {
-                          const newHeight = selectedElement.aspectRatio
-                            ? val / selectedElement.aspectRatio
-                            : val;
-                          updateElement(selectedElement.id, {
-                            width: val,
-                            height: newHeight,
-                          });
-                        }
-                      }}
-                    />
-                  </div>
-
-                  {/* Rotation */}
-                  <div className="space-y-1">
-                    <div className="flex justify-between items-center">
-                      <label className="text-xs text-muted-foreground">
-                        {t("control.rotation") || "Rotation"}
-                      </label>
-                      <span className="text-xs font-mono opacity-70">{selectedElement.rotation}°</span>
-                    </div>
-                    <Slider
-                      value={[selectedElement.rotation]}
-                      min={-180}
-                      max={180}
-                      step={1}
-                      onValueChange={([value]) => {
-                        updateElement(selectedElement.id, { rotation: value });
-                      }}
-                    />
-                  </div>
-
-                  {/* Quick Actions */}
-                  <div className="flex items-center justify-between pt-1 border-t border-border">
-                    <div className="flex gap-0.5">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => centerElement(selectedElement.id, "h")}
-                        title={t("control.center")}
-                      >
-                        <AlignCenter className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => centerElement(selectedElement.id, "v")}
-                        title={t("control.centerV")}
-                      >
-                        <AlignCenterVertical className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => moveLayer(selectedElement.id, "up")}
-                        title={t("control.bringForward")}
-                      >
-                        <ArrowUp className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => moveLayer(selectedElement.id, "down")}
-                        title={t("control.sendBackward")}
-                      >
-                        <ArrowDown className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => duplicateElement(selectedElement.id)}
-                        title={t("control.duplicate")}
-                      >
-                        <Copy className="w-4 h-4" />
-                      </Button>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                      onClick={() => deleteElement(selectedElement.id)}
-                      title={t("control.delete")}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-              </div>
+              <ElementEditor
+                element={selectedElement}
+                onUpdate={updateElement}
+                onDuplicate={duplicateElement}
+                onDelete={deleteElement}
+                onMoveLayer={moveLayer}
+                onCenter={centerElement}
+                onClose={() => setSelectedElementId(null)}
+              />
             )}
           </div>
         </div>
       </div>
 
-      {/* Bottom Toolbar - Static Row */}
-      <motion.div
-        initial={{ y: 50, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: "spring", damping: 20, stiffness: 200, delay: 0.1 }}
-        className="w-full flex items-center justify-center gap-1 sm:gap-2 p-3 pb-8 sm:pb-4 md:p-4 bg-background border-t border-border shadow-[0_-4px_20px_rgb(0,0,0,0.05)] z-40"
-      >
-        {/* Core Tools */}
-        <Button
-          variant="ghost"
-          onClick={handleAddText}
-          className="flex-col h-16 w-16 sm:h-16 sm:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground px-1"
-        >
-          <Type className="w-6 h-6 sm:w-6 sm:h-6 mb-1" />
-          <span className="text-[11px] sm:text-xs font-medium">
-            {t("nav.text")}
-          </span>
-        </Button>
-        <Button
-          variant="ghost"
-          onClick={() => addGraphic()}
-          className="flex-col h-16 w-16 sm:h-16 sm:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground px-1"
-        >
-          <ImagePlus className="w-6 h-6 sm:w-6 sm:h-6 mb-1" />
-          <span className="text-[11px] sm:text-xs font-medium">
-            {t("nav.image")}
-          </span>
-        </Button>
-        <Button
-          variant="ghost"
-          onClick={() => setIsDrawerOpen(true)}
-          className="flex-col h-16 w-16 sm:h-16 sm:w-20 rounded-2xl active:scale-95 transition-all hover:bg-accent hover:text-accent-foreground"
-        >
-          <Menu className="w-6 h-6 sm:w-6 sm:h-6 mb-1" />
-          <span className="text-[11px] sm:text-xs font-medium">
-            {t("nav.more")}
-          </span>
-        </Button>
+      {/* Enhanced Bottom Toolbar */}
+      <div className="w-full flex items-center justify-center p-3 bg-background border-t border-border z-40">
+        <EnhancedToolbar
+          onAddText={handleAddText}
+          onAddImage={() => addGraphic()}
+          onOpenShapes={handleOpenShapes}
+          onUndo={undo}
+          onRedo={redo}
+          onToggleGrid={cycleGridMode}
+          onToggleDieline={() => setShowDieline(!showDieline)}
+          onViewPrintLayout={() => setShowPrintLayout(true)}
+          onExport={handleExport}
+          onShowTutorial={handleShowTutorial}
+          canUndo={historyIndex > 0}
+          canRedo={historyIndex < history.length - 1}
+          showGrid={gridMode !== "none"}
+          showDieline={showDieline}
+        />
+      </div>
 
-        <div className="w-px h-10 sm:h-10 bg-border/50 mx-2 sm:mx-3" />
-
-        {/* Primary Action */}
-        <Button
-          onClick={handleExport}
-          size="icon"
-          className="h-14 w-14 sm:h-14 sm:w-14 rounded-full bg-foreground text-background hover:bg-foreground/90 shadow-lg"
-          title={t("nav.export")}
-        >
-          <Check className="w-6 h-6 sm:w-6 sm:h-6" />
-        </Button>
-      </motion.div>
-
-      {/* Element Controls - Contextual Bottom Sheet (Mobile Only) */}
+      {/* Element Controls - Mobile Bottom Sheet */}
       <AnimatePresence>
         {selectedElement && (
           <motion.div
@@ -794,271 +621,18 @@ export function MugDesigner() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: "100%", opacity: 0 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 lg:hidden bg-background border-t border-border rounded-t-xl shadow-[0_-4px_10px_rgba(0,0,0,0.1)] max-h-[60vh] overflow-y-auto z-50 pb-safe"
+            className="fixed bottom-0 left-0 right-0 lg:hidden bg-background border-t border-border rounded-t-xl shadow-lg max-h-[70vh] overflow-y-auto z-50"
           >
-            <div className="sticky top-0 bg-background border-b border-border p-3 flex items-center justify-between z-10">
-              <span className="text-sm font-medium capitalize">
-                {selectedElement.type === "text"
-                  ? t("control.type.text")
-                  : t("control.type.image")}
-              </span>
-              <button
-                onClick={() => setSelectedElementId(null)}
-                className="text-muted-foreground hover:text-foreground p-1"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="p-3 space-y-3 pb-6 md:pb-3">
-              {/* Text Controls */}
-              {selectedElement.type === "text" && (
-                <>
-                  {/* Text Content */}
-                  <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">
-                      {t("control.text_content") || "Text Content"}
-                    </Label>
-                    <Input
-                      ref={textInputRef}
-                      value={selectedElement.text || ""}
-                      onChange={(e) =>
-                        updateElement(selectedElement.id, { text: e.target.value })
-                      }
-                      className="h-9 text-base"
-                      placeholder={t("control.enterText") || "Type your text here..."}
-                      autoFocus
-                    />
-                  </div>
-
-                  {/* Font Family */}
-                  <div className="space-y-1">
-                    <label className="text-xs text-muted-foreground">
-                      {t("control.font") || "Font"}
-                    </label>
-                    <Select
-                      value={selectedElement.fontFamily || "Geist, sans-serif"}
-                      onValueChange={(value) =>
-                        updateElement(selectedElement.id, { fontFamily: value })
-                      }
-                    >
-                      <SelectTrigger className="h-8">
-                        <SelectValue placeholder="Select font" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {FONT_OPTIONS.map((font) => (
-                          <SelectItem
-                            key={font.value}
-                            value={font.value}
-                            style={{ fontFamily: font.value }}
-                          >
-                            {font.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {/* Color */}
-                  <div className="space-y-1">
-                    <label className="text-xs text-muted-foreground">
-                      {t("control.color")}
-                    </label>
-                    <div className="flex flex-wrap gap-1.5">
-                      {PRESET_COLORS.map((color) => (
-                        <button
-                          key={color.value}
-                          className={`w-6 h-6 rounded-full border border-border shadow-sm transition-transform hover:scale-110 ${selectedElement.color === color.value
-                            ? "ring-2 ring-primary ring-offset-1"
-                            : ""
-                            }`}
-                          style={{ backgroundColor: color.value }}
-                          onClick={() =>
-                            updateElement(selectedElement.id, {
-                              color: color.value,
-                            })
-                          }
-                          title={color.name}
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Alignment & Style - Combined Row */}
-                  <div className="flex gap-2">
-                    <div className="flex bg-muted rounded-md p-0.5 gap-0.5">
-                      <Button
-                        variant={selectedElement.textAlign === "left" ? "secondary" : "ghost"}
-                        size="icon"
-                        className="h-7 w-7 rounded-sm"
-                        onClick={() => updateElement(selectedElement.id, { textAlign: "left" })}
-                      >
-                        <AlignLeft className="w-3.5 h-3.5" />
-                      </Button>
-                      <Button
-                        variant={selectedElement.textAlign === "center" ? "secondary" : "ghost"}
-                        size="icon"
-                        className="h-7 w-7 rounded-sm"
-                        onClick={() => updateElement(selectedElement.id, { textAlign: "center" })}
-                      >
-                        <AlignCenter className="w-3.5 h-3.5" />
-                      </Button>
-                      <Button
-                        variant={selectedElement.textAlign === "right" ? "secondary" : "ghost"}
-                        size="icon"
-                        className="h-7 w-7 rounded-sm"
-                        onClick={() => updateElement(selectedElement.id, { textAlign: "right" })}
-                      >
-                        <AlignRight className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
-                    <div className="flex bg-muted rounded-md p-0.5 gap-0.5">
-                      <Button
-                        variant={selectedElement.fontWeight === "bold" ? "secondary" : "ghost"}
-                        size="icon"
-                        className="h-7 w-7 rounded-sm"
-                        onClick={() =>
-                          updateElement(selectedElement.id, {
-                            fontWeight: selectedElement.fontWeight === "bold" ? "normal" : "bold",
-                          })
-                        }
-                      >
-                        <Bold className="w-3.5 h-3.5" />
-                      </Button>
-                      <Button
-                        variant={selectedElement.fontStyle === "italic" ? "secondary" : "ghost"}
-                        size="icon"
-                        className="h-7 w-7 rounded-sm"
-                        onClick={() =>
-                          updateElement(selectedElement.id, {
-                            fontStyle: selectedElement.fontStyle === "italic" ? "normal" : "italic",
-                          })
-                        }
-                      >
-                        <Italic className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {/* Size Control */}
-              <div className="space-y-1">
-                <div className="flex justify-between items-center">
-                  <label className="text-xs text-muted-foreground">
-                    {t("control.size")}
-                  </label>
-                  <span className="text-xs font-mono opacity-70">
-                    {selectedElement.type === "text"
-                      ? `${selectedElement.fontSize}px`
-                      : `${Math.round(selectedElement.width)}mm`}
-                  </span>
-                </div>
-                <Slider
-                  value={[
-                    selectedElement.type === "text"
-                      ? selectedElement.fontSize || 24
-                      : selectedElement.width,
-                  ]}
-                  min={selectedElement.type === "text" ? 10 : 10}
-                  max={selectedElement.type === "text" ? 100 : 240}
-                  step={1}
-                  onValueChange={(vals) => {
-                    const val = vals[0];
-                    if (selectedElement.type === "text") {
-                      updateElement(selectedElement.id, { fontSize: val });
-                    } else {
-                      const newHeight = selectedElement.aspectRatio
-                        ? val / selectedElement.aspectRatio
-                        : val;
-                      updateElement(selectedElement.id, {
-                        width: val,
-                        height: newHeight,
-                      });
-                    }
-                  }}
-                />
-              </div>
-
-              {/* Rotation */}
-              <div className="space-y-1">
-                <div className="flex justify-between items-center">
-                  <label className="text-xs text-muted-foreground">
-                    {t("control.rotation")}
-                  </label>
-                  <span className="text-xs font-mono opacity-70">{selectedElement.rotation}°</span>
-                </div>
-                <Slider
-                  value={[selectedElement.rotation]}
-                  min={-180}
-                  max={180}
-                  step={1}
-                  onValueChange={([value]) => {
-                    updateElement(selectedElement.id, { rotation: value });
-                  }}
-                />
-              </div>
-
-              {/* Quick Actions */}
-              <div className="flex items-center justify-between pt-1 border-t border-border">
-                <div className="flex gap-0.5">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => centerElement(selectedElement.id, "h")}
-                    title={t("control.center")}
-                  >
-                    <AlignCenter className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => centerElement(selectedElement.id, "v")}
-                    title={t("control.centerV")}
-                  >
-                    <AlignCenterVertical className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => moveLayer(selectedElement.id, "up")}
-                    title={t("control.bringForward")}
-                  >
-                    <ArrowUp className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => moveLayer(selectedElement.id, "down")}
-                    title={t("control.sendBackward")}
-                  >
-                    <ArrowDown className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => duplicateElement(selectedElement.id)}
-                    title={t("control.duplicate")}
-                  >
-                    <Copy className="w-4 h-4" />
-                  </Button>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                  onClick={() => deleteElement(selectedElement.id)}
-                  title={t("control.delete")}
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
+            <ElementEditor
+              element={selectedElement}
+              onUpdate={updateElement}
+              onDuplicate={duplicateElement}
+              onDelete={deleteElement}
+              onMoveLayer={moveLayer}
+              onCenter={centerElement}
+              onClose={() => setSelectedElementId(null)}
+              className="border-t-0"
+            />
           </motion.div>
         )}
       </AnimatePresence>
@@ -1066,11 +640,15 @@ export function MugDesigner() {
       {/* Design Drawer */}
       <DesignDrawer
         isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
+        onClose={() => {
+          setIsDrawerOpen(false);
+          setDrawerDefaultTab("tools");
+        }}
         onAddText={handleAddText}
         onAddImage={addGraphic}
         onViewPrintLayout={() => setShowPrintLayout(true)}
         onViewOrderInfo={() => setShowOrderInfo(true)}
+        defaultTab={drawerDefaultTab}
       />
 
       {/* Print Layout Modal */}
@@ -1132,6 +710,17 @@ export function MugDesigner() {
           />
         )
       }
+
+      {/* Order Info Prompt */}
+      <AnimatePresence>
+        {showOrderPrompt && (
+          <OrderInfoPrompt
+            orderInfo={orderInfo}
+            onUpdate={setOrderInfo}
+            onDismiss={() => setShowOrderPrompt(false)}
+          />
+        )}
+      </AnimatePresence>
     </div >
   );
 }
