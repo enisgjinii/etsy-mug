@@ -17,23 +17,19 @@ export function StatusBar({
   className,
 }: StatusBarProps) {
   const hasElements = elements.length > 0;
-  const hasOrderInfo = orderInfo.customerName.trim() && orderInfo.etsyOrderNumber.trim();
   const selectedElement = elements.find(el => el.id === selectedElementId);
 
   let message: string;
   let type: "info" | "success" | "warning";
 
   if (!hasElements) {
-    message = "Add text or image to start";
+    message = "Add element";
     type = "info";
   } else if (selectedElement) {
-    message = `Editing ${selectedElement.type} • Ctrl+Z undo, Ctrl+D duplicate`;
+    message = `${selectedElement.type} selected`;
     type = "success";
-  } else if (!hasOrderInfo) {
-    message = "Add order info for faster export";
-    type = "warning";
   } else {
-    message = `${elements.length} element${elements.length === 1 ? '' : 's'} ready`;
+    message = `${elements.length} element${elements.length === 1 ? '' : 's'}`;
     type = "success";
   }
 
@@ -45,7 +41,7 @@ export function StatusBar({
 
   return (
     <div className={cn(
-      "px-3 py-1.5 rounded text-xs font-medium",
+      "px-2 py-1 rounded text-xs",
       colors[type],
       className
     )}>

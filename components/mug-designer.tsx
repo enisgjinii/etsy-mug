@@ -45,10 +45,7 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  FONT_OPTIONS,
-  PRESET_COLORS,
-} from "@/lib/types";
+import { FONT_OPTIONS, PRESET_COLORS } from "@/lib/types";
 
 import { cn } from "@/lib/utils";
 import { ModeToggle } from "./mode-toggle";
@@ -56,8 +53,6 @@ import { LanguageToggle } from "./language-toggle";
 import { QuickStartPanel } from "./quick-start-panel";
 import { EnhancedToolbar } from "./enhanced-toolbar";
 import { LayerPanel } from "./layer-panel";
-import { OrderInfoPrompt } from "./order-info-prompt";
-import { StatusBar } from "./status-bar";
 import { ElementEditor } from "./element-editor";
 import { toast } from "sonner";
 
@@ -77,7 +72,7 @@ export function MugDesigner() {
   const { t } = useTranslation();
   const [elements, setElements] = useState<DesignElement[]>([]);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(
-    null,
+    null
   );
   const [history, setHistory] = useState<DesignElement[][]>([[]]);
   const [historyIndex, setHistoryIndex] = useState(0);
@@ -90,7 +85,6 @@ export function MugDesigner() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showPrintLayout, setShowPrintLayout] = useState(false);
   const [showOrderInfo, setShowOrderInfo] = useState(false);
-  const [showOrderPrompt, setShowOrderPrompt] = useState(false);
   const [gridMode, setGridMode] = useState<"none" | "texture" | "3d">("3d");
   const [showDieline, setShowDieline] = useState(false);
   const [viewAngle, setViewAngle] = useState(45);
@@ -109,21 +103,24 @@ export function MugDesigner() {
 
   // Check if this is the user's first visit and show order prompt
   useEffect(() => {
-    const hasVisited = localStorage.getItem('mug-designer-visited');
+    const hasVisited = localStorage.getItem("mug-designer-visited");
     if (!hasVisited) {
-      localStorage.setItem('mug-designer-visited', 'true');
+      localStorage.setItem("mug-designer-visited", "true");
     }
   }, []);
 
   // Save to history when elements change
-  const saveToHistory = useCallback((newElements: DesignElement[]) => {
-    setHistory(prev => {
-      const newHistory = prev.slice(0, historyIndex + 1);
-      newHistory.push([...newElements]);
-      return newHistory.slice(-50); // Keep last 50 states
-    });
-    setHistoryIndex(prev => Math.min(prev + 1, 49));
-  }, [historyIndex]);
+  const saveToHistory = useCallback(
+    (newElements: DesignElement[]) => {
+      setHistory((prev) => {
+        const newHistory = prev.slice(0, historyIndex + 1);
+        newHistory.push([...newElements]);
+        return newHistory.slice(-50); // Keep last 50 states
+      });
+      setHistoryIndex((prev) => Math.min(prev + 1, 49));
+    },
+    [historyIndex]
+  );
 
   // Undo function
   const undo = useCallback(() => {
@@ -146,10 +143,13 @@ export function MugDesigner() {
   }, [history, historyIndex]);
 
   // Enhanced element management with history
-  const updateElements = useCallback((newElements: DesignElement[]) => {
-    setElements(newElements);
-    saveToHistory(newElements);
-  }, [saveToHistory]);
+  const updateElements = useCallback(
+    (newElements: DesignElement[]) => {
+      setElements(newElements);
+      saveToHistory(newElements);
+    },
+    [saveToHistory]
+  );
 
   const tipShownRef = useRef(false);
 
@@ -157,37 +157,34 @@ export function MugDesigner() {
     (element: DesignElement) => {
       const newElements = [...elements, element];
       updateElements(newElements);
-      
+
       if (elements.length === 0 && !tipShownRef.current) {
-        toast.info(t("tip.move3D"), {
-          duration: 6000,
-        });
         tipShownRef.current = true;
-        
-        // Show order info prompt after first element, if not already filled
-        if (!orderInfo.customerName.trim() || !orderInfo.etsyOrderNumber.trim()) {
-          setTimeout(() => setShowOrderPrompt(true), 3000); // Show after 3 seconds
-        }
       }
-      
+
       setSelectedElementId(element.id);
     },
-    [elements, updateElements, t, orderInfo],
+    [elements, updateElements, t, orderInfo]
   );
 
   const updateElement = useCallback(
     (id: string, updates: Partial<DesignElement>) => {
-      const newElements = elements.map((el) => (el.id === id ? { ...el, ...updates } : el));
+      const newElements = elements.map((el) =>
+        el.id === id ? { ...el, ...updates } : el
+      );
       updateElements(newElements);
     },
-    [elements, updateElements],
+    [elements, updateElements]
   );
 
-  const deleteElement = useCallback((id: string) => {
-    const newElements = elements.filter((el) => el.id !== id);
-    updateElements(newElements);
-    setSelectedElementId(null);
-  }, [elements, updateElements]);
+  const deleteElement = useCallback(
+    (id: string) => {
+      const newElements = elements.filter((el) => el.id !== id);
+      updateElements(newElements);
+      setSelectedElementId(null);
+    },
+    [elements, updateElements]
+  );
 
   const duplicateElement = useCallback(
     (id: string) => {
@@ -202,23 +199,26 @@ export function MugDesigner() {
         addElement(newElement);
       }
     },
-    [elements, addElement],
+    [elements, addElement]
   );
 
-  const moveLayer = useCallback((id: string, direction: "up" | "down") => {
-    const index = elements.findIndex((el) => el.id === id);
-    if (index === -1) return;
+  const moveLayer = useCallback(
+    (id: string, direction: "up" | "down") => {
+      const index = elements.findIndex((el) => el.id === id);
+      if (index === -1) return;
 
-    const newIndex = direction === "up" ? index + 1 : index - 1;
-    if (newIndex < 0 || newIndex >= elements.length) return;
+      const newIndex = direction === "up" ? index + 1 : index - 1;
+      if (newIndex < 0 || newIndex >= elements.length) return;
 
-    const newElements = [...elements];
-    [newElements[index], newElements[newIndex]] = [
-      newElements[newIndex],
-      newElements[index],
-    ];
-    updateElements(newElements);
-  }, [elements, updateElements]);
+      const newElements = [...elements];
+      [newElements[index], newElements[newIndex]] = [
+        newElements[newIndex],
+        newElements[index],
+      ];
+      updateElements(newElements);
+    },
+    [elements, updateElements]
+  );
 
   const centerElement = useCallback(
     (id: string, axis: "h" | "v") => {
@@ -232,7 +232,7 @@ export function MugDesigner() {
         updateElement(id, { y: (100 - element.height) / 2 });
       }
     },
-    [elements, updateElement],
+    [elements, updateElement]
   );
 
   const resetDesign = useCallback(() => {
@@ -266,7 +266,7 @@ export function MugDesigner() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey) {
         switch (e.key) {
-          case 'z':
+          case "z":
             e.preventDefault();
             if (e.shiftKey) {
               redo();
@@ -274,38 +274,47 @@ export function MugDesigner() {
               undo();
             }
             break;
-          case 'y':
+          case "y":
             e.preventDefault();
             redo();
             break;
-          case 'd':
+          case "d":
             e.preventDefault();
             if (selectedElementId) {
               duplicateElement(selectedElementId);
             }
             break;
-          case 'e':
+          case "e":
             e.preventDefault();
             handleExport();
             break;
         }
-      } else if (e.key === 'Delete' || e.key === 'Backspace') {
-        if (selectedElementId && document.activeElement?.tagName !== 'INPUT') {
+      } else if (e.key === "Delete" || e.key === "Backspace") {
+        if (selectedElementId && document.activeElement?.tagName !== "INPUT") {
           e.preventDefault();
           deleteElement(selectedElementId);
         }
-      } else if (e.key === 'g' && !e.ctrlKey && !e.metaKey) {
+      } else if (e.key === "g" && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         cycleGridMode();
-      } else if (e.key === 'd' && !e.ctrlKey && !e.metaKey) {
+      } else if (e.key === "d" && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         setShowDieline(!showDieline);
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedElementId, undo, redo, duplicateElement, deleteElement, handleExport, cycleGridMode, showDieline]);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [
+    selectedElementId,
+    undo,
+    redo,
+    duplicateElement,
+    deleteElement,
+    handleExport,
+    cycleGridMode,
+    showDieline,
+  ]);
 
   const textInputRef = useRef<HTMLInputElement>(null);
 
@@ -318,7 +327,7 @@ export function MugDesigner() {
       width: 100,
       height: 20,
       rotation: 0,
-      text: "",  // Empty text so users are prompted to type
+      text: "", // Empty text so users are prompted to type
       fontFamily: "Geist, sans-serif",
       fontSize: 24,
       fontWeight: "normal",
@@ -391,7 +400,8 @@ export function MugDesigner() {
         input.accept = "image/*";
         // Remove capture attribute to allow gallery selection on mobile
         // Users can still use camera via the gallery picker
-        input.style.cssText = "position:fixed;top:-100%;left:-100%;opacity:0;pointer-events:none;";
+        input.style.cssText =
+          "position:fixed;top:-100%;left:-100%;opacity:0;pointer-events:none;";
         document.body.appendChild(input);
 
         const cleanup = () => {
@@ -422,14 +432,16 @@ export function MugDesigner() {
         requestAnimationFrame(() => input.click());
       }
     },
-    [addElement],
+    [addElement]
   );
 
   const selectedElement = elements.find((el) => el.id === selectedElementId);
 
   const handleShowTutorial = useCallback(() => {
     // Simple alert for now instead of complex onboarding
-    alert("Keyboard shortcuts:\n• Ctrl+Z: Undo\n• Ctrl+Y: Redo\n• Ctrl+D: Duplicate\n• Delete: Remove\n• G: Toggle grid\n• D: Toggle dieline");
+    alert(
+      "Keyboard shortcuts:\n• Ctrl+Z: Undo\n• Ctrl+Y: Redo\n• Ctrl+D: Duplicate\n• Delete: Remove\n• G: Toggle grid\n• D: Toggle dieline"
+    );
   }, []);
 
   const handleOpenShapes = useCallback(() => {
@@ -437,7 +449,9 @@ export function MugDesigner() {
     setDrawerDefaultTab("shapes");
   }, []);
 
-  const [drawerDefaultTab, setDrawerDefaultTab] = useState<"tools" | "shapes">("tools");
+  const [drawerDefaultTab, setDrawerDefaultTab] = useState<"tools" | "shapes">(
+    "tools"
+  );
 
   return (
     <div className="h-[100dvh] w-screen flex flex-col bg-background overflow-hidden">
@@ -457,8 +471,8 @@ export function MugDesigner() {
             onUpdateElement={updateElement}
             selectedElementId={selectedElementId}
             onSelectElement={setSelectedElementId}
-            showGrid={gridMode === 'texture'}
-            showSceneGrid={gridMode === '3d'}
+            showGrid={gridMode === "texture"}
+            showSceneGrid={gridMode === "3d"}
             isShifted={!!selectedElementId}
             isElementDragging={isElementDragging}
             onDragChange={setIsElementDragging}
@@ -473,13 +487,13 @@ export function MugDesigner() {
             isVisible={elements.length === 0}
           />
 
-          {/* Status Bar */}
-          <div className="absolute top-4 left-4 right-20 z-30 pointer-events-none">
-            <StatusBar
-              elements={elements}
-              orderInfo={orderInfo}
-              selectedElementId={selectedElementId}
-              className="pointer-events-auto max-w-md"
+          {/* Brand Logo - Top Left */}
+          <div className="absolute top-4 left-4 z-50 pointer-events-none select-none">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/JTL Logo.png"
+              alt="JTL Logo"
+              className="h-8 w-auto object-contain opacity-90 dark:brightness-0 dark:invert"
             />
           </div>
 
@@ -490,7 +504,10 @@ export function MugDesigner() {
               variant="ghost"
               size="icon"
               onClick={() => setViewAngle(225)}
-              className={cn("h-7 w-7 rounded-full", viewAngle === 225 ? "bg-accent" : "")}
+              className={cn(
+                "h-7 w-7 rounded-full",
+                viewAngle === 225 ? "bg-accent" : ""
+              )}
             >
               <span className="text-xs font-mono">L</span>
             </Button>
@@ -498,7 +515,10 @@ export function MugDesigner() {
               variant="ghost"
               size="icon"
               onClick={() => setViewAngle(45)}
-              className={cn("h-7 w-7 rounded-full", viewAngle === 45 ? "bg-accent" : "")}
+              className={cn(
+                "h-7 w-7 rounded-full",
+                viewAngle === 45 ? "bg-accent" : ""
+              )}
             >
               <span className="text-xs font-mono">R</span>
             </Button>
@@ -506,7 +526,10 @@ export function MugDesigner() {
               variant="ghost"
               size="icon"
               onClick={cycleGridMode}
-              className={cn("h-7 w-7 rounded-full", gridMode !== "none" ? "bg-accent" : "")}
+              className={cn(
+                "h-7 w-7 rounded-full",
+                gridMode !== "none" ? "bg-accent" : ""
+              )}
             >
               <Grid3X3 className="w-4 h-4" />
             </Button>
@@ -514,7 +537,10 @@ export function MugDesigner() {
               variant="ghost"
               size="icon"
               onClick={() => setShowDieline(!showDieline)}
-              className={cn("h-7 w-7 rounded-full", showDieline ? "bg-pink-500/20 text-pink-500" : "")}
+              className={cn(
+                "h-7 w-7 rounded-full",
+                showDieline ? "bg-pink-500/20 text-pink-500" : ""
+              )}
             >
               <Ruler className="w-4 h-4" />
             </Button>
@@ -528,33 +554,18 @@ export function MugDesigner() {
               <RotateCcw className="w-4 h-4" />
             </Button>
           </div>
-
-          {/* Hint for new users */}
-          <AnimatePresence>
-            {elements.length === 0 && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.3 }}
-                className="absolute top-20 left-1/2 -translate-x-1/2 pointer-events-none"
-              >
-                <div className="text-center px-4 py-2 bg-background/40 backdrop-blur-sm rounded-full border border-border/50">
-                  <p className="text-[10px] md:text-xs text-muted-foreground font-medium uppercase tracking-wider">{t("control.dragRotate")}</p>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
 
         {/* Print Layout Sidebar - Desktop Only */}
-        <div className="hidden lg:flex lg:w-80 bg-background border-l border-border flex-col">
-          <div className="p-2 border-b border-border">
-            <h3 className="text-sm font-medium">Layout & Layers</h3>
+        <div className="hidden lg:flex lg:w-72 bg-background border-l border-border flex-col">
+          <div className="p-1.5 border-b border-border">
+            <h3 className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">
+              Layout
+            </h3>
           </div>
           <div className="flex-1 overflow-auto">
             {/* Print Layout Canvas */}
-            <div className="p-2 border-b border-border">
+            <div className="p-1 border-b border-border">
               <PrintLayoutCanvas
                 ref={layoutCanvasRef}
                 elements={elements}
@@ -574,7 +585,7 @@ export function MugDesigner() {
               onMoveLayer={moveLayer}
               onDuplicateElement={duplicateElement}
               onDeleteElement={deleteElement}
-              className="p-2 border-b border-border"
+              className="p-1 border-b border-border"
             />
 
             {/* Element Editor */}
@@ -594,7 +605,7 @@ export function MugDesigner() {
       </div>
 
       {/* Enhanced Bottom Toolbar */}
-      <div className="w-full flex items-center justify-center p-3 bg-background border-t border-border z-40">
+      <div className="w-full flex items-center justify-center p-2 bg-background border-t border-border z-40">
         <EnhancedToolbar
           onAddText={handleAddText}
           onAddImage={() => addGraphic()}
@@ -693,34 +704,25 @@ export function MugDesigner() {
           ref={exportCanvasRef}
           elements={elements}
           selectedElementId={null}
-          onSelectElement={() => { }}
-          onUpdateElement={() => { }}
+          onSelectElement={() => {}}
+          onUpdateElement={() => {}}
           fixedScale={1}
           showDieline={false}
         />
       </div>
 
       {/* Export Modal */}
-      {
-        showExportModal && (
-          <ExportModal
-            layoutCanvasRef={exportCanvasRef}
-            orderInfo={orderInfo}
-            onClose={() => setShowExportModal(false)}
-          />
-        )
-      }
+      {showExportModal && (
+        <ExportModal
+          layoutCanvasRef={exportCanvasRef}
+          orderInfo={orderInfo}
+          onClose={() => setShowExportModal(false)}
+        />
+      )}
 
-      {/* Order Info Prompt */}
-      <AnimatePresence>
-        {showOrderPrompt && (
-          <OrderInfoPrompt
-            orderInfo={orderInfo}
-            onUpdate={setOrderInfo}
-            onDismiss={() => setShowOrderPrompt(false)}
-          />
-        )}
-      </AnimatePresence>
-    </div >
+      {/* Order Info Prompt - Removed, user fills in when exporting */}
+      {/*
+       */}
+    </div>
   );
 }

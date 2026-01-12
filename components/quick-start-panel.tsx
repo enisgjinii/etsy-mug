@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Type, ImagePlus, Shapes, HelpCircle } from "lucide-react";
+import { Type, ImagePlus, Shapes } from "lucide-react";
 
 interface QuickStartPanelProps {
   onAddText: () => void;
@@ -16,42 +16,28 @@ export function QuickStartPanel({
   onAddText,
   onAddImage,
   onOpenShapes,
-  onShowTutorial,
   isVisible,
 }: QuickStartPanelProps) {
   if (!isVisible) return null;
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.9 }}
-      className="absolute inset-0 flex items-center justify-center pointer-events-none z-10"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 10 }}
+      className="absolute bottom-24 left-1/2 -translate-x-1/2 z-10 pointer-events-auto"
     >
-      <div className="bg-white/95 dark:bg-gray-900/95 backdrop-blur rounded-lg shadow-lg p-4 max-w-xs mx-4 pointer-events-auto border">
-        <div className="text-center mb-3">
-          <h2 className="text-lg font-medium mb-1">Start Designing</h2>
-          <p className="text-sm text-muted-foreground">Choose how to begin</p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          <Button onClick={onAddText} variant="outline" className="h-12 flex-col gap-1">
-            <Type className="h-4 w-4" />
-            <span className="text-xs">Text</span>
-          </Button>
-          <Button onClick={onAddImage} variant="outline" className="h-12 flex-col gap-1">
-            <ImagePlus className="h-4 w-4" />
-            <span className="text-xs">Image</span>
-          </Button>
-          <Button onClick={onOpenShapes} variant="outline" className="h-12 flex-col gap-1">
-            <Shapes className="h-4 w-4" />
-            <span className="text-xs">Shapes</span>
-          </Button>
-          <Button onClick={onShowTutorial} variant="outline" className="h-12 flex-col gap-1">
-            <HelpCircle className="h-4 w-4" />
-            <span className="text-xs">Help</span>
-          </Button>
-        </div>
+      <div className="flex items-center gap-1 bg-white/90 dark:bg-gray-900/90 backdrop-blur rounded-full shadow-sm border px-2 py-1">
+        <span className="text-[10px] text-muted-foreground px-1">Start:</span>
+        <Button onClick={onAddText} variant="ghost" size="sm" className="h-7 w-7 p-0 rounded-full">
+          <Type className="h-3.5 w-3.5" />
+        </Button>
+        <Button onClick={onAddImage} variant="ghost" size="sm" className="h-7 w-7 p-0 rounded-full">
+          <ImagePlus className="h-3.5 w-3.5" />
+        </Button>
+        <Button onClick={onOpenShapes} variant="ghost" size="sm" className="h-7 w-7 p-0 rounded-full">
+          <Shapes className="h-3.5 w-3.5" />
+        </Button>
       </div>
     </motion.div>
   );

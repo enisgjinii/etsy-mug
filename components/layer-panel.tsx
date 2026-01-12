@@ -33,16 +33,16 @@ export function LayerPanel({
 }: LayerPanelProps) {
   if (elements.length === 0) {
     return (
-      <div className={cn("p-3 text-center text-muted-foreground text-sm", className)}>
+      <div className={cn("p-2 text-center text-muted-foreground text-xs", className)}>
         No elements
       </div>
     );
   }
 
   return (
-    <div className={cn("space-y-1", className)}>
-      <div className="text-xs font-medium text-muted-foreground px-2 py-1">
-        {elements.length} element{elements.length === 1 ? '' : 's'}
+    <div className={cn("space-y-0.5", className)}>
+      <div className="text-xs text-muted-foreground px-1 py-0.5">
+        {elements.length}
       </div>
       
       {[...elements].reverse().map((element, reverseIndex) => {
@@ -53,70 +53,68 @@ export function LayerPanel({
           <div
             key={element.id}
             className={cn(
-              "flex items-center gap-2 p-2 rounded cursor-pointer text-sm",
+              "flex items-center gap-1.5 p-1.5 rounded cursor-pointer text-xs",
               isSelected ? "bg-primary/10 border border-primary/20" : "hover:bg-muted"
             )}
             onClick={() => onSelectElement(element.id)}
           >
             {element.type === "text" ? (
-              <Type className="h-3 w-3 text-blue-600 flex-shrink-0" />
+              <TypeIcon className="h-3 w-3 text-blue-600 flex-shrink-0" />
             ) : (
               <ImageIcon className="h-3 w-3 text-green-600 flex-shrink-0" />
             )}
             
-            <div className="flex-1 min-w-0">
-              <div className="font-medium truncate text-xs">
-                {element.type === "text" ? element.text || "Text" : "Image"}
-              </div>
+            <div className="flex-1 min-w-0 truncate">
+              {element.type === "text" ? element.text || "Text" : "Image"}
             </div>
 
             {isSelected && (
               <div className="flex gap-0.5">
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="h-5 w-5"
+                  size="sm"
+                  className="h-4 w-4 p-0"
                   onClick={(e) => {
                     e.stopPropagation();
                     onMoveLayer(element.id, "up");
                   }}
                   disabled={actualIndex === elements.length - 1}
                 >
-                  <ArrowUp className="h-3 w-3" />
+                  <ArrowUp className="h-2.5 w-2.5" />
                 </Button>
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="h-5 w-5"
+                  size="sm"
+                  className="h-4 w-4 p-0"
                   onClick={(e) => {
                     e.stopPropagation();
                     onMoveLayer(element.id, "down");
                   }}
                   disabled={actualIndex === 0}
                 >
-                  <ArrowDown className="h-3 w-3" />
+                  <ArrowDown className="h-2.5 w-2.5" />
                 </Button>
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="h-5 w-5"
+                  size="sm"
+                  className="h-4 w-4 p-0"
                   onClick={(e) => {
                     e.stopPropagation();
                     onDuplicateElement(element.id);
                   }}
                 >
-                  <Copy className="h-3 w-3" />
+                  <Copy className="h-2.5 w-2.5" />
                 </Button>
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="h-5 w-5 text-destructive"
+                  size="sm"
+                  className="h-4 w-4 p-0 text-destructive"
                   onClick={(e) => {
                     e.stopPropagation();
                     onDeleteElement(element.id);
                   }}
                 >
-                  <Trash2 className="h-3 w-3" />
+                  <Trash2 className="h-2.5 w-2.5" />
                 </Button>
               </div>
             )}
