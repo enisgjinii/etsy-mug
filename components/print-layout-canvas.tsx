@@ -26,6 +26,7 @@ import {
   EXPORT_WIDTH_PX,
   EXPORT_HEIGHT_PX,
   BLEED_MM,
+  SAFE_MARGIN_MM,
 } from "@/lib/types";
 import { useUVMap } from "./use-uv-map";
 import { useTranslation } from "@/components/language-provider";
@@ -193,25 +194,21 @@ export const PrintLayoutCanvas = forwardRef<
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 h-full flex flex-col">
       {!fixedScale && (
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between px-2">
           <div>
             <h3 className="text-sm font-medium">{t("layout.preview")}</h3>
             <p className="text-xs text-muted-foreground">
-              {t("layout.dimensions")
-                .replace("{width}", LAYOUT_WIDTH_MM.toString())
-                .replace("{height}", LAYOUT_HEIGHT_MM.toString())
-                .replace("{pxWidth}", EXPORT_WIDTH_PX.toString())
-                .replace("{pxHeight}", EXPORT_HEIGHT_PX.toString())}
+              240mm × 100mm printable area
             </p>
           </div>
         </div>
       )}
 
-      <div ref={containerRef} className={fixedScale ? "" : "bg-muted p-3 overflow-auto"}>
+      <div ref={containerRef} className={fixedScale ? "flex-1" : "flex-1 bg-muted overflow-auto rounded border"}>
         <div
-          className={fixedScale ? "" : "bg-white shadow-sm mx-auto"}
+          className={fixedScale ? "" : "bg-white shadow-sm"}
           style={{ width: "fit-content", height: "fit-content" }}
         >
           <Stage
@@ -233,16 +230,29 @@ export const PrintLayoutCanvas = forwardRef<
 
               {/* Safe Area Guides - Show only when NOT exporting and NOT in dieline mode */}
               {!isExporting && !isExportingDieline && !showDieline && (
-                <Rect
-                  x={5}
-                  y={5}
-                  width={LAYOUT_WIDTH_MM - 10}
-                  height={LAYOUT_HEIGHT_MM - 10}
-                  stroke="#93c5fd"
-                  strokeWidth={1}
-                  dash={[5, 5]}
-                  listening={false}
-                />
+                <>
+                  {/* Outer print boundary - rectangular printable area */}
+                  <Rect
+                    x={0}
+                    y={0}
+                    width={LAYOUT_WIDTH_MM}
+                    height={LAYOUT_HEIGHT_MM}
+                    stroke="#ef4444"
+                    strokeWidth={2}
+                    listening={false}
+                  />
+                  {/* Inner safe zone */}
+                  <Rect
+                    x={SAFE_MARGIN_MM}
+                    y={SAFE_MARGIN_MM}
+                    width={LAYOUT_WIDTH_MM - SAFE_MARGIN_MM * 2}
+                    height={LAYOUT_HEIGHT_MM - SAFE_MARGIN_MM * 2}
+                    stroke="#93c5fd"
+                    strokeWidth={1}
+                    dash={[5, 5]}
+                    listening={false}
+                  />
+                </>
               )}
 
               {/* UV Map Overlay - Show only when NOT in dieline mode and NOT exporting */}
@@ -340,8 +350,8 @@ export const PrintLayoutCanvas = forwardRef<
         </div>
       </div>
 
-      <p className="text-xs text-muted-foreground text-center">
-        {t("layout.controls")}
+      <p className="text-xs text-muted-foreground text-center px-2">
+        {t("layout.controls")} • Drag to move • Click to select
       </p>
     </div>
   );

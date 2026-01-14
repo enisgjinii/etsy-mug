@@ -197,7 +197,7 @@ export const EXPORT_HEIGHT_PX = Math.round(
 
 // Dieline measurements (in mm)
 export const BLEED_MM = 3; // Standard 3mm bleed extension beyond cut line
-export const SAFE_MARGIN_MM = 5; // Safe zone margin for important content
+export const SAFE_MARGIN_MM = 3; // Reduced safe zone margin to use more printable area (was 5mm)
 export const HANDLE_ZONE_START_MM = 100; // Horizontal start of handle obstruction zone
 export const HANDLE_ZONE_END_MM = 140; // Horizontal end of handle obstruction zone
 

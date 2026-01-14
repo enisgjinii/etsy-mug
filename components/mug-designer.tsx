@@ -83,13 +83,14 @@ export function MugDesigner() {
     etsyOrderNumber: "",
   });
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [showPrintLayout, setShowPrintLayout] = useState(false);
+  const [showPrintLayout, setShowPrintLayout] = useState(true); // Show print layout by default on desktop
   const [showOrderInfo, setShowOrderInfo] = useState(false);
   const [gridMode, setGridMode] = useState<"none" | "texture" | "3d">("3d");
   const [showDieline, setShowDieline] = useState(false);
   const [viewAngle, setViewAngle] = useState(45);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isElementDragging, setIsElementDragging] = useState(false);
+  const [isMobileView, setIsMobileView] = useState(false);
 
   const layoutCanvasRef = useRef<{
     exportLayout: () => Promise<string | null>;
@@ -107,6 +108,15 @@ export function MugDesigner() {
     if (!hasVisited) {
       localStorage.setItem("mug-designer-visited", "true");
     }
+
+    // Track screen size for responsive layout
+    const updateScreenSize = () => {
+      setIsMobileView(window.innerWidth < 1024);
+    };
+    
+    updateScreenSize();
+    window.addEventListener("resize", updateScreenSize);
+    return () => window.removeEventListener("resize", updateScreenSize);
   }, []);
 
   // Save to history when elements change
@@ -457,10 +467,10 @@ export function MugDesigner() {
     <div className="h-[100dvh] w-screen flex flex-col bg-background overflow-hidden">
       {/* Header Removed - UI consolidated to bottom */}
 
-      {/* Main Content - 3D Viewer + Print Layout */}
+      {/* Main Content - 3D Viewer + Print Layout Side by Side on Desktop */}
       <div className="flex-1 relative bg-muted flex flex-col lg:flex-row overflow-hidden">
-        {/* 3D Viewer */}
-        <div className="flex-1 relative">
+        {/* 3D Viewer - Full on mobile, left side on desktop */}
+        <div className="flex-1 relative lg:flex-[2]">
           <MugViewer
             elements={elements}
             colors={FIXED_MUG_COLORS}
@@ -662,9 +672,9 @@ export function MugDesigner() {
         defaultTab={drawerDefaultTab}
       />
 
-      {/* Print Layout Modal */}
-      <Dialog open={showPrintLayout} onOpenChange={setShowPrintLayout}>
-        <DialogContent className="max-w-[95vw] md:max-w-6xl max-h-[95vh] overflow-auto">
+      {/* Print Layout Modal - Mobile Only */}
+      <Dialog open={showPrintLayout && isMobileView} onOpenChange={setShowPrintLayout}>
+        <DialogContent className="max-w-[95vw] max-h-[95vh] overflow-auto">
           <DialogHeader>
             <DialogTitle>{t("layout.preview")}</DialogTitle>
           </DialogHeader>

@@ -91,8 +91,9 @@ export function ElementEditor({
         <Input
           value={element.text || ""}
           onChange={(e) => onUpdate(element.id, { text: e.target.value })}
-          placeholder="Text..."
-          className="h-6 text-xs"
+          placeholder="Enter your text here..."
+          className="h-6 text-xs bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800"
+          autoFocus
         />
       )}
 

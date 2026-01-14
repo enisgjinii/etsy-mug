@@ -45,34 +45,61 @@ export function DesignEditor({
   >(null);
 
   const handleImageUpload = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+    (e: React.ChangeChange<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (!file) return;
 
+      // Check file size (max 10MB)
+      const maxSizeMB = 10;
+      if (file.size > maxSizeMB * 1024 * 1024) {
+        console.error(`File too large: ${file.size} bytes`);
+        alert(`File is too large. Maximum size is ${maxSizeMB}MB.`);
+        return;
+      }
+
       const reader = new FileReader();
       reader.onload = (event) => {
-        const src = event.target?.result as string;
-        const img = new Image();
-        img.onload = () => {
-          const aspectRatio = img.width / img.height;
-          const width = 60;
-          const height = width / aspectRatio;
+        try {
+          const src = event.target?.result as string;
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          
+          img.onload = () => {
+            const aspectRatio = img.width / img.height;
+            const width = 60;
+            const height = width / aspectRatio;
 
-          const element: DesignElement = {
-            id: crypto.randomUUID(),
-            type: "image",
-            x: 90,
-            y: 30,
-            width,
-            height,
-            rotation: 0,
-            src,
-            aspectRatio,
+            const element: DesignElement = {
+              id: crypto.randomUUID(),
+              type: "image",
+              x: 90,
+              y: 30,
+              width,
+              height,
+              rotation: 0,
+              src,
+              aspectRatio,
           };
           onAddElement(element);
-        };
-        img.src = src;
+            };
+          
+          img.onerror = () => {
+            console.error("Failed to load image");
+            alert("Failed to load image. Please try another file.");
+          };
+          
+          img.src = src;
+        } catch (error) {
+          console.error("Image upload error:", error);
+          alert("Error uploading image. Please try again.");
+        }
       };
+      
+      reader.onerror = () => {
+        console.error("FileReader error:", reader.error);
+        alert("Error reading file. Please try again.");
+      };
+      
       reader.readAsDataURL(file);
       e.target.value = "";
     },
