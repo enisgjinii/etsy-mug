@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { 
-  Type, 
+  Type as TypeIcon, 
   Image as ImageIcon, 
   ArrowUp, 
   ArrowDown, 

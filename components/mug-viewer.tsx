@@ -27,6 +27,7 @@ interface MugViewerProps {
   isShifted?: boolean;
   isElementDragging?: boolean;
   onDragChange?: (isDragging: boolean) => void;
+  showPrintBounds?: boolean;
 }
 
 interface CeramicMugProps {
@@ -40,6 +41,7 @@ interface CeramicMugProps {
   isShifted?: boolean;
   isElementDragging?: boolean;
   onDragChange?: (isDragging: boolean) => void;
+  showPrintBounds?: boolean;
 }
 
 function CeramicMug({
@@ -53,9 +55,10 @@ function CeramicMug({
   isShifted,
   isElementDragging,
   onDragChange,
+  showPrintBounds = true,
 }: CeramicMugProps) {
   const { scene: originalScene } = useGLTF(modelUrl);
-  const { size } = useThree();
+  const { size, camera } = useThree();
   const groupRef = useRef<THREE.Group>(null);
 
   // Create stable canvas and texture references
@@ -178,6 +181,14 @@ function CeramicMug({
         offCtx.restore();
       }
 
+      if (showPrintBounds) {
+        offCtx.save();
+        offCtx.strokeStyle = "rgba(0, 0, 0, 0.12)";
+        offCtx.lineWidth = 2;
+        offCtx.strokeRect(0, 0, offscreenCanvas.width, offscreenCanvas.height);
+        offCtx.restore();
+      }
+
       // 3. Draw all elements efficiently
       elements.forEach((element) => {
         offCtx.save();
@@ -243,29 +254,28 @@ function CeramicMug({
   const boxSize = useMemo(() => box.getSize(new THREE.Vector3()), [box]);
   const center = useMemo(() => box.getCenter(new THREE.Vector3()), [box]);
 
-  // 2. Get viewport info
-  const { viewport } = useThree();
-
-  // 3. Calculate model properties stably - ZOOM IS FIXED, only position can shift
+  // 2. Calculate model properties stably - zoom does not affect scale
   const scaleFactor = useMemo(() => {
     if (!boxSize.y) return 1;
 
-    const isPortrait = viewport.aspect < 1.0;
-    // Fixed target height - doesn't change based on element selection
-    const targetHeight = Math.round(viewport.height * (isPortrait ? 0.55 : 0.55) * 100) / 100;
+    const isPortrait = size.width / Math.max(1, size.height) < 1.0;
+    const baseDistance = 6;
+    const visibleHeight =
+      2 * baseDistance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const targetHeight = Math.round(visibleHeight * (isPortrait ? 0.55 : 0.55) * 100) / 100;
     return targetHeight / boxSize.y;
-  }, [boxSize.y, viewport.height, viewport.aspect]);
+  }, [boxSize.y, size.width, size.height, camera.fov]);
 
   // Position can shift when UI opens, but only Y position changes
   const position = useMemo((): [number, number, number] => {
     const floorY = -1.2;
-    const isPortrait = viewport.aspect < 1.0;
+    const isPortrait = size.width / Math.max(1, size.height) < 1.0;
     // Shift mug up slightly when controls panel is open on mobile
     const yShift = isShifted && isPortrait ? 0.8 : 0;
     const yPos = Math.round((floorY - box.min.y * scaleFactor + yShift) * 100) / 100;
 
     return [-center.x * scaleFactor, yPos, -center.z * scaleFactor];
-  }, [box.min.y, center, scaleFactor, viewport.aspect, isShifted]);
+  }, [box.min.y, center, scaleFactor, size.width, size.height, isShifted]);
 
   // Apply texture to scene only once or when scene changes
   useLayoutEffect(() => {
@@ -431,11 +441,17 @@ function CameraController({
       maxPolarAngle={Math.PI / 1.8}
       enablePan={true}
       enableZoom={true}
+      screenSpacePanning={true}
       minDistance={4.5}
       maxDistance={30}
       enableDamping={true}
       dampingFactor={0.05}
       target={[0, 0.4, 0]}
+      mouseButtons={{
+        LEFT: THREE.MOUSE.ROTATE,
+        MIDDLE: THREE.MOUSE.DOLLY,
+        RIGHT: THREE.MOUSE.PAN,
+      }}
     />
   );
 }
@@ -477,6 +493,7 @@ export function MugViewer({
   isShifted,
   isElementDragging,
   onDragChange,
+  showPrintBounds = true,
 }: MugViewerProps) {
   const { resolvedTheme } = useTheme();
   const bgColor = resolvedTheme === "dark" ? "#09090b" : "#fafafa";
@@ -487,6 +504,7 @@ export function MugViewer({
       camera={{ position: [0, 1.5, 4.5], fov: 40 }}
       gl={{ preserveDrawingBuffer: true, antialias: true }}
       className="touch-none"
+      onContextMenu={(e) => e.preventDefault()}
     >
       <color attach="background" args={[bgColor]} />
 
@@ -513,6 +531,7 @@ export function MugViewer({
         isShifted={isShifted}
         isElementDragging={isElementDragging}
         onDragChange={onDragChange}
+        showPrintBounds={showPrintBounds}
       />
 
       {/* Shadow */}

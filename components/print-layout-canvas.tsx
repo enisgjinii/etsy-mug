@@ -40,6 +40,7 @@ interface PrintLayoutCanvasProps {
   fixedScale?: number;
   onDragChange?: (isDragging: boolean) => void;
   showDieline?: boolean;
+  onRequestTextEdit?: (id: string) => void;
 }
 
 export interface PrintLayoutCanvasRef {
@@ -56,7 +57,7 @@ const URLImage = ({ src, ...props }: any) => {
 export const PrintLayoutCanvas = forwardRef<
   PrintLayoutCanvasRef,
   PrintLayoutCanvasProps
->(({ elements, selectedElementId, onSelectElement, onUpdateElement, fixedScale, onDragChange, showDieline = false }, ref) => {
+>(({ elements, selectedElementId, onSelectElement, onUpdateElement, fixedScale, onDragChange, showDieline = false, onRequestTextEdit }, ref) => {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<any>(null);
@@ -81,8 +82,12 @@ export const PrintLayoutCanvas = forwardRef<
 
     const updateScale = () => {
       if (containerRef.current) {
-        const containerWidth = containerRef.current.clientWidth - 48;
-        const newScale = Math.min(containerWidth / LAYOUT_WIDTH_MM, 5);
+        const containerWidth = containerRef.current.clientWidth;
+        const containerHeight = containerRef.current.clientHeight;
+        const padding = 16;
+        const widthScale = (containerWidth - padding) / LAYOUT_WIDTH_MM;
+        const heightScale = (containerHeight - padding) / LAYOUT_HEIGHT_MM;
+        const newScale = Math.min(widthScale, heightScale, 5);
         setScale(newScale);
       }
     };
@@ -334,6 +339,14 @@ export const PrintLayoutCanvas = forwardRef<
                       fill={el.color}
                       align={el.textAlign}
                       verticalAlign="middle"
+                      onDblClick={() => {
+                        onSelectElement(el.id);
+                        onRequestTextEdit?.(el.id);
+                      }}
+                      onDblTap={() => {
+                        onSelectElement(el.id);
+                        onRequestTextEdit?.(el.id);
+                      }}
                     // For text, width/height might need special handling if we want wrapping
                     // But typically simple text elements maintain their size or flow
                     />

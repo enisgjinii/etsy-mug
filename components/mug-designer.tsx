@@ -92,11 +92,6 @@ export function MugDesigner() {
   const [isElementDragging, setIsElementDragging] = useState(false);
   const [isMobileView, setIsMobileView] = useState(false);
 
-  const layoutCanvasRef = useRef<{
-    exportLayout: () => Promise<string | null>;
-    exportDielineProof: () => Promise<string | null>;
-  }>(null);
-
   const exportCanvasRef = useRef<{
     exportLayout: () => Promise<string | null>;
     exportDielineProof: () => Promise<string | null>;
@@ -328,6 +323,16 @@ export function MugDesigner() {
 
   const textInputRef = useRef<HTMLInputElement>(null);
 
+  const handleRequestTextEdit = useCallback(
+    (id: string) => {
+      const element = elements.find((el) => el.id === id);
+      if (!element || element.type !== "text") return;
+      setSelectedElementId(id);
+      setTimeout(() => textInputRef.current?.focus(), 50);
+    },
+    [elements]
+  );
+
   const handleAddText = useCallback(() => {
     const newElement: DesignElement = {
       id: crypto.randomUUID(),
@@ -337,7 +342,7 @@ export function MugDesigner() {
       width: 100,
       height: 20,
       rotation: 0,
-      text: "", // Empty text so users are prompted to type
+      text: "Your Text",
       fontFamily: "Geist, sans-serif",
       fontSize: 24,
       fontWeight: "normal",
@@ -411,7 +416,7 @@ export function MugDesigner() {
         // Remove capture attribute to allow gallery selection on mobile
         // Users can still use camera via the gallery picker
         input.style.cssText =
-          "position:fixed;top:-100%;left:-100%;opacity:0;pointer-events:none;";
+          "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;";
         document.body.appendChild(input);
 
         const cleanup = () => {
@@ -438,8 +443,9 @@ export function MugDesigner() {
         // Handle cancel/blur for cleanup
         input.oncancel = cleanup;
 
-        // Trigger click - must be in user gesture context for mobile
-        requestAnimationFrame(() => input.click());
+        // Trigger click in the same gesture for mobile reliability
+        input.value = "";
+        input.click();
       }
     },
     [addElement]
@@ -486,6 +492,7 @@ export function MugDesigner() {
             isShifted={!!selectedElementId}
             isElementDragging={isElementDragging}
             onDragChange={setIsElementDragging}
+            showPrintBounds
           />
 
           {/* Quick Start Panel - Shows when no elements */}
@@ -566,6 +573,26 @@ export function MugDesigner() {
           </div>
         </div>
 
+        {/* Print Layout Preview - Mobile Inline */}
+        <div className="lg:hidden bg-background border-t border-border">
+          <div className="p-2">
+            <h3 className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+              Layout
+            </h3>
+          </div>
+          <div className="h-52 px-2 pb-2">
+            <PrintLayoutCanvas
+              elements={elements}
+              selectedElementId={selectedElementId}
+              onSelectElement={setSelectedElementId}
+              onUpdateElement={updateElement}
+              onDragChange={setIsElementDragging}
+              showDieline={showDieline}
+              onRequestTextEdit={handleRequestTextEdit}
+            />
+          </div>
+        </div>
+
         {/* Print Layout Sidebar - Desktop Only */}
         <div className="hidden lg:flex lg:w-72 bg-background border-l border-border flex-col">
           <div className="p-1.5 border-b border-border">
@@ -577,13 +604,13 @@ export function MugDesigner() {
             {/* Print Layout Canvas */}
             <div className="p-1 border-b border-border">
               <PrintLayoutCanvas
-                ref={layoutCanvasRef}
                 elements={elements}
                 selectedElementId={selectedElementId}
                 onSelectElement={setSelectedElementId}
                 onUpdateElement={updateElement}
                 onDragChange={setIsElementDragging}
                 showDieline={showDieline}
+                onRequestTextEdit={handleRequestTextEdit}
               />
             </div>
 
@@ -608,6 +635,7 @@ export function MugDesigner() {
                 onMoveLayer={moveLayer}
                 onCenter={centerElement}
                 onClose={() => setSelectedElementId(null)}
+                textInputRef={textInputRef}
               />
             )}
           </div>
@@ -653,6 +681,7 @@ export function MugDesigner() {
               onCenter={centerElement}
               onClose={() => setSelectedElementId(null)}
               className="border-t-0"
+              textInputRef={textInputRef}
             />
           </motion.div>
         )}
@@ -679,13 +708,13 @@ export function MugDesigner() {
             <DialogTitle>{t("layout.preview")}</DialogTitle>
           </DialogHeader>
           <PrintLayoutCanvas
-            ref={layoutCanvasRef}
             elements={elements}
             selectedElementId={selectedElementId}
             onSelectElement={setSelectedElementId}
             onUpdateElement={updateElement}
             onDragChange={setIsElementDragging}
             showDieline={showDieline}
+            onRequestTextEdit={handleRequestTextEdit}
           />
         </DialogContent>
       </Dialog>

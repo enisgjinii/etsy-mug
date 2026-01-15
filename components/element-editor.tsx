@@ -1,5 +1,7 @@
 "use client";
 
+import type React from "react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
@@ -33,6 +35,7 @@ interface ElementEditorProps {
   onCenter: (id: string, axis: "h" | "v") => void;
   onClose: () => void;
   className?: string;
+  textInputRef?: React.RefObject<HTMLInputElement>;
 }
 
 export function ElementEditor({
@@ -44,6 +47,7 @@ export function ElementEditor({
   onCenter,
   onClose,
   className,
+  textInputRef,
 }: ElementEditorProps) {
   const isText = element.type === "text";
 
@@ -89,6 +93,7 @@ export function ElementEditor({
       {/* Text Content */}
       {isText && (
         <Input
+          ref={textInputRef}
           value={element.text || ""}
           onChange={(e) => onUpdate(element.id, { text: e.target.value })}
           placeholder="Enter your text here..."
