@@ -262,7 +262,7 @@ function CeramicMug({
     const baseDistance = 6;
     const visibleHeight =
       2 * baseDistance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const targetHeight = Math.round(visibleHeight * (isPortrait ? 0.55 : 0.55) * 100) / 100;
+    const targetHeight = Math.round(visibleHeight * (isPortrait ? 0.4 : 0.55) * 100) / 100;
     return targetHeight / boxSize.y;
   }, [boxSize.y, size.width, size.height, camera.fov]);
 

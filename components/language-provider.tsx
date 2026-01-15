@@ -23,6 +23,16 @@ const translations: Translations = {
     "nav.viewRight": "View Right",
     "nav.toggleLanguage": "Toggle language",
     "nav.toggleTheme": "Toggle theme",
+    "nav.tools": "Tools",
+    "nav.3d": "3D View",
+    "nav.layout": "Layout",
+    "nav.shapes": "Shapes",
+    "nav.grid": "Grid",
+    "nav.dieline": "Dieline",
+    "nav.view": "View",
+    "nav.add": "Add",
+    "nav.settings": "Settings",
+    "nav.edit": "Edit", // For the edit button
 
     // Tools
     "tool.addText": "Add Text",
@@ -146,6 +156,16 @@ const translations: Translations = {
     "nav.viewRight": "Handle Rechts",
     "nav.toggleLanguage": "Sprache ändern",
     "nav.toggleTheme": "Farbschema ändern",
+    "nav.tools": "Werkzeuge",
+    "nav.3d": "3D Ansicht",
+    "nav.layout": "Layout",
+    "nav.shapes": "Formen",
+    "nav.grid": "Raster",
+    "nav.dieline": "Stanzlinie",
+    "nav.view": "Ansicht",
+    "nav.add": "Hinzufügen",
+    "nav.settings": "Einstellungen",
+    "nav.edit": "Bearbeiten", // For the edit button
 
     // Tools
     "tool.addText": "Text hinzufügen",

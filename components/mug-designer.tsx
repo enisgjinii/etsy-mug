@@ -27,6 +27,11 @@ import {
   Grid3X3,
   Layers,
   Ruler,
+  Plus,
+  Settings,
+  X,
+  Palette,
+  Shapes,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -35,7 +40,14 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -83,7 +95,6 @@ export function MugDesigner() {
     etsyOrderNumber: "",
   });
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [showPrintLayout, setShowPrintLayout] = useState(true); // Show print layout by default on desktop
   const [showOrderInfo, setShowOrderInfo] = useState(false);
   const [gridMode, setGridMode] = useState<"none" | "texture" | "3d">("3d");
   const [showDieline, setShowDieline] = useState(false);
@@ -91,6 +102,8 @@ export function MugDesigner() {
   const [isAnimating, setIsAnimating] = useState(false);
   const [isElementDragging, setIsElementDragging] = useState(false);
   const [isMobileView, setIsMobileView] = useState(false);
+  const [mobileTab, setMobileTab] = useState<"3d" | "layout">("3d");
+  const [isMobileEditorOpen, setIsMobileEditorOpen] = useState(false);
 
   const exportCanvasRef = useRef<{
     exportLayout: () => Promise<string | null>;
@@ -352,8 +365,10 @@ export function MugDesigner() {
     };
     addElement(newElement);
     // Auto-focus text input after a brief delay for the controls panel to appear
-    setTimeout(() => textInputRef.current?.focus(), 100);
-  }, [addElement]);
+    if (!isMobileView) {
+      setTimeout(() => textInputRef.current?.focus(), 100);
+    }
+  }, [addElement, isMobileView]);
 
   const addGraphic = useCallback(
     (src?: string) => {
@@ -453,6 +468,12 @@ export function MugDesigner() {
 
   const selectedElement = elements.find((el) => el.id === selectedElementId);
 
+  useEffect(() => {
+    if (!selectedElementId) {
+      setIsMobileEditorOpen(false);
+    }
+  }, [selectedElementId]);
+
   const handleShowTutorial = useCallback(() => {
     // Simple alert for now instead of complex onboarding
     alert(
@@ -465,47 +486,83 @@ export function MugDesigner() {
     setDrawerDefaultTab("shapes");
   }, []);
 
+  const handleViewPrintLayout = useCallback(() => {
+    if (isMobileView) {
+      setMobileTab("layout");
+    }
+  }, [isMobileView]);
+
   const [drawerDefaultTab, setDrawerDefaultTab] = useState<"tools" | "shapes">(
     "tools"
   );
 
   return (
     <div className="h-[100dvh] w-screen flex flex-col bg-background overflow-hidden">
-      {/* Header Removed - UI consolidated to bottom */}
+      {/* Mobile Header */}
+      <div className="lg:hidden sticky top-0 z-50 bg-background/90 backdrop-blur border-b border-border">
+        <div className="flex items-center justify-center py-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/JTL Logo.png"
+            alt="JTL Logo"
+            className="h-6 w-auto object-contain opacity-90 dark:brightness-0 dark:invert"
+          />
+        </div>
+      </div>
 
       {/* Main Content - 3D Viewer + Print Layout Side by Side on Desktop */}
       <div className="flex-1 relative bg-muted flex flex-col lg:flex-row overflow-hidden">
         {/* 3D Viewer - Full on mobile, left side on desktop */}
         <div className="flex-1 relative lg:flex-[2]">
-          <MugViewer
-            elements={elements}
-            colors={FIXED_MUG_COLORS}
-            viewAngle={viewAngle}
-            setViewAngle={setViewAngle}
-            isAnimating={isAnimating}
-            modelUrl="/Cup (1).glb"
-            onUpdateElement={updateElement}
-            selectedElementId={selectedElementId}
-            onSelectElement={setSelectedElementId}
-            showGrid={gridMode === "texture"}
-            showSceneGrid={gridMode === "3d"}
-            isShifted={!!selectedElementId}
-            isElementDragging={isElementDragging}
-            onDragChange={setIsElementDragging}
-            showPrintBounds
-          />
+          {(!isMobileView || mobileTab === "3d") && (
+            <MugViewer
+              elements={elements}
+              colors={FIXED_MUG_COLORS}
+              viewAngle={viewAngle}
+              setViewAngle={setViewAngle}
+              isAnimating={isAnimating}
+              modelUrl="/Cup (1).glb"
+              onUpdateElement={updateElement}
+              selectedElementId={selectedElementId}
+              onSelectElement={setSelectedElementId}
+              showGrid={gridMode === "texture"}
+              showSceneGrid={gridMode === "3d"}
+              isShifted={!!selectedElementId}
+              isElementDragging={isElementDragging}
+              onDragChange={setIsElementDragging}
+              showPrintBounds
+            />
+          )}
 
-          {/* Quick Start Panel - Shows when no elements */}
-          <QuickStartPanel
-            onAddText={handleAddText}
-            onAddImage={() => addGraphic()}
-            onOpenShapes={handleOpenShapes}
-            onShowTutorial={handleShowTutorial}
-            isVisible={elements.length === 0}
-          />
+          {isMobileView && mobileTab === "layout" && (
+            <div className="h-full w-full p-3">
+              <div className="h-full bg-background border border-border rounded-lg overflow-hidden">
+                <PrintLayoutCanvas
+                  elements={elements}
+                  selectedElementId={selectedElementId}
+                  onSelectElement={setSelectedElementId}
+                  onUpdateElement={updateElement}
+                  onDragChange={setIsElementDragging}
+                  showDieline={showDieline}
+                  onRequestTextEdit={handleRequestTextEdit}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Quick Start Panel - Desktop Only */}
+          {!isMobileView && (!isMobileView || mobileTab === "3d") ? (
+            <QuickStartPanel
+              onAddText={handleAddText}
+              onAddImage={() => addGraphic()}
+              onOpenShapes={handleOpenShapes}
+              onShowTutorial={handleShowTutorial}
+              isVisible={elements.length === 0}
+            />
+          ) : null}
 
           {/* Brand Logo - Top Left */}
-          <div className="absolute top-4 left-4 z-50 pointer-events-none select-none">
+          <div className="hidden lg:block absolute top-4 left-4 z-50 pointer-events-none select-none">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/JTL Logo.png"
@@ -515,7 +572,7 @@ export function MugDesigner() {
           </div>
 
           {/* Global Controls - Top Right */}
-          <div className="absolute top-3 right-3 z-50 flex items-center gap-1 p-1 bg-background/80 backdrop-blur border rounded-full shadow-sm">
+          <div className="hidden lg:flex absolute top-3 right-3 z-50 items-center gap-1 p-1 bg-background/80 backdrop-blur border rounded-full shadow-sm">
             <LanguageToggle />
             <Button
               variant="ghost"
@@ -573,26 +630,6 @@ export function MugDesigner() {
           </div>
         </div>
 
-        {/* Print Layout Preview - Mobile Inline */}
-        <div className="lg:hidden bg-background border-t border-border">
-          <div className="p-2">
-            <h3 className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
-              Layout
-            </h3>
-          </div>
-          <div className="h-52 px-2 pb-2">
-            <PrintLayoutCanvas
-              elements={elements}
-              selectedElementId={selectedElementId}
-              onSelectElement={setSelectedElementId}
-              onUpdateElement={updateElement}
-              onDragChange={setIsElementDragging}
-              showDieline={showDieline}
-              onRequestTextEdit={handleRequestTextEdit}
-            />
-          </div>
-        </div>
-
         {/* Print Layout Sidebar - Desktop Only */}
         <div className="hidden lg:flex lg:w-72 bg-background border-l border-border flex-col">
           <div className="p-1.5 border-b border-border">
@@ -643,35 +680,177 @@ export function MugDesigner() {
       </div>
 
       {/* Enhanced Bottom Toolbar */}
-      <div className="w-full flex items-center justify-center p-2 bg-background border-t border-border z-40">
-        <EnhancedToolbar
-          onAddText={handleAddText}
-          onAddImage={() => addGraphic()}
-          onOpenShapes={handleOpenShapes}
-          onUndo={undo}
-          onRedo={redo}
-          onToggleGrid={cycleGridMode}
-          onToggleDieline={() => setShowDieline(!showDieline)}
-          onViewPrintLayout={() => setShowPrintLayout(true)}
-          onExport={handleExport}
-          onShowTutorial={handleShowTutorial}
-          canUndo={historyIndex > 0}
-          canRedo={historyIndex < history.length - 1}
-          showGrid={gridMode !== "none"}
-          showDieline={showDieline}
-        />
+      <div className="w-full flex items-center justify-center bg-background border-t border-border z-40 pb-safe">
+        {isMobileView ? (
+          <div className="w-full overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-2 px-4 py-2 min-w-max">
+              <Button
+                variant={mobileTab === "3d" ? "secondary" : "ghost"}
+                className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted"
+                onClick={() => setMobileTab("3d")}
+              >
+                <RotateCcw className="h-5 w-5" />
+                <span className="text-[10px] font-medium">{t("nav.3d")}</span>
+              </Button>
+
+              <Button
+                variant={mobileTab === "layout" ? "secondary" : "ghost"}
+                className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted"
+                onClick={() => setMobileTab("layout")}
+              >
+                <Layers className="h-5 w-5" />
+                <span className="text-[10px] font-medium">{t("nav.layout")}</span>
+              </Button>
+
+              <div className="w-px h-8 bg-border mx-1" />
+
+              <Button
+                variant="ghost"
+                className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted"
+                onClick={handleAddText}
+              >
+                <Type className="h-5 w-5" />
+                <span className="text-[10px] font-medium">{t("tool.addText")}</span>
+              </Button>
+
+              <Button
+                variant="ghost"
+                className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted"
+                onClick={() => addGraphic()}
+              >
+                <ImagePlus className="h-5 w-5" />
+                <span className="text-[10px] font-medium">{t("tool.addImage")}</span>
+              </Button>
+
+              <Button
+                variant="ghost"
+                className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted"
+                onClick={handleOpenShapes}
+              >
+                <Shapes className="h-5 w-5" />
+                <span className="text-[10px] font-medium">{t("nav.shapes")}</span>
+              </Button>
+
+              <div className="w-px h-8 bg-border mx-1" />
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted">
+                    <Settings className="h-5 w-5" />
+                    <span className="text-[10px] font-medium">{t("nav.settings")}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="top" className="w-64 p-2 mb-2">
+                  <div className="flex flex-col gap-1">
+                    <Button variant="ghost" className="justify-between h-10 w-full" onClick={cycleGridMode}>
+                      <span className="flex items-center gap-2">
+                        <Grid3X3 className="h-4 w-4" /> {t("nav.grid")}
+                      </span>
+                      <span className="text-xs text-muted-foreground capitalize">{gridMode}</span>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="justify-between h-10 w-full"
+                      onClick={() => setShowDieline(!showDieline)}
+                    >
+                      <span className="flex items-center gap-2">
+                        <Ruler className="h-4 w-4" /> {t("nav.dieline")}
+                      </span>
+                      {showDieline && <Check className="h-3 w-3" />}
+                    </Button>
+                    <div className="h-px bg-border my-1" />
+                    <div className="flex items-center justify-between px-2 h-10">
+                      <span className="text-sm">{t("nav.toggleLanguage")}</span>
+                      <LanguageToggle />
+                    </div>
+                    <div className="flex items-center justify-between px-2 h-10">
+                      <span className="text-sm">{t("nav.toggleTheme")}</span>
+                      <ModeToggle />
+                    </div>
+                  </div>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <Button
+                variant="ghost"
+                className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted text-green-600"
+                onClick={handleExport}
+              >
+                <Check className="h-5 w-5" />
+                <span className="text-[10px] font-medium">{t("nav.export")}</span>
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <EnhancedToolbar
+            onAddText={handleAddText}
+            onAddImage={() => addGraphic()}
+            onOpenShapes={handleOpenShapes}
+            onUndo={undo}
+            onRedo={redo}
+            onToggleGrid={cycleGridMode}
+            onToggleDieline={() => setShowDieline(!showDieline)}
+            onViewPrintLayout={handleViewPrintLayout}
+            onExport={handleExport}
+            onShowTutorial={handleShowTutorial}
+            canUndo={historyIndex > 0}
+            canRedo={historyIndex < history.length - 1}
+            showGrid={gridMode !== "none"}
+            showDieline={showDieline}
+          />
+        )}
       </div>
 
-      {/* Element Controls - Mobile Bottom Sheet */}
-      <AnimatePresence>
-        {selectedElement && (
-          <motion.div
-            initial={{ y: "100%", opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: "100%", opacity: 0 }}
-            transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 lg:hidden bg-background border-t border-border rounded-t-xl shadow-lg max-h-[70vh] overflow-y-auto z-50"
-          >
+      {/* Element Controls - Mobile Compact Bar */}
+      {isMobileView && selectedElement && (
+        <div className="fixed bottom-[72px] left-0 right-0 px-3 z-50">
+          <div className="bg-background/95 backdrop-blur border border-border rounded-full shadow-lg px-3 py-2 flex items-center gap-2">
+            <div className="flex-1 min-w-0 text-xs font-medium truncate">
+              {selectedElement.type === "text" ? selectedElement.text || t("nav.text") : t("nav.image")}
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7 text-[10px]"
+              onClick={() => setIsMobileEditorOpen(true)}
+            >
+              {t("nav.edit")}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              onClick={() => duplicateElement(selectedElement.id)}
+            >
+              <Copy className="h-3 w-3" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-destructive"
+              onClick={() => deleteElement(selectedElement.id)}
+            >
+              <Trash2 className="h-3 w-3" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              onClick={() => setSelectedElementId(null)}
+            >
+              <Menu className="h-3 w-3 rotate-90" />
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Element Controls - Mobile Edit Dialog */}
+      <Dialog open={isMobileEditorOpen && isMobileView} onOpenChange={setIsMobileEditorOpen}>
+        <DialogContent className="max-w-[95vw] max-h-[90vh] overflow-auto">
+          <DialogHeader>
+            <DialogTitle>{t("nav.edit")}</DialogTitle>
+          </DialogHeader>
+          {selectedElement && (
             <ElementEditor
               element={selectedElement}
               onUpdate={updateElement}
@@ -679,13 +858,13 @@ export function MugDesigner() {
               onDelete={deleteElement}
               onMoveLayer={moveLayer}
               onCenter={centerElement}
-              onClose={() => setSelectedElementId(null)}
+              onClose={() => setIsMobileEditorOpen(false)}
               className="border-t-0"
               textInputRef={textInputRef}
             />
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Design Drawer */}
       <DesignDrawer
@@ -696,28 +875,10 @@ export function MugDesigner() {
         }}
         onAddText={handleAddText}
         onAddImage={addGraphic}
-        onViewPrintLayout={() => setShowPrintLayout(true)}
+        onViewPrintLayout={handleViewPrintLayout}
         onViewOrderInfo={() => setShowOrderInfo(true)}
         defaultTab={drawerDefaultTab}
       />
-
-      {/* Print Layout Modal - Mobile Only */}
-      <Dialog open={showPrintLayout && isMobileView} onOpenChange={setShowPrintLayout}>
-        <DialogContent className="max-w-[95vw] max-h-[95vh] overflow-auto">
-          <DialogHeader>
-            <DialogTitle>{t("layout.preview")}</DialogTitle>
-          </DialogHeader>
-          <PrintLayoutCanvas
-            elements={elements}
-            selectedElementId={selectedElementId}
-            onSelectElement={setSelectedElementId}
-            onUpdateElement={updateElement}
-            onDragChange={setIsElementDragging}
-            showDieline={showDieline}
-            onRequestTextEdit={handleRequestTextEdit}
-          />
-        </DialogContent>
-      </Dialog>
 
       {/* Order Info Modal */}
       <Dialog open={showOrderInfo} onOpenChange={setShowOrderInfo}>
