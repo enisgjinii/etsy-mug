@@ -7,5 +7,16 @@ import {
 } from "next-themes";
 
 export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
-  return <NextThemesProvider {...props}>{children}</NextThemesProvider>;
+  return (
+    <NextThemesProvider
+      {...props}
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      storageKey="etsy-mug-theme"
+      themes={["light", "dark", "system"]}
+    >
+      {children}
+    </NextThemesProvider>
+  );
 }

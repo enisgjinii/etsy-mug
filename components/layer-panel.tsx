@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { DesignElement } from "@/lib/types";
+import { useTranslation } from "@/components/language-provider";
 
 interface LayerPanelProps {
   elements: DesignElement[];
@@ -31,10 +32,12 @@ export function LayerPanel({
   onDeleteElement,
   className,
 }: LayerPanelProps) {
+  const { t } = useTranslation();
+
   if (elements.length === 0) {
     return (
       <div className={cn("p-2 text-center text-muted-foreground text-xs", className)}>
-        No elements
+        {t("control.noElements")}
       </div>
     );
   }
@@ -65,7 +68,7 @@ export function LayerPanel({
             )}
             
             <div className="flex-1 min-w-0 truncate">
-              {element.type === "text" ? element.text || "Text" : "Image"}
+              {element.type === "text" ? element.text || t("control.type.text") : t("control.type.image")}
             </div>
 
             {isSelected && (

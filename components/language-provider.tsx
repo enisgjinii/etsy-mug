@@ -30,6 +30,7 @@ const translations: Translations = {
     "nav.grid": "Grid",
     "nav.dieline": "Dieline",
     "nav.view": "View",
+    "nav.viewAngle": "View Angle",
     "nav.add": "Add",
     "nav.settings": "Settings",
     "nav.edit": "Edit", // For the edit button
@@ -54,7 +55,7 @@ const translations: Translations = {
     "control.align": "Alignment",
     "control.style": "Style",
     "control.size": "Size",
-    "control.layers": "Layer Order",
+    "control.layers": "Layers",
     "control.bold": "Bold",
     "control.italic": "Italic",
     "control.left": "Left",
@@ -152,8 +153,8 @@ const translations: Translations = {
     "nav.reset": "Design zurücksetzen",
     "nav.resetConfirm": "Design zurücksetzen?",
     "nav.export": "Design exportieren",
-    "nav.viewLeft": "Handle Links",
-    "nav.viewRight": "Handle Rechts",
+    "nav.viewLeft": "Griff links",
+    "nav.viewRight": "Griff rechts",
     "nav.toggleLanguage": "Sprache ändern",
     "nav.toggleTheme": "Farbschema ändern",
     "nav.tools": "Werkzeuge",
@@ -163,9 +164,10 @@ const translations: Translations = {
     "nav.grid": "Raster",
     "nav.dieline": "Stanzlinie",
     "nav.view": "Ansicht",
+    "nav.viewAngle": "Ansichtswinkel",
     "nav.add": "Hinzufügen",
     "nav.settings": "Einstellungen",
-    "nav.edit": "Bearbeiten", // For the edit button
+    "nav.edit": "Bearbeiten",
 
     // Tools
     "tool.addText": "Text hinzufügen",
@@ -254,6 +256,9 @@ const translations: Translations = {
     "layout.grid3D": "3D-Bodenraster anzeigen",
     "layout.gridOff": "Raster aus",
     "layout.defaultText": "Dein Text",
+    "layout.graphics": "Grafiken",
+    "layout.shapes": "Formen",
+    "layout.upload": "Bild hochladen",
     "layout.controls":
       "Elemente zum Verschieben ziehen • Eckpunkte zum Skalieren nutzen • Die blaue gestrichelte Linie zeigt den Sicherheitsbereich (5mm Rand)",
     "layout.dimensions":

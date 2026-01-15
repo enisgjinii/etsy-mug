@@ -87,8 +87,6 @@ function CeramicMug({
     }
   }, []);
 
-
-
   // Use a map to cache loaded images so we don't reload/decode them on every frame
   const imageCache = useRef<Map<string, HTMLImageElement>>(new Map());
 
@@ -141,11 +139,21 @@ function CeramicMug({
       // Draw Grid if enabled
       if (showGrid) {
         offCtx.save();
-        offCtx.strokeStyle = "rgba(0, 0, 0, 0.2)";
+
+        // Theme-aware grid colors
+        const isDarkTheme = document.documentElement.classList.contains("dark");
+        const gridColor = isDarkTheme
+          ? "rgba(255, 255, 255, 0.15)"
+          : "rgba(0, 0, 0, 0.25)";
+        const centerGridColor = isDarkTheme
+          ? "rgba(255, 255, 255, 0.35)"
+          : "rgba(0, 0, 0, 0.5)";
+
+        offCtx.strokeStyle = gridColor;
         offCtx.lineWidth = 2;
 
         const cols = 12; // 20mm grid roughly
-        const rows = 5;  // 20mm grid roughly
+        const rows = 5; // 20mm grid roughly
         const cellW = offscreenCanvas.width / cols;
         const cellH = offscreenCanvas.height / rows;
 
@@ -165,15 +173,19 @@ function CeramicMug({
           offCtx.stroke();
         }
 
-        // Center lines helpers (bold)
-        offCtx.strokeStyle = "rgba(0, 0, 0, 0.4)";
+        // Enhanced center lines with better visibility
+        offCtx.strokeStyle = centerGridColor;
         offCtx.lineWidth = 4;
-        offCtx.beginPath(); // V center
+        offCtx.setLineDash([]);
+
+        // Vertical center line
+        offCtx.beginPath();
         offCtx.moveTo(offscreenCanvas.width / 2, 0);
         offCtx.lineTo(offscreenCanvas.width / 2, offscreenCanvas.height);
         offCtx.stroke();
 
-        offCtx.beginPath(); // H center
+        // Horizontal center line
+        offCtx.beginPath();
         offCtx.moveTo(0, offscreenCanvas.height / 2);
         offCtx.lineTo(offscreenCanvas.width, offscreenCanvas.height / 2);
         offCtx.stroke();
@@ -214,8 +226,9 @@ function CeramicMug({
             );
           }
         } else if (element.type === "text" && element.text) {
-          offCtx.font = `${element.fontStyle || "normal"} ${element.fontWeight || "normal"} ${(element.fontSize || 16) * scaleY
-            }px ${element.fontFamily || "Geist, sans-serif"}`;
+          offCtx.font = `${element.fontStyle || "normal"} ${element.fontWeight || "normal"} ${
+            (element.fontSize || 16) * scaleY
+          }px ${element.fontFamily || "Geist, sans-serif"}`;
           offCtx.fillStyle = element.color || "#000000";
           offCtx.textAlign = element.textAlign || "left";
           offCtx.textBaseline = "middle";
@@ -260,11 +273,13 @@ function CeramicMug({
 
     const isPortrait = size.width / Math.max(1, size.height) < 1.0;
     const baseDistance = 6;
+    const fov = camera instanceof THREE.PerspectiveCamera ? camera.fov : 75;
     const visibleHeight =
-      2 * baseDistance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const targetHeight = Math.round(visibleHeight * (isPortrait ? 0.4 : 0.45) * 100) / 100;
+      2 * baseDistance * Math.tan(THREE.MathUtils.degToRad(fov / 2));
+    const targetHeight =
+      Math.round(visibleHeight * (isPortrait ? 0.4 : 0.45) * 100) / 100;
     return targetHeight / boxSize.y;
-  }, [boxSize.y, size.width, size.height, camera.fov]);
+  }, [boxSize.y, size.width, size.height, camera]);
 
   // Position can shift when UI opens, but only Y position changes
   const position = useMemo((): [number, number, number] => {
@@ -272,7 +287,8 @@ function CeramicMug({
     const isPortrait = size.width / Math.max(1, size.height) < 1.0;
     // Shift mug up slightly when controls panel is open on mobile
     const yShift = isShifted && isPortrait ? 0.8 : 0;
-    const yPos = Math.round((floorY - box.min.y * scaleFactor + yShift) * 100) / 100;
+    const yPos =
+      Math.round((floorY - box.min.y * scaleFactor + yShift) * 100) / 100;
 
     return [-center.x * scaleFactor, yPos, -center.z * scaleFactor];
   }, [box.min.y, center, scaleFactor, size.width, size.height, isShifted]);
@@ -458,7 +474,7 @@ function CameraController({
 
 function TexturedFloor() {
   const texture = useMemo(() => {
-    const tex = new THREE.TextureLoader().load('/wood-texture.png');
+    const tex = new THREE.TextureLoader().load("/wood-texture.png");
     tex.wrapS = THREE.ClampToEdgeWrapping;
     tex.wrapT = THREE.ClampToEdgeWrapping;
     tex.repeat.set(1, 1);
@@ -469,11 +485,7 @@ function TexturedFloor() {
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.5, 0]} receiveShadow>
       <planeGeometry args={[12, 12]} />
-      <meshStandardMaterial
-        map={texture}
-        roughness={0.8}
-        metalness={0.1}
-      />
+      <meshStandardMaterial map={texture} roughness={0.8} metalness={0.1} />
     </mesh>
   );
 }
@@ -498,6 +510,22 @@ export function MugViewer({
   const { resolvedTheme } = useTheme();
   const bgColor = resolvedTheme === "dark" ? "#09090b" : "#fafafa";
 
+  // Theme-aware lighting configuration
+  const lightingConfig =
+    resolvedTheme === "dark"
+      ? {
+          ambientIntensity: 0.3,
+          directionalIntensity: [0.5, 0.3, 0.2],
+          environmentIntensity: 0.3,
+          shadowOpacity: 0.4,
+        }
+      : {
+          ambientIntensity: 0.6,
+          directionalIntensity: [0.8, 0.5, 0.3],
+          environmentIntensity: 0.6,
+          shadowOpacity: 0.2,
+        };
+
   return (
     <Canvas
       shadows
@@ -508,16 +536,28 @@ export function MugViewer({
     >
       <color attach="background" args={[bgColor]} />
 
-      {/* Balanced Lighting Setup */}
-      <ambientLight intensity={0.5} />
+      {/* Theme-aware Lighting Setup */}
+      <ambientLight intensity={lightingConfig.ambientIntensity} />
 
-      {/* Three-point soft lighting */}
-      <directionalLight position={[5, 10, 5]} intensity={0.7} />
-      <directionalLight position={[-5, 5, 5]} intensity={0.4} />
-      <directionalLight position={[0, 5, -5]} intensity={0.3} />
+      {/* Three-point soft lighting with theme adaptation */}
+      <directionalLight
+        position={[5, 10, 5]}
+        intensity={lightingConfig.directionalIntensity[0]}
+      />
+      <directionalLight
+        position={[-5, 5, 5]}
+        intensity={lightingConfig.directionalIntensity[1]}
+      />
+      <directionalLight
+        position={[0, 5, -5]}
+        intensity={lightingConfig.directionalIntensity[2]}
+      />
 
-      {/* Subtle Environment for surface feel */}
-      <Environment preset="city" environmentIntensity={0.5} />
+      {/* Theme-adaptive Environment */}
+      <Environment
+        preset={resolvedTheme === "dark" ? "night" : "city"}
+        environmentIntensity={lightingConfig.environmentIntensity}
+      />
 
       {/* Mug */}
       <CeramicMug
@@ -534,10 +574,10 @@ export function MugViewer({
         showPrintBounds={showPrintBounds}
       />
 
-      {/* Shadow */}
+      {/* Theme-aware Shadow */}
       <ContactShadows
         position={[0, isShifted ? 0.31 : -0.5, 0]}
-        opacity={0.3}
+        opacity={lightingConfig.shadowOpacity}
         scale={8}
         blur={2}
         far={4}

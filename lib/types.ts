@@ -201,12 +201,12 @@ export const SAFE_MARGIN_MM = 3; // Reduced safe zone margin to use more printab
 export const HANDLE_ZONE_START_MM = 100; // Horizontal start of handle obstruction zone
 export const HANDLE_ZONE_END_MM = 140; // Horizontal end of handle obstruction zone
 
-// Dieline colors (industry standard)
+// Dieline colors (enhanced for better visibility)
 export const DIELINE_COLORS = {
-  cutLine: "#FF00FF", // Magenta - cut/trim line
-  safeZone: "#00FF00", // Green - safe area for important content
-  bleedArea: "#00BFFF", // Cyan - bleed extension
-  handleZone: "rgba(255, 0, 0, 0.12)", // Red tint - handle obstruction
-  registrationMark: "#000000", // Black - alignment marks
-  ruler: "#666666", // Gray - dimension annotations
+  cutLine: "#FF1493", // Deep Pink - more visible cut/trim line
+  safeZone: "#00C853", // Dark Green - better contrast safe area
+  bleedArea: "#00ACC1", // Dark Cyan - more visible bleed extension
+  handleZone: "rgba(244, 67, 54, 0.15)", // Enhanced red tint - handle obstruction
+  registrationMark: "#212121", // Dark Gray - better visibility alignment marks
+  ruler: "#424242", // Medium Gray - clearer dimension annotations
 };

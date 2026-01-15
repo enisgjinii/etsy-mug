@@ -32,6 +32,11 @@ import {
   X,
   Palette,
   Shapes,
+  Undo2,
+  Redo2,
+  Download,
+  Eye,
+  Monitor,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -84,7 +89,7 @@ export function MugDesigner() {
   const { t } = useTranslation();
   const [elements, setElements] = useState<DesignElement[]>([]);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(
-    null
+    null,
   );
   const [history, setHistory] = useState<DesignElement[][]>([[]]);
   const [historyIndex, setHistoryIndex] = useState(0);
@@ -110,6 +115,8 @@ export function MugDesigner() {
     exportDielineProof: () => Promise<string | null>;
   }>(null);
 
+  const textInputRef = useRef<HTMLInputElement | null>(null);
+
   // Check if this is the user's first visit and show order prompt
   useEffect(() => {
     const hasVisited = localStorage.getItem("mug-designer-visited");
@@ -121,7 +128,7 @@ export function MugDesigner() {
     const updateScreenSize = () => {
       setIsMobileView(window.innerWidth < 1024);
     };
-    
+
     updateScreenSize();
     window.addEventListener("resize", updateScreenSize);
     return () => window.removeEventListener("resize", updateScreenSize);
@@ -137,7 +144,7 @@ export function MugDesigner() {
       });
       setHistoryIndex((prev) => Math.min(prev + 1, 49));
     },
-    [historyIndex]
+    [historyIndex],
   );
 
   // Undo function
@@ -166,7 +173,7 @@ export function MugDesigner() {
       setElements(newElements);
       saveToHistory(newElements);
     },
-    [saveToHistory]
+    [saveToHistory],
   );
 
   const tipShownRef = useRef(false);
@@ -182,17 +189,17 @@ export function MugDesigner() {
 
       setSelectedElementId(element.id);
     },
-    [elements, updateElements, t, orderInfo]
+    [elements, updateElements, t, orderInfo],
   );
 
   const updateElement = useCallback(
     (id: string, updates: Partial<DesignElement>) => {
       const newElements = elements.map((el) =>
-        el.id === id ? { ...el, ...updates } : el
+        el.id === id ? { ...el, ...updates } : el,
       );
       updateElements(newElements);
     },
-    [elements, updateElements]
+    [elements, updateElements],
   );
 
   const deleteElement = useCallback(
@@ -201,7 +208,7 @@ export function MugDesigner() {
       updateElements(newElements);
       setSelectedElementId(null);
     },
-    [elements, updateElements]
+    [elements, updateElements],
   );
 
   const duplicateElement = useCallback(
@@ -217,7 +224,7 @@ export function MugDesigner() {
         addElement(newElement);
       }
     },
-    [elements, addElement]
+    [elements, addElement],
   );
 
   const moveLayer = useCallback(
@@ -235,7 +242,7 @@ export function MugDesigner() {
       ];
       updateElements(newElements);
     },
-    [elements, updateElements]
+    [elements, updateElements],
   );
 
   const centerElement = useCallback(
@@ -250,7 +257,7 @@ export function MugDesigner() {
         updateElement(id, { y: (100 - element.height) / 2 });
       }
     },
-    [elements, updateElement]
+    [elements, updateElement],
   );
 
   const resetDesign = useCallback(() => {
@@ -334,16 +341,13 @@ export function MugDesigner() {
     showDieline,
   ]);
 
-  const textInputRef = useRef<HTMLInputElement>(null);
-
   const handleRequestTextEdit = useCallback(
     (id: string) => {
       const element = elements.find((el) => el.id === id);
       if (!element || element.type !== "text") return;
       setSelectedElementId(id);
-      setTimeout(() => textInputRef.current?.focus(), 50);
     },
-    [elements]
+    [elements],
   );
 
   const handleAddText = useCallback(() => {
@@ -355,7 +359,7 @@ export function MugDesigner() {
       width: 100,
       height: 20,
       rotation: 0,
-      text: "Your Text",
+      text: "",
       fontFamily: "Geist, sans-serif",
       fontSize: 24,
       fontWeight: "normal",
@@ -364,11 +368,7 @@ export function MugDesigner() {
       textAlign: "center",
     };
     addElement(newElement);
-    // Auto-focus text input after a brief delay for the controls panel to appear
-    if (!isMobileView) {
-      setTimeout(() => textInputRef.current?.focus(), 100);
-    }
-  }, [addElement, isMobileView]);
+  }, [addElement]);
 
   const addGraphic = useCallback(
     (src?: string) => {
@@ -463,7 +463,7 @@ export function MugDesigner() {
         input.click();
       }
     },
-    [addElement]
+    [addElement],
   );
 
   const selectedElement = elements.find((el) => el.id === selectedElementId);
@@ -477,7 +477,7 @@ export function MugDesigner() {
   const handleShowTutorial = useCallback(() => {
     // Simple alert for now instead of complex onboarding
     alert(
-      "Keyboard shortcuts:\n• Ctrl+Z: Undo\n• Ctrl+Y: Redo\n• Ctrl+D: Duplicate\n• Delete: Remove\n• G: Toggle grid\n• D: Toggle dieline"
+      "Keyboard shortcuts:\n• Ctrl+Z: Undo\n• Ctrl+Y: Redo\n• Ctrl+D: Duplicate\n• Delete: Remove\n• G: Toggle grid\n• D: Toggle dieline",
     );
   }, []);
 
@@ -493,7 +493,7 @@ export function MugDesigner() {
   }, [isMobileView]);
 
   const [drawerDefaultTab, setDrawerDefaultTab] = useState<"tools" | "shapes">(
-    "tools"
+    "tools",
   );
 
   return (
@@ -550,8 +550,8 @@ export function MugDesigner() {
             </div>
           )}
 
-          {/* Quick Start Panel - Desktop Only */}
-          {!isMobileView && (!isMobileView || mobileTab === "3d") ? (
+          {/* Quick Start Panel - Desktop Only - Removed */}
+          {/* {!isMobileView && (!isMobileView || mobileTab === "3d") ? (
             <QuickStartPanel
               onAddText={handleAddText}
               onAddImage={() => addGraphic()}
@@ -559,7 +559,7 @@ export function MugDesigner() {
               onShowTutorial={handleShowTutorial}
               isVisible={elements.length === 0}
             />
-          ) : null}
+          ) : null} */}
 
           {/* Brand Logo - Top Left */}
           <div className="hidden lg:block absolute top-4 left-4 z-50 pointer-events-none select-none">
@@ -571,110 +571,183 @@ export function MugDesigner() {
             />
           </div>
 
-          {/* Global Controls - Top Right */}
-          <div className="hidden lg:flex absolute top-3 right-3 z-50 items-center gap-1 p-1 bg-background/80 backdrop-blur border rounded-full shadow-sm">
-            <LanguageToggle />
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setViewAngle(225)}
-              className={cn(
-                "h-7 w-7 rounded-full",
-                viewAngle === 225 ? "bg-accent" : ""
-              )}
-            >
-              <span className="text-xs font-mono">L</span>
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setViewAngle(45)}
-              className={cn(
-                "h-7 w-7 rounded-full",
-                viewAngle === 45 ? "bg-accent" : ""
-              )}
-            >
-              <span className="text-xs font-mono">R</span>
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={cycleGridMode}
-              className={cn(
-                "h-7 w-7 rounded-full",
-                gridMode !== "none" ? "bg-accent" : ""
-              )}
-            >
-              <Grid3X3 className="w-4 h-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setShowDieline(!showDieline)}
-              className={cn(
-                "h-7 w-7 rounded-full",
-                showDieline ? "bg-pink-500/20 text-pink-500" : ""
-              )}
-            >
-              <Ruler className="w-4 h-4" />
-            </Button>
-            <ModeToggle />
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={resetDesign}
-              className="h-7 w-7 text-muted-foreground hover:text-destructive rounded-full"
-            >
-              <RotateCcw className="w-4 h-4" />
-            </Button>
-          </div>
+          {/* Global Controls - Top Right - Moved to Sidebar */}
         </div>
 
         {/* Print Layout Sidebar - Desktop Only */}
-        <div className="hidden lg:flex lg:w-72 bg-background border-l border-border flex-col">
-          <div className="p-1.5 border-b border-border">
-            <h3 className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">
-              Layout
-            </h3>
-          </div>
-          <div className="flex-1 overflow-auto">
-            {/* Print Layout Canvas */}
-            <div className="p-1 border-b border-border">
-              <PrintLayoutCanvas
-                elements={elements}
-                selectedElementId={selectedElementId}
-                onSelectElement={setSelectedElementId}
-                onUpdateElement={updateElement}
-                onDragChange={setIsElementDragging}
-                showDieline={showDieline}
-                onRequestTextEdit={handleRequestTextEdit}
-              />
+        <div className="hidden lg:flex lg:w-80 bg-background border-l border-border flex-col h-full shadow-xl z-10">
+          {/* Header & Global Controls */}
+          <div className="p-3 border-b border-border space-y-3 bg-muted/20">
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold text-sm">{t("nav.tools")}</h3>
+              <div className="flex items-center gap-1">
+                <ModeToggle />
+                <LanguageToggle />
+              </div>
             </div>
 
-            {/* Layer Panel */}
-            <LayerPanel
-              elements={elements}
-              selectedElementId={selectedElementId}
-              onSelectElement={setSelectedElementId}
-              onMoveLayer={moveLayer}
-              onDuplicateElement={duplicateElement}
-              onDeleteElement={deleteElement}
-              className="p-1 border-b border-border"
-            />
+            <div className="flex items-center justify-between gap-1">
+              <div className="flex items-center gap-1 bg-background rounded-md border border-border p-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={undo}
+                  disabled={historyIndex <= 0}
+                >
+                  <Undo2 className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={redo}
+                  disabled={historyIndex >= history.length - 1}
+                >
+                  <Redo2 className="h-4 w-4" />
+                </Button>
+              </div>
 
-            {/* Element Editor */}
-            {selectedElement && (
-              <ElementEditor
-                element={selectedElement}
-                onUpdate={updateElement}
-                onDuplicate={duplicateElement}
-                onDelete={deleteElement}
-                onMoveLayer={moveLayer}
-                onCenter={centerElement}
-                onClose={() => setSelectedElementId(null)}
-                textInputRef={textInputRef}
-              />
-            )}
+              <div className="flex items-center gap-1 bg-background rounded-md border border-border p-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={cn("h-7 w-7", gridMode !== "none" && "bg-accent")}
+                  onClick={cycleGridMode}
+                >
+                  <Grid3X3 className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={cn(
+                    "h-7 w-7",
+                    showDieline && "text-pink-500 bg-pink-500/10",
+                  )}
+                  onClick={() => setShowDieline(!showDieline)}
+                >
+                  <Ruler className="h-4 w-4" />
+                </Button>
+              </div>
+
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 text-destructive"
+                onClick={resetDesign}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+
+          {/* Add Elements */}
+          <div className="grid grid-cols-3 gap-2 p-3 border-b border-border bg-background">
+            <Button
+              variant="outline"
+              className="flex flex-col gap-1 h-auto py-3"
+              onClick={handleAddText}
+            >
+              <Type className="h-5 w-5" />
+              <span className="text-[10px]">{t("nav.text")}</span>
+            </Button>
+            <Button
+              variant="outline"
+              className="flex flex-col gap-1 h-auto py-3"
+              onClick={() => addGraphic()}
+            >
+              <ImagePlus className="h-5 w-5" />
+              <span className="text-[10px]">{t("nav.image")}</span>
+            </Button>
+            <Button
+              variant="outline"
+              className="flex flex-col gap-1 h-auto py-3"
+              onClick={handleOpenShapes}
+            >
+              <Shapes className="h-5 w-5" />
+              <span className="text-[10px]">{t("nav.shapes")}</span>
+            </Button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto overflow-x-hidden">
+            {/* Preview Canvas */}
+            <div className="p-4 flex justify-center bg-muted/10 border-b border-border">
+              <div className="shadow-lg border border-border bg-background rounded-md overflow-hidden h-[200px] w-full">
+                <PrintLayoutCanvas
+                  elements={elements}
+                  selectedElementId={selectedElementId}
+                  onSelectElement={setSelectedElementId}
+                  onUpdateElement={updateElement}
+                  onDragChange={setIsElementDragging}
+                  showDieline={showDieline}
+                  onRequestTextEdit={handleRequestTextEdit}
+                />
+              </div>
+            </div>
+
+            {/* Dynamic Content: Editor or Layers */}
+            <div className="p-0">
+              {selectedElement ? (
+                <ElementEditor
+                  element={selectedElement}
+                  onUpdate={updateElement}
+                  onDuplicate={duplicateElement}
+                  onDelete={deleteElement}
+                  onMoveLayer={moveLayer}
+                  onCenter={centerElement}
+                  onClose={() => setSelectedElementId(null)}
+                  textInputRef={textInputRef as any}
+                  className="border-t-0 border-b"
+                />
+              ) : (
+                <div className="p-0">
+                  <div className="px-3 py-2 bg-muted/30 border-b border-border flex items-center gap-2">
+                    <Layers className="h-3.5 w-3.5 text-muted-foreground" />
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {t("control.layers")}
+                    </span>
+                  </div>
+                  <LayerPanel
+                    elements={elements}
+                    selectedElementId={selectedElementId}
+                    onSelectElement={setSelectedElementId}
+                    onMoveLayer={moveLayer}
+                    onDuplicateElement={duplicateElement}
+                    onDeleteElement={deleteElement}
+                    className="p-0 border-none"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Footer Actions */}
+          <div className="p-3 border-t border-border bg-muted/20 space-y-2">
+            <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+              <span>{t("nav.viewAngle")}</span>
+              <div className="flex gap-1">
+                <Button
+                  size="icon"
+                  variant="outline"
+                  className="h-6 w-6"
+                  onClick={() => setViewAngle(225)}
+                >
+                  L
+                </Button>
+                <Button
+                  size="icon"
+                  variant="outline"
+                  className="h-6 w-6"
+                  onClick={() => setViewAngle(45)}
+                >
+                  R
+                </Button>
+              </div>
+            </div>
+            <Button className="w-full gap-2" size="lg" onClick={handleExport}>
+              <Check className="h-4 w-4" />
+              {t("nav.export")}
+            </Button>
           </div>
         </div>
       </div>
@@ -696,128 +769,134 @@ export function MugDesigner() {
                 onCenter={centerElement}
                 onClose={() => setSelectedElementId(null)}
                 className="border-t-0 max-h-[40vh] overflow-y-auto"
-                textInputRef={textInputRef}
+                textInputRef={textInputRef as any}
               />
             </div>
           ) : (
-          <div className="w-full overflow-x-auto no-scrollbar">
-            <div className="flex items-center gap-2 px-4 py-2 min-w-max">
-              <Button
-                variant={mobileTab === "3d" ? "secondary" : "ghost"}
-                className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted"
-                onClick={() => setMobileTab("3d")}
-              >
-                <RotateCcw className="h-5 w-5" />
-                <span className="text-[10px] font-medium">{t("nav.3d")}</span>
-              </Button>
+            <div className="w-full overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-2 px-4 py-2 min-w-max">
+                <Button
+                  variant={mobileTab === "3d" ? "secondary" : "ghost"}
+                  className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl"
+                  onClick={() => setMobileTab("3d")}
+                >
+                  <RotateCcw className="h-5 w-5" />
+                  <span className="text-[10px] font-medium">{t("nav.3d")}</span>
+                </Button>
 
-              <Button
-                variant={mobileTab === "layout" ? "secondary" : "ghost"}
-                className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted"
-                onClick={() => setMobileTab("layout")}
-              >
-                <Layers className="h-5 w-5" />
-                <span className="text-[10px] font-medium">{t("nav.layout")}</span>
-              </Button>
+                <Button
+                  variant={mobileTab === "layout" ? "secondary" : "ghost"}
+                  className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl"
+                  onClick={() => setMobileTab("layout")}
+                >
+                  <Layers className="h-5 w-5" />
+                  <span className="text-[10px] font-medium">
+                    {t("nav.layout")}
+                  </span>
+                </Button>
 
-              <div className="w-px h-8 bg-border mx-1" />
+                <div className="w-px h-8 bg-border mx-1" />
 
-              <Button
-                variant="ghost"
-                className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted"
-                onClick={handleAddText}
-              >
-                <Type className="h-5 w-5" />
-                <span className="text-[10px] font-medium">{t("tool.addText")}</span>
-              </Button>
+                <Button
+                  variant="ghost"
+                  className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted"
+                  onClick={handleAddText}
+                >
+                  <Type className="h-5 w-5" />
+                  <span className="text-[10px] font-medium">
+                    {t("tool.addText")}
+                  </span>
+                </Button>
 
-              <Button
-                variant="ghost"
-                className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted"
-                onClick={() => addGraphic()}
-              >
-                <ImagePlus className="h-5 w-5" />
-                <span className="text-[10px] font-medium">{t("tool.addImage")}</span>
-              </Button>
+                <Button
+                  variant="ghost"
+                  className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted"
+                  onClick={() => addGraphic()}
+                >
+                  <ImagePlus className="h-5 w-5" />
+                  <span className="text-[10px] font-medium">
+                    {t("tool.addImage")}
+                  </span>
+                </Button>
 
-              <Button
-                variant="ghost"
-                className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted"
-                onClick={handleOpenShapes}
-              >
-                <Shapes className="h-5 w-5" />
-                <span className="text-[10px] font-medium">{t("nav.shapes")}</span>
-              </Button>
+                <Button
+                  variant="ghost"
+                  className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted"
+                  onClick={handleOpenShapes}
+                >
+                  <Shapes className="h-5 w-5" />
+                  <span className="text-[10px] font-medium">
+                    {t("nav.shapes")}
+                  </span>
+                </Button>
 
-              <div className="w-px h-8 bg-border mx-1" />
+                <div className="w-px h-8 bg-border mx-1" />
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted">
-                    <Settings className="h-5 w-5" />
-                    <span className="text-[10px] font-medium">{t("nav.settings")}</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent side="top" className="w-64 p-2 mb-2">
-                  <div className="flex flex-col gap-1">
-                    <Button variant="ghost" className="justify-between h-10 w-full" onClick={cycleGridMode}>
-                      <span className="flex items-center gap-2">
-                        <Grid3X3 className="h-4 w-4" /> {t("nav.grid")}
-                      </span>
-                      <span className="text-xs text-muted-foreground capitalize">{gridMode}</span>
-                    </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
-                      className="justify-between h-10 w-full"
-                      onClick={() => setShowDieline(!showDieline)}
+                      className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl"
                     >
-                      <span className="flex items-center gap-2">
-                        <Ruler className="h-4 w-4" /> {t("nav.dieline")}
+                      <Settings className="h-5 w-5" />
+                      <span className="text-[10px] font-medium">
+                        {t("nav.settings")}
                       </span>
-                      {showDieline && <Check className="h-3 w-3" />}
                     </Button>
-                    <div className="h-px bg-border my-1" />
-                    <div className="flex items-center justify-between px-2 h-10">
-                      <span className="text-sm">{t("nav.toggleLanguage")}</span>
-                      <LanguageToggle />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent side="top" className="w-64 p-2 mb-2">
+                    <div className="flex flex-col gap-1">
+                      <Button
+                        variant="ghost"
+                        className="justify-between h-10 w-full"
+                        onClick={cycleGridMode}
+                      >
+                        <span className="flex items-center gap-2">
+                          <Grid3X3 className="h-4 w-4" /> {t("nav.grid")}
+                        </span>
+                        <span className="text-xs text-muted-foreground capitalize">
+                          {gridMode}
+                        </span>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        className="justify-between h-10 w-full"
+                        onClick={() => setShowDieline(!showDieline)}
+                      >
+                        <span className="flex items-center gap-2">
+                          <Ruler className="h-4 w-4" /> {t("nav.dieline")}
+                        </span>
+                        {showDieline && <Check className="h-3 w-3" />}
+                      </Button>
+                      <div className="h-px bg-border my-1" />
+                      <div className="flex items-center justify-between px-2 h-10">
+                        <span className="text-sm">
+                          {t("nav.toggleLanguage")}
+                        </span>
+                        <LanguageToggle />
+                      </div>
+                      <div className="flex items-center justify-between px-2 h-10">
+                        <span className="text-sm">{t("nav.toggleTheme")}</span>
+                        <ModeToggle />
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between px-2 h-10">
-                      <span className="text-sm">{t("nav.toggleTheme")}</span>
-                      <ModeToggle />
-                    </div>
-                  </div>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  </DropdownMenuContent>
+                </DropdownMenu>
 
-              <Button
-                variant="ghost"
-                className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted text-green-600"
-                onClick={handleExport}
-              >
-                <Check className="h-5 w-5" />
-                <span className="text-[10px] font-medium">{t("nav.export")}</span>
-              </Button>
+                <Button
+                  variant="ghost"
+                  className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl hover:bg-muted text-green-600"
+                  onClick={handleExport}
+                >
+                  <Check className="h-5 w-5" />
+                  <span className="text-[10px] font-medium">
+                    {t("nav.export")}
+                  </span>
+                </Button>
+              </div>
             </div>
-          </div>
           )
-        ) : (
-          <EnhancedToolbar
-            onAddText={handleAddText}
-            onAddImage={() => addGraphic()}
-            onOpenShapes={handleOpenShapes}
-            onUndo={undo}
-            onRedo={redo}
-            onToggleGrid={cycleGridMode}
-            onToggleDieline={() => setShowDieline(!showDieline)}
-            onViewPrintLayout={handleViewPrintLayout}
-            onExport={handleExport}
-            onShowTutorial={handleShowTutorial}
-            canUndo={historyIndex > 0}
-            canRedo={historyIndex < history.length - 1}
-            showGrid={gridMode !== "none"}
-            showDieline={showDieline}
-          />
-        )}
+        ) : null}
       </div>
 
       {/* Element Controls - Mobile Compact Bar - Removed */}

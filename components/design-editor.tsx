@@ -45,7 +45,7 @@ export function DesignEditor({
   >(null);
 
   const handleImageUpload = useCallback(
-    (e: React.ChangeChange<HTMLInputElement>) => {
+    (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (!file) return;
 
@@ -63,7 +63,7 @@ export function DesignEditor({
           const src = event.target?.result as string;
           const img = new Image();
           img.crossOrigin = "anonymous";
-          
+
           img.onload = () => {
             const aspectRatio = img.width / img.height;
             const width = 60;
@@ -79,27 +79,27 @@ export function DesignEditor({
               rotation: 0,
               src,
               aspectRatio,
-          };
-          onAddElement(element);
             };
-          
+            onAddElement(element);
+          };
+
           img.onerror = () => {
             console.error("Failed to load image");
             alert("Failed to load image. Please try another file.");
           };
-          
+
           img.src = src;
         } catch (error) {
           console.error("Image upload error:", error);
           alert("Error uploading image. Please try again.");
         }
       };
-      
+
       reader.onerror = () => {
         console.error("FileReader error:", reader.error);
         alert("Error reading file. Please try again.");
       };
-      
+
       reader.readAsDataURL(file);
       e.target.value = "";
     },
@@ -214,7 +214,7 @@ export function DesignEditor({
                         "w-8 h-8 rounded border-2 transition-all",
                         mugColors[showColorPicker] === color.value
                           ? "border-accent scale-110"
-                          : "border-transparent hover:border-muted-foreground/30",
+                          : "border-0",
                       )}
                       style={{ backgroundColor: color.value }}
                       title={color.name}
@@ -278,7 +278,7 @@ export function DesignEditor({
                       "p-2 rounded-lg border transition-all cursor-pointer",
                       selectedElementId === element.id
                         ? "border-accent bg-accent/10"
-                        : "border-border hover:border-muted-foreground/30 bg-card",
+                        : "border-border bg-card",
                     )}
                   >
                     <div className="flex items-center justify-between">
