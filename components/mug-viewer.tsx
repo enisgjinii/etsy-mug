@@ -262,13 +262,13 @@ function CeramicMug({
     const baseDistance = 6;
     const visibleHeight =
       2 * baseDistance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const targetHeight = Math.round(visibleHeight * (isPortrait ? 0.4 : 0.55) * 100) / 100;
+    const targetHeight = Math.round(visibleHeight * (isPortrait ? 0.4 : 0.45) * 100) / 100;
     return targetHeight / boxSize.y;
   }, [boxSize.y, size.width, size.height, camera.fov]);
 
   // Position can shift when UI opens, but only Y position changes
   const position = useMemo((): [number, number, number] => {
-    const floorY = -1.2;
+    const floorY = -0.5;
     const isPortrait = size.width / Math.max(1, size.height) < 1.0;
     // Shift mug up slightly when controls panel is open on mobile
     const yShift = isShifted && isPortrait ? 0.8 : 0;
@@ -467,7 +467,7 @@ function TexturedFloor() {
   }, []);
 
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.2, 0]} receiveShadow>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.5, 0]} receiveShadow>
       <planeGeometry args={[12, 12]} />
       <meshStandardMaterial
         map={texture}
@@ -536,7 +536,7 @@ export function MugViewer({
 
       {/* Shadow */}
       <ContactShadows
-        position={[0, isShifted ? 0.31 : -1.19, 0]}
+        position={[0, isShifted ? 0.31 : -0.5, 0]}
         opacity={0.3}
         scale={8}
         blur={2}

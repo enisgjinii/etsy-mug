@@ -527,7 +527,7 @@ export function MugDesigner() {
               onSelectElement={setSelectedElementId}
               showGrid={gridMode === "texture"}
               showSceneGrid={gridMode === "3d"}
-              isShifted={!!selectedElementId}
+              isShifted={!isMobileView && !!selectedElementId}
               isElementDragging={isElementDragging}
               onDragChange={setIsElementDragging}
               showPrintBounds
@@ -682,6 +682,24 @@ export function MugDesigner() {
       {/* Enhanced Bottom Toolbar */}
       <div className="w-full flex items-center justify-center bg-background border-t border-border z-40 pb-safe">
         {isMobileView ? (
+          selectedElement ? (
+            <div className="w-full">
+              <div className="flex justify-center p-2 bg-muted/30">
+                <div className="w-10 h-1 bg-border rounded-full" />
+              </div>
+              <ElementEditor
+                element={selectedElement}
+                onUpdate={updateElement}
+                onDuplicate={duplicateElement}
+                onDelete={deleteElement}
+                onMoveLayer={moveLayer}
+                onCenter={centerElement}
+                onClose={() => setSelectedElementId(null)}
+                className="border-t-0 max-h-[40vh] overflow-y-auto"
+                textInputRef={textInputRef}
+              />
+            </div>
+          ) : (
           <div className="w-full overflow-x-auto no-scrollbar">
             <div className="flex items-center gap-2 px-4 py-2 min-w-max">
               <Button
@@ -781,6 +799,7 @@ export function MugDesigner() {
               </Button>
             </div>
           </div>
+          )
         ) : (
           <EnhancedToolbar
             onAddText={handleAddText}
@@ -801,70 +820,9 @@ export function MugDesigner() {
         )}
       </div>
 
-      {/* Element Controls - Mobile Compact Bar */}
-      {isMobileView && selectedElement && (
-        <div className="fixed bottom-[72px] left-0 right-0 px-3 z-50">
-          <div className="bg-background/95 backdrop-blur border border-border rounded-full shadow-lg px-3 py-2 flex items-center gap-2">
-            <div className="flex-1 min-w-0 text-xs font-medium truncate">
-              {selectedElement.type === "text" ? selectedElement.text || t("nav.text") : t("nav.image")}
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 text-[10px]"
-              onClick={() => setIsMobileEditorOpen(true)}
-            >
-              {t("nav.edit")}
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={() => duplicateElement(selectedElement.id)}
-            >
-              <Copy className="h-3 w-3" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 text-destructive"
-              onClick={() => deleteElement(selectedElement.id)}
-            >
-              <Trash2 className="h-3 w-3" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={() => setSelectedElementId(null)}
-            >
-              <Menu className="h-3 w-3 rotate-90" />
-            </Button>
-          </div>
-        </div>
-      )}
+      {/* Element Controls - Mobile Compact Bar - Removed */}
 
-      {/* Element Controls - Mobile Edit Dialog */}
-      <Dialog open={isMobileEditorOpen && isMobileView} onOpenChange={setIsMobileEditorOpen}>
-        <DialogContent className="max-w-[95vw] max-h-[90vh] overflow-auto">
-          <DialogHeader>
-            <DialogTitle>{t("nav.edit")}</DialogTitle>
-          </DialogHeader>
-          {selectedElement && (
-            <ElementEditor
-              element={selectedElement}
-              onUpdate={updateElement}
-              onDuplicate={duplicateElement}
-              onDelete={deleteElement}
-              onMoveLayer={moveLayer}
-              onCenter={centerElement}
-              onClose={() => setIsMobileEditorOpen(false)}
-              className="border-t-0"
-              textInputRef={textInputRef}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* Element Controls - Mobile Edit Dialog - Removed */}
 
       {/* Design Drawer */}
       <DesignDrawer
