@@ -84,7 +84,8 @@ export const PrintLayoutCanvas = forwardRef<
       if (containerRef.current) {
         const containerWidth = containerRef.current.clientWidth;
         const containerHeight = containerRef.current.clientHeight;
-        const padding = 16;
+        // Use minimal padding so the preview can occupy as much space as possible
+        const padding = 0;
         const widthScale = (containerWidth - padding) / LAYOUT_WIDTH_MM;
         const heightScale = (containerHeight - padding) / LAYOUT_HEIGHT_MM;
         const newScale = Math.min(widthScale, heightScale, 5);
@@ -213,8 +214,11 @@ export const PrintLayoutCanvas = forwardRef<
 
       <div ref={containerRef} className={fixedScale ? "flex-1" : "flex-1 bg-muted overflow-auto rounded border"}>
         <div
-          className={fixedScale ? "" : "bg-white shadow-sm"}
-          style={{ width: "fit-content", height: "fit-content" }}
+          className={
+            fixedScale
+              ? "w-full h-full"
+              : "bg-white shadow-sm w-full h-full flex items-center justify-center"
+          }
         >
           <Stage
             ref={stageRef}
