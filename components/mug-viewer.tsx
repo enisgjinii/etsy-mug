@@ -81,6 +81,8 @@ function CeramicMug({
     if (!textureRef.current && canvasRef.current) {
       const texture = new THREE.CanvasTexture(canvasRef.current);
       texture.flipY = false;
+      texture.wrapS = THREE.ClampToEdgeWrapping;
+      texture.wrapT = THREE.ClampToEdgeWrapping;
       // Use sRGBEncoding for correct color output if needed, but defaults usually fine
       texture.colorSpace = THREE.SRGBColorSpace;
       textureRef.current = texture;

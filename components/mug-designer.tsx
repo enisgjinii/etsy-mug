@@ -320,8 +320,16 @@ export function MugDesigner() {
           deleteElement(selectedElementId);
         }
       } else if (e.key === "g" && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault();
-        cycleGridMode();
+        // Prevent grid toggle if user is typing in an input
+        const isInputActive =
+          document.activeElement?.tagName === "INPUT" ||
+          document.activeElement?.tagName === "TEXTAREA" ||
+          (document.activeElement as HTMLElement)?.isContentEditable;
+
+        if (!isInputActive) {
+          e.preventDefault();
+          cycleGridMode();
+        }
       } else if (e.key === "d" && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         setShowDieline(!showDieline);
