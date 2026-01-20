@@ -305,16 +305,25 @@ function CeramicMug({
         if (mesh.material) {
           const m = mesh.material as THREE.MeshStandardMaterial;
 
-          // Ensure base color is white so it doesn't tint the texture
+          // Ensure base color is white
           if (!m.color.equals(new THREE.Color(0xffffff))) {
             m.color.set(0xffffff);
             m.needsUpdate = true;
           }
 
-          // Only assign texture if different to avoid re-compilation
-          if (m.map !== textureRef.current) {
-            m.map = textureRef.current!;
-            m.needsUpdate = true;
+          // Strict checking: Only apply texture to the specific draw area mesh
+          if (mesh.name === "CupDrawArea") {
+            if (m.map !== textureRef.current) {
+              m.map = textureRef.current!;
+              m.needsUpdate = true;
+            }
+          } else {
+            // For all other parts (Handle, Body, etc.), ensure no texture map is applied
+            // causing it to pick up the dynamic canvas
+            if (m.map === textureRef.current) {
+              m.map = null;
+              m.needsUpdate = true;
+            }
           }
         }
       }
@@ -365,9 +374,12 @@ function CeramicMug({
   };
 
   const handlePointerMove = (e: any) => {
+    // Capture ref current value to avoid race conditions/null checks mid-execution
+    const startPos = dragStartPos.current;
+    
     if (
       !isDragging.current ||
-      !dragStartPos.current ||
+      !startPos ||
       !selectedElementId ||
       !e.uv
     )
@@ -377,13 +389,13 @@ function CeramicMug({
     const designX = e.uv.x * 240;
     const designY = e.uv.y * 100;
 
-    const deltaX = designX - dragStartPos.current.x;
-    const deltaY = designY - dragStartPos.current.y;
+    const deltaX = designX - startPos.x;
+    const deltaY = designY - startPos.y;
 
     if (onUpdateElement) {
       onUpdateElement(selectedElementId, {
-        x: dragStartPos.current.elementX + deltaX,
-        y: dragStartPos.current.elementY + deltaY,
+        x: startPos.elementX + deltaX,
+        y: startPos.elementY + deltaY,
       });
     }
   };
