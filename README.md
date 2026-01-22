@@ -1,30 +1,69 @@
-# 3D Mug Designer App
+# 3D Mug Configurator
 
-_Automatically synced with your [v0.app](https://v0.app) deployments_
+A powerful, interactive web application that allows users to design custom mugs in 3D and export print-ready files.
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/enisenisnisis-projects/v0-3-d-mug-designer-app)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/dzT7u66MKxz)
+![3D Configurator Preview](./public/preview.png)
 
-## Overview
+> **[📖 Read the Complete User & Code Guide (GUIDE.md)](./GUIDE.md)**
 
-This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
+## Features
 
-## Deployment
+- **Interactive 3D Preview**: Rotate, zoom, and inspect the mug from any angle.
+- **Real-time 2D Editing**: Design on a flat canvas and see changes instantly mapped to the 3D model.
+- **Rich Customization**:
+  - Add and style text (fonts, colors, curvature).
+  - Upload custom images and logos.
+  - Add preset shapes.
+- **Mobile Friendly**: optimized layout for both desktop and mobile devices.
+- **Print-Ready Export**: Generates high-resolution output files for production.
 
-Your project is live at:
+## Tech Stack
 
-**[https://vercel.com/enisenisnisis-projects/v0-3-d-mug-designer-app](https://vercel.com/enisenisnisis-projects/v0-3-d-mug-designer-app)**
+This project is built with modern web technologies:
 
-## Build your app
+- **Framework**: [Next.js](https://nextjs.org/) (React)
+- **3D Engine**: [Three.js](https://threejs.org/) & [React Three Fiber](https://docs.pmnd.rs/react-three-fiber)
+- **2D Canvas**: [Konva](https://konvajs.org/) & [React Konva](https://konvajs.org/docs/react/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **UI Components**: [Radix UI](https://www.radix-ui.com/) & [Lucide Icons](https://lucide.dev/)
 
-Continue building your app on:
+## Getting Started
 
-**[https://v0.app/chat/dzT7u66MKxz](https://v0.app/chat/dzT7u66MKxz)**
+### Prerequisites
 
-## How It Works
+- Node.js 18+ installed on your machine.
 
-1. Create and modify your project using [v0.app](https://v0.app)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+### Installation
+
+1.  Clone the repository:
+    ```bash
+    git clone <repository-url>
+    cd etsy-mug-1
+    ```
+
+2.  Install dependencies:
+    ```bash
+    npm install
+    # or
+    yarn install
+    # or
+    pnpm install
+    ```
+
+3.  Run the development server:
+    ```bash
+    npm run dev
+    ```
+
+4.  Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+## Project Structure
+
+- `app/`: Next.js app router pages.
+- `components/`: React components (UI, 3D viewer, 2D canvas).
+- `public/`: Static assets (images, 3D models).
+- `lib/`: Utility functions and types.
+
+## Learn More
+
+For a deep dive into how to use the app and how the code works, check out the **[GUIDE.md](./GUIDE.md)**.
