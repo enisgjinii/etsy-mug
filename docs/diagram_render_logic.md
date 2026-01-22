@@ -7,7 +7,7 @@ graph TD
     C -- Yes --> D["Apply User Design Texture"]
     C -- No --> E["Apply Base Material (White)"]
     E --> F["Ensure No Texture Map"]
-    
+
     style D fill:#d4fae1,stroke:#0d8745
     style F fill:#f9d4d4,stroke:#870d0d
 ```

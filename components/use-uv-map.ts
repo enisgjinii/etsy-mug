@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { useEffect, useState } from 'react';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export function useUVMap(modelUrl: string, width: number, height: number) {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
@@ -8,16 +8,16 @@ export function useUVMap(modelUrl: string, width: number, height: number) {
   useEffect(() => {
     if (!width || !height) return;
 
-    const newCanvas = document.createElement("canvas");
+    const newCanvas = document.createElement('canvas');
     newCanvas.width = width;
     newCanvas.height = height;
-    const ctx = newCanvas.getContext("2d");
+    const ctx = newCanvas.getContext('2d');
     if (!ctx) return;
 
     const loader = new GLTFLoader();
     loader.load(modelUrl, (gltf: any) => {
       ctx.clearRect(0, 0, width, height);
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.2)";
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)';
       ctx.lineWidth = 1;
 
       gltf.scene.traverse((child: any) => {

@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { useRef, useMemo, useLayoutEffect, useState, useEffect } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useRef, useMemo, useLayoutEffect, useState, useEffect } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import {
   OrbitControls,
   Environment,
   ContactShadows,
   useGLTF,
-} from "@react-three/drei";
-import * as THREE from "three";
-import { useTheme } from "next-themes";
-import type { DesignElement, MugColors } from "@/lib/types";
+} from '@react-three/drei';
+import * as THREE from 'three';
+import { useTheme } from 'next-themes';
+import type { DesignElement, MugColors } from '@/lib/types';
 
 interface MugViewerProps {
   elements: DesignElement[];
@@ -47,7 +47,7 @@ interface CeramicMugProps {
 function CeramicMug({
   elements,
   colors,
-  modelUrl = "/Cup (1).glb",
+  modelUrl = '/Cup (1).glb',
   onUpdateElement,
   selectedElementId,
   onSelectElement,
@@ -67,11 +67,11 @@ function CeramicMug({
 
   // Initialize texture once
   useLayoutEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === 'undefined') return;
 
     // Create canvas if it doesn't exist
     if (!canvasRef.current) {
-      const canvas = document.createElement("canvas");
+      const canvas = document.createElement('canvas');
       canvas.width = 2048;
       canvas.height = 1024;
       canvasRef.current = canvas;
@@ -100,25 +100,25 @@ function CeramicMug({
 
     // Use an offscreen canvas for double buffering
     // This prevents showing a cleared/empty canvas while images are loading
-    const offscreenCanvas = document.createElement("canvas");
+    const offscreenCanvas = document.createElement('canvas');
     offscreenCanvas.width = 2048;
     offscreenCanvas.height = 1024;
-    const offCtx = offscreenCanvas.getContext("2d");
+    const offCtx = offscreenCanvas.getContext('2d');
     if (!offCtx) return;
 
     const draw = async () => {
       // 1. Ensure all needed images are loaded in cache
       const imagePromises = elements
-        .filter((el) => el.type === "image" && el.src)
-        .map((el) => {
+        .filter(el => el.type === 'image' && el.src)
+        .map(el => {
           const src = el.src!;
           if (imageCache.current.has(src)) {
             const img = imageCache.current.get(src)!;
             if (img.complete) return Promise.resolve();
           }
-          return new Promise<void>((resolve) => {
+          return new Promise<void>(resolve => {
             const img = new Image();
-            img.crossOrigin = "anonymous";
+            img.crossOrigin = 'anonymous';
             img.onload = () => {
               imageCache.current.set(src, img);
               resolve();
@@ -135,7 +135,7 @@ function CeramicMug({
 
       // 2. Clear and fill background
       // Use a fixed white background as specified in designer
-      offCtx.fillStyle = "#FFFFFF";
+      offCtx.fillStyle = '#FFFFFF';
       offCtx.fillRect(0, 0, offscreenCanvas.width, offscreenCanvas.height);
 
       // Draw Grid if enabled
@@ -143,13 +143,13 @@ function CeramicMug({
         offCtx.save();
 
         // Theme-aware grid colors
-        const isDarkTheme = document.documentElement.classList.contains("dark");
+        const isDarkTheme = document.documentElement.classList.contains('dark');
         const gridColor = isDarkTheme
-          ? "rgba(255, 255, 255, 0.15)"
-          : "rgba(0, 0, 0, 0.25)";
+          ? 'rgba(255, 255, 255, 0.15)'
+          : 'rgba(0, 0, 0, 0.25)';
         const centerGridColor = isDarkTheme
-          ? "rgba(255, 255, 255, 0.35)"
-          : "rgba(0, 0, 0, 0.5)";
+          ? 'rgba(255, 255, 255, 0.35)'
+          : 'rgba(0, 0, 0, 0.5)';
 
         offCtx.strokeStyle = gridColor;
         offCtx.lineWidth = 2;
@@ -197,14 +197,14 @@ function CeramicMug({
 
       if (showPrintBounds) {
         offCtx.save();
-        offCtx.strokeStyle = "rgba(0, 0, 0, 0.12)";
+        offCtx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
         offCtx.lineWidth = 2;
         offCtx.strokeRect(0, 0, offscreenCanvas.width, offscreenCanvas.height);
         offCtx.restore();
       }
 
       // 3. Draw all elements efficiently
-      elements.forEach((element) => {
+      elements.forEach(element => {
         offCtx.save();
 
         const scaleX = offscreenCanvas.width / 240;
@@ -216,7 +216,7 @@ function CeramicMug({
         offCtx.translate(centerX, centerY);
         offCtx.rotate((element.rotation * Math.PI) / 180);
 
-        if (element.type === "image" && element.src) {
+        if (element.type === 'image' && element.src) {
           const img = imageCache.current.get(element.src);
           if (img && img.complete && img.naturalWidth > 0) {
             offCtx.drawImage(
@@ -224,16 +224,16 @@ function CeramicMug({
               (-element.width * scaleX) / 2,
               (-element.height * scaleY) / 2,
               element.width * scaleX,
-              element.height * scaleY,
+              element.height * scaleY
             );
           }
-        } else if (element.type === "text" && element.text) {
-          offCtx.font = `${element.fontStyle || "normal"} ${element.fontWeight || "normal"} ${
+        } else if (element.type === 'text' && element.text) {
+          offCtx.font = `${element.fontStyle || 'normal'} ${element.fontWeight || 'normal'} ${
             (element.fontSize || 16) * scaleY
-          }px ${element.fontFamily || "Geist, sans-serif"}`;
-          offCtx.fillStyle = element.color || "#000000";
-          offCtx.textAlign = element.textAlign || "left";
-          offCtx.textBaseline = "middle";
+          }px ${element.fontFamily || 'Geist, sans-serif'}`;
+          offCtx.fillStyle = element.color || '#000000';
+          offCtx.textAlign = element.textAlign || 'left';
+          offCtx.textBaseline = 'middle';
 
           if (element.backgroundColor) {
             const metrics = offCtx.measureText(element.text);
@@ -242,9 +242,9 @@ function CeramicMug({
               -metrics.width / 2 - 10,
               (-element.fontSize! * scaleY) / 2 - 5,
               metrics.width + 20,
-              element.fontSize! * scaleY + 10,
+              element.fontSize! * scaleY + 10
             );
-            offCtx.fillStyle = element.color || "#000000";
+            offCtx.fillStyle = element.color || '#000000';
           }
 
           offCtx.fillText(element.text, 0, 0);
@@ -253,7 +253,7 @@ function CeramicMug({
       });
 
       // 4. Copy to main canvas and update texture
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext('2d');
       if (ctx) {
         ctx.drawImage(offscreenCanvas, 0, 0);
         texture.needsUpdate = true;
@@ -312,7 +312,7 @@ function CeramicMug({
           }
 
           // Strict checking: Only apply texture to the specific draw area mesh
-          if (mesh.name === "CupDrawArea") {
+          if (mesh.name === 'CupDrawArea') {
             if (m.map !== textureRef.current) {
               m.map = textureRef.current!;
               m.needsUpdate = true;
@@ -347,7 +347,7 @@ function CeramicMug({
     const designY = e.uv.y * 100;
 
     // Find element under cursor (check in reverse order for z-index)
-    const hitElement = [...elements].reverse().find((el) => {
+    const hitElement = [...elements].reverse().find(el => {
       return (
         designX >= el.x &&
         designX <= el.x + el.width &&
@@ -376,14 +376,8 @@ function CeramicMug({
   const handlePointerMove = (e: any) => {
     // Capture ref current value to avoid race conditions/null checks mid-execution
     const startPos = dragStartPos.current;
-    
-    if (
-      !isDragging.current ||
-      !startPos ||
-      !selectedElementId ||
-      !e.uv
-    )
-      return;
+
+    if (!isDragging.current || !startPos || !selectedElementId || !e.uv) return;
     e.stopPropagation();
 
     const designX = e.uv.x * 240;
@@ -488,7 +482,7 @@ function CameraController({
 
 function TexturedFloor() {
   const texture = useMemo(() => {
-    const tex = new THREE.TextureLoader().load("/wood-texture.png");
+    const tex = new THREE.TextureLoader().load('/wood-texture.png');
     tex.wrapS = THREE.ClampToEdgeWrapping;
     tex.wrapT = THREE.ClampToEdgeWrapping;
     tex.repeat.set(1, 1);
@@ -522,11 +516,11 @@ export function MugViewer({
   showPrintBounds = true,
 }: MugViewerProps) {
   const { resolvedTheme } = useTheme();
-  const bgColor = resolvedTheme === "dark" ? "#09090b" : "#fafafa";
+  const bgColor = resolvedTheme === 'dark' ? '#09090b' : '#fafafa';
 
   // Theme-aware lighting configuration
   const lightingConfig =
-    resolvedTheme === "dark"
+    resolvedTheme === 'dark'
       ? {
           ambientIntensity: 0.3,
           directionalIntensity: [0.5, 0.3, 0.2],
@@ -546,7 +540,7 @@ export function MugViewer({
       camera={{ position: [0, 1.5, 4.5], fov: 40 }}
       gl={{ preserveDrawingBuffer: true, antialias: true }}
       className="touch-none"
-      onContextMenu={(e) => e.preventDefault()}
+      onContextMenu={e => e.preventDefault()}
     >
       <color attach="background" args={[bgColor]} />
 
@@ -569,7 +563,7 @@ export function MugViewer({
 
       {/* Theme-adaptive Environment */}
       <Environment
-        preset={resolvedTheme === "dark" ? "night" : "city"}
+        preset={resolvedTheme === 'dark' ? 'night' : 'city'}
         environmentIntensity={lightingConfig.environmentIntensity}
       />
 

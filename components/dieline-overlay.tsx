@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { Group, Rect, Line, Text as KonvaText } from "react-konva";
+import { Group, Rect, Line, Text as KonvaText } from 'react-konva';
 import {
   LAYOUT_WIDTH_MM,
   LAYOUT_HEIGHT_MM,
@@ -9,7 +9,7 @@ import {
   HANDLE_ZONE_START_MM,
   HANDLE_ZONE_END_MM,
   DIELINE_COLORS,
-} from "@/lib/types";
+} from '@/lib/types';
 
 interface DielineOverlayProps {
   scale?: number;
@@ -217,7 +217,7 @@ function DimensionRuler({
   x: number;
   y: number;
   length: number;
-  direction: "horizontal" | "vertical";
+  direction: 'horizontal' | 'vertical';
   strokeWidth: number;
 }) {
   const tickSpacing = 10; // Every 10mm
@@ -230,14 +230,14 @@ function DimensionRuler({
     const isMajor = i % majorTickSpacing === 0;
     const size = isMajor ? majorTickSize : tickSize;
 
-    if (direction === "horizontal") {
+    if (direction === 'horizontal') {
       ticks.push(
         <Line
           key={i}
           points={[x + i, y, x + i, y + size]}
           stroke={DIELINE_COLORS.ruler}
           strokeWidth={strokeWidth}
-        />,
+        />
       );
       if (isMajor && i > 0 && i < length) {
         ticks.push(
@@ -249,7 +249,7 @@ function DimensionRuler({
             fontSize={3}
             fontFamily="monospace"
             fill={DIELINE_COLORS.ruler}
-          />,
+          />
         );
       }
     } else {
@@ -259,7 +259,7 @@ function DimensionRuler({
           points={[x, y + i, x + size, y + i]}
           stroke={DIELINE_COLORS.ruler}
           strokeWidth={strokeWidth}
-        />,
+        />
       );
       if (isMajor && i > 0 && i < length) {
         ticks.push(
@@ -271,7 +271,7 @@ function DimensionRuler({
             fontSize={3}
             fontFamily="monospace"
             fill={DIELINE_COLORS.ruler}
-          />,
+          />
         );
       }
     }
@@ -279,7 +279,7 @@ function DimensionRuler({
 
   // Main ruler line
   const mainLine =
-    direction === "horizontal" ? (
+    direction === 'horizontal' ? (
       <Line
         points={[x, y, x + length, y]}
         stroke={DIELINE_COLORS.ruler}
@@ -314,14 +314,14 @@ function ColorBars({
   barHeight: number;
 }) {
   const colors = [
-    "#00FFFF", // Cyan
-    "#FF00FF", // Magenta
-    "#FFFF00", // Yellow
-    "#000000", // Black (Key)
-    "#FF0000", // Red
-    "#00FF00", // Green
-    "#0000FF", // Blue
-    "#FFFFFF", // White
+    '#00FFFF', // Cyan
+    '#FF00FF', // Magenta
+    '#FFFF00', // Yellow
+    '#000000', // Black (Key)
+    '#FF0000', // Red
+    '#00FF00', // Green
+    '#0000FF', // Blue
+    '#FFFFFF', // White
   ];
 
   return (

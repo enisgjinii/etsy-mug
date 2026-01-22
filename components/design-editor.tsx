@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import type React from "react";
+import type React from 'react';
 
-import { useCallback, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
-import { ImagePlus, Type, Palette, Trash2, Copy, Layers } from "lucide-react";
-import type { DesignElement, MugColors } from "@/lib/types";
-import { PRESET_COLORS } from "@/lib/types";
-import { cn } from "@/lib/utils";
-import { useTranslation } from "@/components/language-provider";
+import { useCallback, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+import { ImagePlus, Type, Palette, Trash2, Copy, Layers } from 'lucide-react';
+import type { DesignElement, MugColors } from '@/lib/types';
+import { PRESET_COLORS } from '@/lib/types';
+import { cn } from '@/lib/utils';
+import { useTranslation } from '@/components/language-provider';
 
 interface DesignEditorProps {
   elements: DesignElement[];
@@ -58,11 +58,11 @@ export function DesignEditor({
       }
 
       const reader = new FileReader();
-      reader.onload = (event) => {
+      reader.onload = event => {
         try {
           const src = event.target?.result as string;
           const img = new Image();
-          img.crossOrigin = "anonymous";
+          img.crossOrigin = 'anonymous';
 
           img.onload = () => {
             const aspectRatio = img.width / img.height;
@@ -71,7 +71,7 @@ export function DesignEditor({
 
             const element: DesignElement = {
               id: crypto.randomUUID(),
-              type: "image",
+              type: 'image',
               x: 90,
               y: 30,
               width,
@@ -84,44 +84,44 @@ export function DesignEditor({
           };
 
           img.onerror = () => {
-            console.error("Failed to load image");
-            alert("Failed to load image. Please try another file.");
+            console.error('Failed to load image');
+            alert('Failed to load image. Please try another file.');
           };
 
           img.src = src;
         } catch (error) {
-          console.error("Image upload error:", error);
-          alert("Error uploading image. Please try again.");
+          console.error('Image upload error:', error);
+          alert('Error uploading image. Please try again.');
         }
       };
 
       reader.onerror = () => {
-        console.error("FileReader error:", reader.error);
-        alert("Error reading file. Please try again.");
+        console.error('FileReader error:', reader.error);
+        alert('Error reading file. Please try again.');
       };
 
       reader.readAsDataURL(file);
-      e.target.value = "";
+      e.target.value = '';
     },
-    [onAddElement],
+    [onAddElement]
   );
 
   const handleAddText = useCallback(() => {
     const element: DesignElement = {
       id: crypto.randomUUID(),
-      type: "text",
+      type: 'text',
       x: 90,
       y: 45,
       width: 60,
       height: 20,
       rotation: 0,
-      text: "Your Text",
-      fontFamily: "Geist, sans-serif",
+      text: 'Your Text',
+      fontFamily: 'Geist, sans-serif',
       fontSize: 16,
-      fontWeight: "normal",
-      fontStyle: "normal",
-      textAlign: "center",
-      color: "#000000",
+      fontWeight: 'normal',
+      fontStyle: 'normal',
+      textAlign: 'center',
+      color: '#000000',
       lineHeight: 1.2,
       letterSpacing: 0,
     };
@@ -129,10 +129,10 @@ export function DesignEditor({
   }, [onAddElement]);
 
   const colorParts: { key: keyof MugColors; label: string }[] = [
-    { key: "body", label: t("color.body") },
-    { key: "rim", label: t("color.rim") },
-    { key: "inner", label: t("color.inner") },
-    { key: "handle", label: t("color.handle") },
+    { key: 'body', label: t('color.body') },
+    { key: 'rim', label: t('color.rim') },
+    { key: 'inner', label: t('color.inner') },
+    { key: 'handle', label: t('color.handle') },
   ];
 
   return (
@@ -153,7 +153,7 @@ export function DesignEditor({
           className="flex-1"
         >
           <ImagePlus className="w-4 h-4 mr-1" />
-          {t("tool.addImage")}
+          {t('tool.addImage')}
         </Button>
         <Button
           variant="outline"
@@ -162,7 +162,7 @@ export function DesignEditor({
           className="flex-1 bg-transparent"
         >
           <Type className="w-4 h-4 mr-1" />
-          {t("tool.addText")}
+          {t('tool.addText')}
         </Button>
       </div>
 
@@ -173,7 +173,7 @@ export function DesignEditor({
             <div className="flex items-center gap-2 mb-3">
               <Palette className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm font-medium">
-                {t("control.layerColors")}
+                {t('control.layerColors')}
               </span>
             </div>
             <div className="grid grid-cols-4 gap-2">
@@ -189,7 +189,7 @@ export function DesignEditor({
                     className="w-full h-8 rounded border border-border relative overflow-hidden"
                     style={{ backgroundColor: mugColors[key] }}
                   >
-                    {mugColors[key] === "#FFFFFF" && (
+                    {mugColors[key] === '#FFFFFF' && (
                       <div className="absolute inset-0 bg-[linear-gradient(45deg,#ccc_25%,transparent_25%,transparent_75%,#ccc_75%)] bg-[length:8px_8px]" />
                     )}
                   </button>
@@ -200,7 +200,7 @@ export function DesignEditor({
             {showColorPicker && (
               <div className="mt-2 p-2 bg-secondary rounded-lg">
                 <div className="grid grid-cols-6 gap-1">
-                  {PRESET_COLORS.map((color) => (
+                  {PRESET_COLORS.map(color => (
                     <button
                       key={color.value}
                       onClick={() => {
@@ -211,10 +211,10 @@ export function DesignEditor({
                         setShowColorPicker(null);
                       }}
                       className={cn(
-                        "w-8 h-8 rounded border-2 transition-all",
+                        'w-8 h-8 rounded border-2 transition-all',
                         mugColors[showColorPicker] === color.value
-                          ? "border-accent scale-110"
-                          : "border-0",
+                          ? 'border-accent scale-110'
+                          : 'border-0'
                       )}
                       style={{ backgroundColor: color.value }}
                       title={color.name}
@@ -225,7 +225,7 @@ export function DesignEditor({
                   <Input
                     type="color"
                     value={mugColors[showColorPicker]}
-                    onChange={(e) =>
+                    onChange={e =>
                       onUpdateMugColors({
                         ...mugColors,
                         [showColorPicker]: e.target.value,
@@ -236,7 +236,7 @@ export function DesignEditor({
                   <Input
                     type="text"
                     value={mugColors[showColorPicker]}
-                    onChange={(e) =>
+                    onChange={e =>
                       onUpdateMugColors({
                         ...mugColors,
                         [showColorPicker]: e.target.value,
@@ -256,7 +256,7 @@ export function DesignEditor({
             <div className="flex items-center gap-2 mb-3">
               <Layers className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm font-medium">
-                {t("control.designElements")}
+                {t('control.designElements')}
               </span>
               <span className="text-xs text-muted-foreground ml-auto">
                 {elements.length} items
@@ -265,8 +265,8 @@ export function DesignEditor({
 
             {elements.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground text-sm border border-dashed rounded-lg bg-muted/30">
-                <p>{t("control.noElements")}</p>
-                <p className="text-xs mt-1">{t("control.addStart")}</p>
+                <p>{t('control.noElements')}</p>
+                <p className="text-xs mt-1">{t('control.addStart')}</p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -275,20 +275,20 @@ export function DesignEditor({
                     key={element.id}
                     onClick={() => onSelectElement(element.id)}
                     className={cn(
-                      "p-2 rounded-lg border transition-all cursor-pointer",
+                      'p-2 rounded-lg border transition-all cursor-pointer',
                       selectedElementId === element.id
-                        ? "border-accent bg-accent/10"
-                        : "border-border bg-card",
+                        ? 'border-accent bg-accent/10'
+                        : 'border-border bg-card'
                     )}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        {element.type === "image" ? (
+                        {element.type === 'image' ? (
                           <div className="w-8 h-8 rounded bg-muted overflow-hidden">
                             {element.src && (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
-                                src={element.src || "/placeholder.svg"}
+                                src={element.src || '/placeholder.svg'}
                                 alt=""
                                 className="w-full h-full object-cover"
                               />
@@ -301,12 +301,12 @@ export function DesignEditor({
                         )}
                         <div>
                           <p className="text-xs font-medium">
-                            {element.type === "image"
+                            {element.type === 'image'
                               ? `Image ${index + 1}`
-                              : element.text || "Text"}
+                              : element.text || 'Text'}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            {Math.round(element.width)} ×{" "}
+                            {Math.round(element.width)} ×{' '}
                             {Math.round(element.height)} mm
                           </p>
                         </div>
@@ -316,7 +316,7 @@ export function DesignEditor({
                           variant="ghost"
                           size="icon"
                           className="h-6 w-6"
-                          onClick={(e) => {
+                          onClick={e => {
                             e.stopPropagation();
                             onDuplicateElement(element.id);
                           }}
@@ -327,7 +327,7 @@ export function DesignEditor({
                           variant="ghost"
                           size="icon"
                           className="h-6 w-6 text-destructive"
-                          onClick={(e) => {
+                          onClick={e => {
                             e.stopPropagation();
                             onDeleteElement(element.id);
                           }}

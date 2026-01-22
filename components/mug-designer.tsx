@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import { useState, useCallback, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { MugViewer } from "./mug-viewer";
-import { PrintLayoutCanvas } from "./print-layout-canvas";
-import { OrderForm } from "./order-form";
-import { ExportModal } from "./export-modal";
-import { DesignDrawer } from "./design-drawer";
-import type { DesignElement, MugColors, OrderInfo } from "@/lib/types";
+import { useState, useCallback, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { MugViewer } from './mug-viewer';
+import { PrintLayoutCanvas } from './print-layout-canvas';
+import { OrderForm } from './order-form';
+import { ExportModal } from './export-modal';
+import { DesignDrawer } from './design-drawer';
+import type { DesignElement, MugColors, OrderInfo } from '@/lib/types';
 import {
   Check,
   Type,
@@ -37,51 +37,51 @@ import {
   Download,
   Eye,
   Monitor,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from '@/components/ui/dropdown-menu';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { FONT_OPTIONS, PRESET_COLORS } from "@/lib/types";
+} from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { FONT_OPTIONS, PRESET_COLORS } from '@/lib/types';
 
-import { cn } from "@/lib/utils";
-import { ModeToggle } from "./mode-toggle";
-import { LanguageToggle } from "./language-toggle";
-import { QuickStartPanel } from "./quick-start-panel";
-import { EnhancedToolbar } from "./enhanced-toolbar";
-import { LayerPanel } from "./layer-panel";
-import { ElementEditor } from "./element-editor";
-import { toast } from "sonner";
+import { cn } from '@/lib/utils';
+import { ModeToggle } from './mode-toggle';
+import { LanguageToggle } from './language-toggle';
+import { QuickStartPanel } from './quick-start-panel';
+import { EnhancedToolbar } from './enhanced-toolbar';
+import { LayerPanel } from './layer-panel';
+import { ElementEditor } from './element-editor';
+import { toast } from 'sonner';
 
 // Fixed white mug - no color variants
 const FIXED_MUG_COLORS: MugColors = {
-  body: "#FFFFFF",
-  rim: "#FFFFFF",
-  inner: "#FFFFFF",
-  handle: "#FFFFFF",
+  body: '#FFFFFF',
+  rim: '#FFFFFF',
+  inner: '#FFFFFF',
+  handle: '#FFFFFF',
 };
 
-import { useTranslation } from "@/components/language-provider";
+import { useTranslation } from '@/components/language-provider';
 
 // ...
 
@@ -89,25 +89,25 @@ export function MugDesigner() {
   const { t } = useTranslation();
   const [elements, setElements] = useState<DesignElement[]>([]);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(
-    null,
+    null
   );
   const [history, setHistory] = useState<DesignElement[][]>([[]]);
   const [historyIndex, setHistoryIndex] = useState(0);
 
   const [showExportModal, setShowExportModal] = useState(false);
   const [orderInfo, setOrderInfo] = useState<OrderInfo>({
-    customerName: "",
-    etsyOrderNumber: "",
+    customerName: '',
+    etsyOrderNumber: '',
   });
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showOrderInfo, setShowOrderInfo] = useState(false);
-  const [gridMode, setGridMode] = useState<"none" | "texture" | "3d">("3d");
+  const [gridMode, setGridMode] = useState<'none' | 'texture' | '3d'>('3d');
   const [showDieline, setShowDieline] = useState(false);
   const [viewAngle, setViewAngle] = useState(45);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isElementDragging, setIsElementDragging] = useState(false);
   const [isMobileView, setIsMobileView] = useState(false);
-  const [mobileTab, setMobileTab] = useState<"3d" | "layout">("3d");
+  const [mobileTab, setMobileTab] = useState<'3d' | 'layout'>('3d');
   const [isMobileEditorOpen, setIsMobileEditorOpen] = useState(false);
 
   const exportCanvasRef = useRef<{
@@ -119,9 +119,9 @@ export function MugDesigner() {
 
   // Check if this is the user's first visit and show order prompt
   useEffect(() => {
-    const hasVisited = localStorage.getItem("mug-designer-visited");
+    const hasVisited = localStorage.getItem('mug-designer-visited');
     if (!hasVisited) {
-      localStorage.setItem("mug-designer-visited", "true");
+      localStorage.setItem('mug-designer-visited', 'true');
     }
 
     // Track screen size for responsive layout
@@ -130,21 +130,21 @@ export function MugDesigner() {
     };
 
     updateScreenSize();
-    window.addEventListener("resize", updateScreenSize);
-    return () => window.removeEventListener("resize", updateScreenSize);
+    window.addEventListener('resize', updateScreenSize);
+    return () => window.removeEventListener('resize', updateScreenSize);
   }, []);
 
   // Save to history when elements change
   const saveToHistory = useCallback(
     (newElements: DesignElement[]) => {
-      setHistory((prev) => {
+      setHistory(prev => {
         const newHistory = prev.slice(0, historyIndex + 1);
         newHistory.push([...newElements]);
         return newHistory.slice(-50); // Keep last 50 states
       });
-      setHistoryIndex((prev) => Math.min(prev + 1, 49));
+      setHistoryIndex(prev => Math.min(prev + 1, 49));
     },
-    [historyIndex],
+    [historyIndex]
   );
 
   // Undo function
@@ -173,7 +173,7 @@ export function MugDesigner() {
       setElements(newElements);
       saveToHistory(newElements);
     },
-    [saveToHistory],
+    [saveToHistory]
   );
 
   const tipShownRef = useRef(false);
@@ -189,31 +189,31 @@ export function MugDesigner() {
 
       setSelectedElementId(element.id);
     },
-    [elements, updateElements, t, orderInfo],
+    [elements, updateElements, t, orderInfo]
   );
 
   const updateElement = useCallback(
     (id: string, updates: Partial<DesignElement>) => {
-      const newElements = elements.map((el) =>
-        el.id === id ? { ...el, ...updates } : el,
+      const newElements = elements.map(el =>
+        el.id === id ? { ...el, ...updates } : el
       );
       updateElements(newElements);
     },
-    [elements, updateElements],
+    [elements, updateElements]
   );
 
   const deleteElement = useCallback(
     (id: string) => {
-      const newElements = elements.filter((el) => el.id !== id);
+      const newElements = elements.filter(el => el.id !== id);
       updateElements(newElements);
       setSelectedElementId(null);
     },
-    [elements, updateElements],
+    [elements, updateElements]
   );
 
   const duplicateElement = useCallback(
     (id: string) => {
-      const element = elements.find((el) => el.id === id);
+      const element = elements.find(el => el.id === id);
       if (element) {
         const newElement: DesignElement = {
           ...element,
@@ -224,15 +224,15 @@ export function MugDesigner() {
         addElement(newElement);
       }
     },
-    [elements, addElement],
+    [elements, addElement]
   );
 
   const moveLayer = useCallback(
-    (id: string, direction: "up" | "down") => {
-      const index = elements.findIndex((el) => el.id === id);
+    (id: string, direction: 'up' | 'down') => {
+      const index = elements.findIndex(el => el.id === id);
       if (index === -1) return;
 
-      const newIndex = direction === "up" ? index + 1 : index - 1;
+      const newIndex = direction === 'up' ? index + 1 : index - 1;
       if (newIndex < 0 || newIndex >= elements.length) return;
 
       const newElements = [...elements];
@@ -242,22 +242,22 @@ export function MugDesigner() {
       ];
       updateElements(newElements);
     },
-    [elements, updateElements],
+    [elements, updateElements]
   );
 
   const centerElement = useCallback(
-    (id: string, axis: "h" | "v") => {
-      const element = elements.find((el) => el.id === id);
+    (id: string, axis: 'h' | 'v') => {
+      const element = elements.find(el => el.id === id);
       if (!element) return;
 
       // Canvas is 240mm wide, 100mm tall
-      if (axis === "h") {
+      if (axis === 'h') {
         updateElement(id, { x: (240 - element.width) / 2 });
       } else {
         updateElement(id, { y: (100 - element.height) / 2 });
       }
     },
-    [elements, updateElement],
+    [elements, updateElement]
   );
 
   const resetDesign = useCallback(() => {
@@ -266,20 +266,20 @@ export function MugDesigner() {
   }, [updateElements]);
 
   const cycleGridMode = useCallback(() => {
-    const modes: ("none" | "texture" | "3d")[] = ["none", "texture", "3d"];
+    const modes: ('none' | 'texture' | '3d')[] = ['none', 'texture', '3d'];
     const nextIndex = (modes.indexOf(gridMode) + 1) % modes.length;
     const newMode = modes[nextIndex];
     setGridMode(newMode);
 
-    if (newMode === "texture") toast.info(t("layout.gridTexture"));
-    else if (newMode === "3d") toast.info(t("layout.grid3D"));
-    else toast.info(t("layout.gridOff"));
+    if (newMode === 'texture') toast.info(t('layout.gridTexture'));
+    else if (newMode === '3d') toast.info(t('layout.grid3D'));
+    else toast.info(t('layout.gridOff'));
   }, [gridMode, t]);
 
   const handleExport = useCallback(async () => {
     // Strict Validation: Customer Name & Order Number are required
     if (!orderInfo.customerName.trim() || !orderInfo.etsyOrderNumber.trim()) {
-      toast.error(t("order.required"));
+      toast.error(t('order.required'));
       setShowOrderInfo(true);
       return;
     }
@@ -291,7 +291,7 @@ export function MugDesigner() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey) {
         switch (e.key) {
-          case "z":
+          case 'z':
             e.preventDefault();
             if (e.shiftKey) {
               redo();
@@ -299,45 +299,45 @@ export function MugDesigner() {
               undo();
             }
             break;
-          case "y":
+          case 'y':
             e.preventDefault();
             redo();
             break;
-          case "d":
+          case 'd':
             e.preventDefault();
             if (selectedElementId) {
               duplicateElement(selectedElementId);
             }
             break;
-          case "e":
+          case 'e':
             e.preventDefault();
             handleExport();
             break;
         }
-      } else if (e.key === "Delete" || e.key === "Backspace") {
-        if (selectedElementId && document.activeElement?.tagName !== "INPUT") {
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (selectedElementId && document.activeElement?.tagName !== 'INPUT') {
           e.preventDefault();
           deleteElement(selectedElementId);
         }
-      } else if (e.key === "g" && !e.ctrlKey && !e.metaKey) {
+      } else if (e.key === 'g' && !e.ctrlKey && !e.metaKey) {
         // Prevent grid toggle if user is typing in an input
         const isInputActive =
-          document.activeElement?.tagName === "INPUT" ||
-          document.activeElement?.tagName === "TEXTAREA" ||
+          document.activeElement?.tagName === 'INPUT' ||
+          document.activeElement?.tagName === 'TEXTAREA' ||
           (document.activeElement as HTMLElement)?.isContentEditable;
 
         if (!isInputActive) {
           e.preventDefault();
           cycleGridMode();
         }
-      } else if (e.key === "d" && !e.ctrlKey && !e.metaKey) {
+      } else if (e.key === 'd' && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         setShowDieline(!showDieline);
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     selectedElementId,
     undo,
@@ -351,29 +351,29 @@ export function MugDesigner() {
 
   const handleRequestTextEdit = useCallback(
     (id: string) => {
-      const element = elements.find((el) => el.id === id);
-      if (!element || element.type !== "text") return;
+      const element = elements.find(el => el.id === id);
+      if (!element || element.type !== 'text') return;
       setSelectedElementId(id);
     },
-    [elements],
+    [elements]
   );
 
   const handleAddText = useCallback(() => {
     const newElement: DesignElement = {
       id: crypto.randomUUID(),
-      type: "text",
+      type: 'text',
       x: 70,
       y: 40,
       width: 100,
       height: 20,
       rotation: 0,
-      text: "",
-      fontFamily: "Geist, sans-serif",
+      text: '',
+      fontFamily: 'Geist, sans-serif',
       fontSize: 24,
-      fontWeight: "normal",
-      fontStyle: "normal",
-      color: "#000000",
-      textAlign: "center",
+      fontWeight: 'normal',
+      fontStyle: 'normal',
+      color: '#000000',
+      textAlign: 'center',
     };
     addElement(newElement);
   }, [addElement]);
@@ -415,7 +415,7 @@ export function MugDesigner() {
 
           const newElement: DesignElement = {
             id: crypto.randomUUID(),
-            type: "image",
+            type: 'image',
             x: (canvasWidth - width) / 2,
             y: (canvasHeight - height) / 2,
             width: width,
@@ -433,13 +433,13 @@ export function MugDesigner() {
         handleImageLoad(src);
       } else {
         // Create file input for mobile and desktop compatibility
-        const input = document.createElement("input");
-        input.type = "file";
-        input.accept = "image/*";
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
         // Remove capture attribute to allow gallery selection on mobile
         // Users can still use camera via the gallery picker
         input.style.cssText =
-          "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;";
+          'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;';
         document.body.appendChild(input);
 
         const cleanup = () => {
@@ -448,11 +448,11 @@ export function MugDesigner() {
           }
         };
 
-        input.onchange = (e) => {
+        input.onchange = e => {
           const file = (e.target as HTMLInputElement).files?.[0];
           if (file) {
             const reader = new FileReader();
-            reader.onload = (event) => {
+            reader.onload = event => {
               handleImageLoad(event.target?.result as string);
               cleanup();
             };
@@ -467,14 +467,14 @@ export function MugDesigner() {
         input.oncancel = cleanup;
 
         // Trigger click in the same gesture for mobile reliability
-        input.value = "";
+        input.value = '';
         input.click();
       }
     },
-    [addElement],
+    [addElement]
   );
 
-  const selectedElement = elements.find((el) => el.id === selectedElementId);
+  const selectedElement = elements.find(el => el.id === selectedElementId);
 
   useEffect(() => {
     if (!selectedElementId) {
@@ -485,23 +485,23 @@ export function MugDesigner() {
   const handleShowTutorial = useCallback(() => {
     // Simple alert for now instead of complex onboarding
     alert(
-      "Keyboard shortcuts:\n• Ctrl+Z: Undo\n• Ctrl+Y: Redo\n• Ctrl+D: Duplicate\n• Delete: Remove\n• G: Toggle grid\n• D: Toggle dieline",
+      'Keyboard shortcuts:\n• Ctrl+Z: Undo\n• Ctrl+Y: Redo\n• Ctrl+D: Duplicate\n• Delete: Remove\n• G: Toggle grid\n• D: Toggle dieline'
     );
   }, []);
 
   const handleOpenShapes = useCallback(() => {
     setIsDrawerOpen(true);
-    setDrawerDefaultTab("shapes");
+    setDrawerDefaultTab('shapes');
   }, []);
 
   const handleViewPrintLayout = useCallback(() => {
     if (isMobileView) {
-      setMobileTab("layout");
+      setMobileTab('layout');
     }
   }, [isMobileView]);
 
-  const [drawerDefaultTab, setDrawerDefaultTab] = useState<"tools" | "shapes">(
-    "tools",
+  const [drawerDefaultTab, setDrawerDefaultTab] = useState<'tools' | 'shapes'>(
+    'tools'
   );
 
   return (
@@ -522,7 +522,7 @@ export function MugDesigner() {
       <div className="flex-1 relative bg-muted flex flex-col lg:flex-row overflow-hidden">
         {/* 3D Viewer - Full on mobile, left side on desktop */}
         <div className="flex-1 relative lg:flex-[2]">
-          {(!isMobileView || mobileTab === "3d") && (
+          {(!isMobileView || mobileTab === '3d') && (
             <MugViewer
               elements={elements}
               colors={FIXED_MUG_COLORS}
@@ -533,8 +533,8 @@ export function MugDesigner() {
               onUpdateElement={updateElement}
               selectedElementId={selectedElementId}
               onSelectElement={setSelectedElementId}
-              showGrid={gridMode === "texture"}
-              showSceneGrid={gridMode === "3d"}
+              showGrid={gridMode === 'texture'}
+              showSceneGrid={gridMode === '3d'}
               isShifted={!isMobileView && !!selectedElementId}
               isElementDragging={isElementDragging}
               onDragChange={setIsElementDragging}
@@ -542,7 +542,7 @@ export function MugDesigner() {
             />
           )}
 
-          {isMobileView && mobileTab === "layout" && (
+          {isMobileView && mobileTab === 'layout' && (
             <div className="h-full w-full p-3">
               <div className="h-full bg-background border border-border rounded-lg overflow-hidden">
                 <PrintLayoutCanvas
@@ -587,7 +587,7 @@ export function MugDesigner() {
           {/* Header & Global Controls */}
           <div className="p-3 border-b border-border space-y-3 bg-muted/20">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-sm">{t("nav.tools")}</h3>
+              <h3 className="font-semibold text-sm">{t('nav.tools')}</h3>
               <div className="flex items-center gap-1">
                 <ModeToggle />
                 <LanguageToggle />
@@ -620,7 +620,7 @@ export function MugDesigner() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className={cn("h-7 w-7", gridMode !== "none" && "bg-accent")}
+                  className={cn('h-7 w-7', gridMode !== 'none' && 'bg-accent')}
                   onClick={cycleGridMode}
                 >
                   <Grid3X3 className="h-4 w-4" />
@@ -629,8 +629,8 @@ export function MugDesigner() {
                   variant="ghost"
                   size="icon"
                   className={cn(
-                    "h-7 w-7",
-                    showDieline && "text-pink-500 bg-pink-500/10",
+                    'h-7 w-7',
+                    showDieline && 'text-pink-500 bg-pink-500/10'
                   )}
                   onClick={() => setShowDieline(!showDieline)}
                 >
@@ -657,7 +657,7 @@ export function MugDesigner() {
               onClick={handleAddText}
             >
               <Type className="h-5 w-5" />
-              <span className="text-[10px]">{t("nav.text")}</span>
+              <span className="text-[10px]">{t('nav.text')}</span>
             </Button>
             <Button
               variant="outline"
@@ -665,7 +665,7 @@ export function MugDesigner() {
               onClick={() => addGraphic()}
             >
               <ImagePlus className="h-5 w-5" />
-              <span className="text-[10px]">{t("nav.image")}</span>
+              <span className="text-[10px]">{t('nav.image')}</span>
             </Button>
             <Button
               variant="outline"
@@ -673,7 +673,7 @@ export function MugDesigner() {
               onClick={handleOpenShapes}
             >
               <Shapes className="h-5 w-5" />
-              <span className="text-[10px]">{t("nav.shapes")}</span>
+              <span className="text-[10px]">{t('nav.shapes')}</span>
             </Button>
           </div>
 
@@ -712,7 +712,7 @@ export function MugDesigner() {
                   <div className="px-3 py-2 bg-muted/30 border-b border-border flex items-center gap-2">
                     <Layers className="h-3.5 w-3.5 text-muted-foreground" />
                     <span className="text-xs font-medium text-muted-foreground">
-                      {t("control.layers")}
+                      {t('control.layers')}
                     </span>
                   </div>
                   <LayerPanel
@@ -732,7 +732,7 @@ export function MugDesigner() {
           {/* Footer Actions */}
           <div className="p-3 border-t border-border bg-muted/20 space-y-2">
             <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
-              <span>{t("nav.viewAngle")}</span>
+              <span>{t('nav.viewAngle')}</span>
               <div className="flex gap-1">
                 <Button
                   size="icon"
@@ -754,7 +754,7 @@ export function MugDesigner() {
             </div>
             <Button className="w-full gap-2" size="lg" onClick={handleExport}>
               <Check className="h-4 w-4" />
-              {t("nav.export")}
+              {t('nav.export')}
             </Button>
           </div>
         </div>
@@ -784,22 +784,22 @@ export function MugDesigner() {
             <div className="w-full overflow-x-auto no-scrollbar">
               <div className="flex items-center gap-2 px-4 py-2 min-w-max">
                 <Button
-                  variant={mobileTab === "3d" ? "secondary" : "ghost"}
+                  variant={mobileTab === '3d' ? 'secondary' : 'ghost'}
                   className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl"
-                  onClick={() => setMobileTab("3d")}
+                  onClick={() => setMobileTab('3d')}
                 >
                   <RotateCcw className="h-5 w-5" />
-                  <span className="text-[10px] font-medium">{t("nav.3d")}</span>
+                  <span className="text-[10px] font-medium">{t('nav.3d')}</span>
                 </Button>
 
                 <Button
-                  variant={mobileTab === "layout" ? "secondary" : "ghost"}
+                  variant={mobileTab === 'layout' ? 'secondary' : 'ghost'}
                   className="flex flex-col gap-1 h-14 min-w-[60px] rounded-xl"
-                  onClick={() => setMobileTab("layout")}
+                  onClick={() => setMobileTab('layout')}
                 >
                   <Layers className="h-5 w-5" />
                   <span className="text-[10px] font-medium">
-                    {t("nav.layout")}
+                    {t('nav.layout')}
                   </span>
                 </Button>
 
@@ -812,7 +812,7 @@ export function MugDesigner() {
                 >
                   <Type className="h-5 w-5" />
                   <span className="text-[10px] font-medium">
-                    {t("tool.addText")}
+                    {t('tool.addText')}
                   </span>
                 </Button>
 
@@ -823,7 +823,7 @@ export function MugDesigner() {
                 >
                   <ImagePlus className="h-5 w-5" />
                   <span className="text-[10px] font-medium">
-                    {t("tool.addImage")}
+                    {t('tool.addImage')}
                   </span>
                 </Button>
 
@@ -834,7 +834,7 @@ export function MugDesigner() {
                 >
                   <Shapes className="h-5 w-5" />
                   <span className="text-[10px] font-medium">
-                    {t("nav.shapes")}
+                    {t('nav.shapes')}
                   </span>
                 </Button>
 
@@ -848,7 +848,7 @@ export function MugDesigner() {
                     >
                       <Settings className="h-5 w-5" />
                       <span className="text-[10px] font-medium">
-                        {t("nav.settings")}
+                        {t('nav.settings')}
                       </span>
                     </Button>
                   </DropdownMenuTrigger>
@@ -860,7 +860,7 @@ export function MugDesigner() {
                         onClick={cycleGridMode}
                       >
                         <span className="flex items-center gap-2">
-                          <Grid3X3 className="h-4 w-4" /> {t("nav.grid")}
+                          <Grid3X3 className="h-4 w-4" /> {t('nav.grid')}
                         </span>
                         <span className="text-xs text-muted-foreground capitalize">
                           {gridMode}
@@ -872,19 +872,19 @@ export function MugDesigner() {
                         onClick={() => setShowDieline(!showDieline)}
                       >
                         <span className="flex items-center gap-2">
-                          <Ruler className="h-4 w-4" /> {t("nav.dieline")}
+                          <Ruler className="h-4 w-4" /> {t('nav.dieline')}
                         </span>
                         {showDieline && <Check className="h-3 w-3" />}
                       </Button>
                       <div className="h-px bg-border my-1" />
                       <div className="flex items-center justify-between px-2 h-10">
                         <span className="text-sm">
-                          {t("nav.toggleLanguage")}
+                          {t('nav.toggleLanguage')}
                         </span>
                         <LanguageToggle />
                       </div>
                       <div className="flex items-center justify-between px-2 h-10">
-                        <span className="text-sm">{t("nav.toggleTheme")}</span>
+                        <span className="text-sm">{t('nav.toggleTheme')}</span>
                         <ModeToggle />
                       </div>
                     </div>
@@ -898,7 +898,7 @@ export function MugDesigner() {
                 >
                   <Check className="h-5 w-5" />
                   <span className="text-[10px] font-medium">
-                    {t("nav.export")}
+                    {t('nav.export')}
                   </span>
                 </Button>
               </div>
@@ -916,7 +916,7 @@ export function MugDesigner() {
         isOpen={isDrawerOpen}
         onClose={() => {
           setIsDrawerOpen(false);
-          setDrawerDefaultTab("tools");
+          setDrawerDefaultTab('tools');
         }}
         onAddText={handleAddText}
         onAddImage={addGraphic}
@@ -929,17 +929,17 @@ export function MugDesigner() {
       <Dialog open={showOrderInfo} onOpenChange={setShowOrderInfo}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("order.title")}</DialogTitle>
+            <DialogTitle>{t('order.title')}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground mb-4">
-            {t("order.required")}
+            {t('order.required')}
           </p>
           <OrderForm orderInfo={orderInfo} onUpdate={setOrderInfo} />
           <Button
             onClick={() => setShowOrderInfo(false)}
             className="w-full mt-4"
           >
-            {t("order.save")}
+            {t('order.save')}
           </Button>
         </DialogContent>
       </Dialog>

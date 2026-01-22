@@ -1,23 +1,23 @@
-"use client";
+'use client';
 
-import { Button } from "@/components/ui/button";
-import { 
-  Type as TypeIcon, 
-  Image as ImageIcon, 
-  ArrowUp, 
-  ArrowDown, 
+import { Button } from '@/components/ui/button';
+import {
+  Type as TypeIcon,
+  Image as ImageIcon,
+  ArrowUp,
+  ArrowDown,
   Trash2,
-  Copy
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import type { DesignElement } from "@/lib/types";
-import { useTranslation } from "@/components/language-provider";
+  Copy,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import type { DesignElement } from '@/lib/types';
+import { useTranslation } from '@/components/language-provider';
 
 interface LayerPanelProps {
   elements: DesignElement[];
   selectedElementId: string | null;
   onSelectElement: (id: string | null) => void;
-  onMoveLayer: (id: string, direction: "up" | "down") => void;
+  onMoveLayer: (id: string, direction: 'up' | 'down') => void;
   onDuplicateElement: (id: string) => void;
   onDeleteElement: (id: string) => void;
   className?: string;
@@ -36,39 +36,48 @@ export function LayerPanel({
 
   if (elements.length === 0) {
     return (
-      <div className={cn("p-2 text-center text-muted-foreground text-xs", className)}>
-        {t("control.noElements")}
+      <div
+        className={cn(
+          'p-2 text-center text-muted-foreground text-xs',
+          className
+        )}
+      >
+        {t('control.noElements')}
       </div>
     );
   }
 
   return (
-    <div className={cn("space-y-0.5", className)}>
+    <div className={cn('space-y-0.5', className)}>
       <div className="text-xs text-muted-foreground px-1 py-0.5">
         {elements.length}
       </div>
-      
+
       {[...elements].reverse().map((element, reverseIndex) => {
         const actualIndex = elements.length - 1 - reverseIndex;
         const isSelected = element.id === selectedElementId;
-        
+
         return (
           <div
             key={element.id}
             className={cn(
-              "flex items-center gap-1.5 p-1.5 rounded cursor-pointer text-xs",
-              isSelected ? "bg-primary/10 border border-primary/20" : "hover:bg-muted"
+              'flex items-center gap-1.5 p-1.5 rounded cursor-pointer text-xs',
+              isSelected
+                ? 'bg-primary/10 border border-primary/20'
+                : 'hover:bg-muted'
             )}
             onClick={() => onSelectElement(element.id)}
           >
-            {element.type === "text" ? (
+            {element.type === 'text' ? (
               <TypeIcon className="h-3 w-3 text-blue-600 flex-shrink-0" />
             ) : (
               <ImageIcon className="h-3 w-3 text-green-600 flex-shrink-0" />
             )}
-            
+
             <div className="flex-1 min-w-0 truncate">
-              {element.type === "text" ? element.text || t("control.type.text") : t("control.type.image")}
+              {element.type === 'text'
+                ? element.text || t('control.type.text')
+                : t('control.type.image')}
             </div>
 
             {isSelected && (
@@ -77,9 +86,9 @@ export function LayerPanel({
                   variant="ghost"
                   size="sm"
                   className="h-4 w-4 p-0"
-                  onClick={(e) => {
+                  onClick={e => {
                     e.stopPropagation();
-                    onMoveLayer(element.id, "up");
+                    onMoveLayer(element.id, 'up');
                   }}
                   disabled={actualIndex === elements.length - 1}
                 >
@@ -89,9 +98,9 @@ export function LayerPanel({
                   variant="ghost"
                   size="sm"
                   className="h-4 w-4 p-0"
-                  onClick={(e) => {
+                  onClick={e => {
                     e.stopPropagation();
-                    onMoveLayer(element.id, "down");
+                    onMoveLayer(element.id, 'down');
                   }}
                   disabled={actualIndex === 0}
                 >
@@ -101,7 +110,7 @@ export function LayerPanel({
                   variant="ghost"
                   size="sm"
                   className="h-4 w-4 p-0"
-                  onClick={(e) => {
+                  onClick={e => {
                     e.stopPropagation();
                     onDuplicateElement(element.id);
                   }}
@@ -112,7 +121,7 @@ export function LayerPanel({
                   variant="ghost"
                   size="sm"
                   className="h-4 w-4 p-0 text-destructive"
-                  onClick={(e) => {
+                  onClick={e => {
                     e.stopPropagation();
                     onDeleteElement(element.id);
                   }}

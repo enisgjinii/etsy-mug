@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { ChevronLeft, ChevronRight, Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { ChevronLeft, ChevronRight, Menu } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface MugPart {
   id: string;
@@ -24,7 +24,7 @@ export function StepNavigation({
   onMenuClick,
   className,
 }: StepNavigationProps) {
-  const currentIndex = parts.findIndex((p) => p.id === currentPartId);
+  const currentIndex = parts.findIndex(p => p.id === currentPartId);
   const currentPart = parts[currentIndex];
 
   const goToPrevious = () => {
@@ -42,8 +42,8 @@ export function StepNavigation({
   return (
     <div
       className={cn(
-        "flex items-center justify-between px-4 py-3 border-t border-border bg-background",
-        className,
+        'flex items-center justify-between px-4 py-3 border-t border-border bg-background',
+        className
       )}
     >
       {/* Left: Navigation arrows and step indicator */}
@@ -74,15 +74,15 @@ export function StepNavigation({
 
       {/* Center: Part tabs */}
       <div className="flex items-center gap-1 bg-muted rounded-full p-1">
-        {parts.map((part) => (
+        {parts.map(part => (
           <button
             key={part.id}
             onClick={() => onSelectPart(part.id)}
             className={cn(
-              "px-4 py-1.5 text-sm font-medium rounded-full transition-colors",
+              'px-4 py-1.5 text-sm font-medium rounded-full transition-colors',
               currentPartId === part.id
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
+                ? 'bg-background text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
             )}
           >
             {part.name}

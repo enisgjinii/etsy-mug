@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from '@/components/ui/tooltip';
 import {
   Type,
   ImagePlus,
@@ -17,8 +17,8 @@ import {
   Ruler,
   FileText,
   Check,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface EnhancedToolbarProps {
   onAddText: () => void;
@@ -59,9 +59,9 @@ export function EnhancedToolbar({
     <TooltipProvider>
       <div
         className={cn(
-          "flex items-center gap-0.5 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md rounded-lg shadow-lg border p-0.5 transition-all duration-300",
-          "shadow-black/10 dark:shadow-black/30",
-          className,
+          'flex items-center gap-0.5 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md rounded-lg shadow-lg border p-0.5 transition-all duration-300',
+          'shadow-black/10 dark:shadow-black/30',
+          className
         )}
       >
         {/* Main Tools */}
@@ -156,16 +156,16 @@ export function EnhancedToolbar({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
-              variant={showGrid ? "secondary" : "ghost"}
+              variant={showGrid ? 'secondary' : 'ghost'}
               size="sm"
               onClick={onToggleGrid}
               className={cn(
-                "h-7 w-7 p-0",
-                showGrid ? "ring-2 ring-primary/20 ring-offset-1" : "",
+                'h-7 w-7 p-0',
+                showGrid ? 'ring-2 ring-primary/20 ring-offset-1' : ''
               )}
             >
               <Grid3X3
-                className={cn("h-3.5 w-3.5", showGrid ? "text-primary" : "")}
+                className={cn('h-3.5 w-3.5', showGrid ? 'text-primary' : '')}
               />
             </Button>
           </TooltipTrigger>
@@ -177,16 +177,16 @@ export function EnhancedToolbar({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
-              variant={showDieline ? "secondary" : "ghost"}
+              variant={showDieline ? 'secondary' : 'ghost'}
               size="sm"
               onClick={onToggleDieline}
               className={cn(
-                "h-7 w-7 p-0",
-                showDieline ? "ring-2 ring-primary/20 ring-offset-1" : "",
+                'h-7 w-7 p-0',
+                showDieline ? 'ring-2 ring-primary/20 ring-offset-1' : ''
               )}
             >
               <Ruler
-                className={cn("h-3.5 w-3.5", showDieline ? "text-primary" : "")}
+                className={cn('h-3.5 w-3.5', showDieline ? 'text-primary' : '')}
               />
             </Button>
           </TooltipTrigger>
